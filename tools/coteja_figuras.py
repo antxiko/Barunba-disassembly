@@ -1,11 +1,13 @@
 #!/usr/bin/env python3
 """Coteja tools/figuras.py con el juego en marcha: juega una fase en nuestro emulador (inmortal, mando a ciegas) y,
 cada vez que SF 0x5873 pinta un cuadro de patrones, compara los patrones que usa (dibujo y color en VRAM, banco 0)
-con los de figuras.banco() para cada (juego, limite) que figuras.juegos_por_cuadro() le da.
+con los de figuras.banco() para cada juego EN de la fase y los dos limites (el inicial y hasta 0xFF).
 
-Escribe work/coteja_figuras_<fase>.txt: cuadro, bancos que cuadran, bancos de figuras.py.
-Uso: coteja_figuras.py <fase> [cuadros]
+Suma a work/coteja_figuras_<fase>.json ({cuadro: [veces, bancos que cuadran siempre]}) y escribe
+work/coteja_figuras_<fase>.txt: cuadro, bancos que cuadran, bancos de figuras.py.
+Uso: coteja_figuras.py <fase> [cuadros] [semilla]
 """
+import json
 import os
 import random
 import sys
@@ -26,7 +28,8 @@ def main():
     fs = D.ficheros()
     stg = fs["STG%d.COM" % fase]
     jpc = F.juegos_por_cuadro(stg, fase, fs)
-    candidatos = sorted({x for v in jpc.values() for x in v} | {(fase - 1, F.limite_inicial(fase, fs))})
+    juegos = [n for n, (pf, _c) in enumerate(F.tabla_cg(fs)) if pf.startswith("EN%d" % fase)]
+    candidatos = sorted({(j, lim) for j in juegos for lim in (F.limite_inicial(fase, fs), 0)})
     bancos = {c: F.banco(fase, c[0], c[1], fs) for c in candidatos}
     vistos = {}                                         # cuadro -> conjunto de bancos que cuadran (interseccion)
     m = Maquina()
@@ -52,7 +55,7 @@ def main():
         vistos.setdefault(mq.hl, []).append(frozenset(ok))
         return False
     m.trampas[0x5873] = pinta
-    rnd = random.Random(fase)
+    rnd = random.Random(int(sys.argv[3]) if len(sys.argv) > 3 else fase)
     pulsado = 0
     while m.cuadros < n:
         if m.cuadros % 8 == 0:
@@ -66,18 +69,24 @@ def main():
         if m.cuadros > 1300:
             m._escribir(0x64DC, 5)
         m.cuadro(1)
+    rj = os.path.join(AQUI, "..", "work", "coteja_figuras_%d.json" % fase)
+    antes = json.load(open(rj)) if os.path.exists(rj) else {}
+    for a, veces in vistos.items():
+        k = "%04X" % a
+        siempre = frozenset.intersection(*veces)
+        if k in antes:
+            siempre &= {tuple(x) for x in antes[k][1]}
+        antes[k] = [len(veces) + (antes[k][0] if k in antes else 0), sorted(siempre)]
+    json.dump(antes, open(rj, "w"), indent=0)
     ruta = os.path.join(AQUI, "..", "work", "coteja_figuras_%d.txt" % fase)
     with open(ruta, "w", encoding="utf-8") as f:
-        for a in sorted(vistos):
-            veces = vistos[a]
-            siempre = frozenset.intersection(*veces)
-            alguna = frozenset.union(*veces)
-            linea = "%04X veces %4d  cuadran siempre %s  alguna vez %s  figuras.py %s" % (
-                a, len(veces), sorted(siempre), sorted(alguna), sorted(jpc.get(a, [])))
+        for k in sorted(antes):
+            linea = "%s veces %5d  cuadran siempre %s  figuras.py %s" % (
+                k, antes[k][0], [tuple(x) for x in antes[k][1]], sorted(jpc.get(int(k, 16), [])))
             print(linea)
             f.write(linea + "\n")
     print("fase %d: %d cuadros de patrones pintados (de %d)" % (
-        fase, len(vistos), sum(1 for a in F.cuadros(stg) if F.lee(stg, a)[0] == "patrones")))
+        fase, len(antes), sum(1 for a in F.cuadros(stg) if F.lee(stg, a)[0] == "patrones")))
 
 
 if __name__ == "__main__":

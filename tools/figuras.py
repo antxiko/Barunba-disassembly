@@ -110,6 +110,37 @@ def plantilla_de(stg, vct, org=0x7000):
     return stg[o] | stg[o + 1] << 8
 
 
+def orden_de_ejecucion(hechas, entrada):
+    """Las ordenes de un guion en el orden en que se ejecutan (aprox.): en secuencia; un GOSUB recorre la rutina en
+    su sitio, un GOTO sigue en el destino, los demas saltos (IF*, NEXT*) se recorren despues; lo que quede (tablas
+    de saltos) al final, por direccion."""
+    vistas, out = set(), []
+
+    def anda(a, pendientes):
+        while a in hechas and a not in vistas:
+            vistas.add(a)
+            n, args, t = hechas[a]
+            out.append((a, hechas[a]))
+            destinos = [v for ty, v in args if ty == "L"]
+            if n == "GOSUB":
+                anda(destinos[0], pendientes)
+            elif n == "GOTO":
+                a = destinos[0]
+                continue
+            else:
+                pendientes.extend(destinos)
+            if n in G.FIN:
+                return
+            a += t
+
+    pendientes = []
+    anda(entrada, pendientes)
+    while pendientes:
+        anda(pendientes.pop(0), pendientes)
+    out += [(a, h) for a, h in sorted(hechas.items()) if a not in vistas]
+    return out
+
+
 def secuencia(stg, plantilla, org=0x7000, vistas=None):
     """Lo que hace un objeto desde su plantilla, en orden de direccion dentro de cada guion: [('cuadro', a) |
     ('fb10', v) | ('cg', n)]; los hijos que lanza (SHOT, APP: su plantilla; IBORN: por Vct) se expanden en su
@@ -121,7 +152,7 @@ def secuencia(stg, plantilla, org=0x7000, vistas=None):
     vistas.add(plantilla)
     out = [("cuadro", w(plantilla + 7))]
     hechas, _ = G.decodifica(stg, org, [w(plantilla + 1)])
-    for _a, (n, args, _t) in sorted(hechas.items()):
+    for _a, (n, args, _t) in orden_de_ejecucion(hechas, w(plantilla + 1)):
         if n in ("CNG_CHR", "CNG_CHR2"):
             out.append(("cuadro", args[0][1]))
         elif n in ("SHOT", "APP"):

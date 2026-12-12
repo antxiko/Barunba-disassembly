@@ -53,7 +53,8 @@ ARGS.update({
     "ON_CALW": "wT",      # 0x39 -> 0x3C38: llama (como GOSUB) a T[(w)]
     "ON_CALC": "XT",      # 0x3A -> 0x3C55: llama a la rutina X y luego a T[A]
 })
-FIN = {"GOTO", "RETURN", "CLR", "FETCH", "IFCI", "IFCW", "IFWW", "IFCC", "ON_JMPW", "ON_JMPC"}
+FIN = {"GOTO", "RETURN", "CLR", "FETCH", "IFCI", "IFCW", "IFWW", "IFCC", "ON_JMPW", "ON_JMPC",
+       "DEL", "ESTOP"}   # DEL/ESTOP (SF 0x3FDB): borran el objeto y salen del interprete
 TABLA = 16
 TALLA = {"b": 1, "w": 2, "L": 2, "X": 2, "T": 2}
 
@@ -82,11 +83,27 @@ def decodifica(datos, org=0x7000, entradas=None):
     w = lambda a: datos[a - org] | datos[a - org + 1] << 8   # noqa: E731
     if entradas is not None:
         return _sigue(datos, org, list(entradas), w)
-    pendientes = [w(org + 2 + 2 * k) for k in range(TABLA)]   # la tabla de 0x7002: 16 guiones fijos
-    pendientes = [p for p in pendientes if org < p < org + len(datos)]
-    pendientes += [w(p + 1) for p in plantillas(datos, org)]     # el guion de cada plantilla de objeto
-    pendientes = [p for p in pendientes if org < p < org + len(datos)]
-    return _sigue(datos, org, pendientes, w)
+    # 0x7002: el guion de muerte por tipo (SF 0x4975: al caer un enemigo, guion = tabla[ix+0x0A]); solo cuentan los
+    # tipos que se usan: +0x0A de una plantilla o LD_IXB n,0AH,k en un guion. Las plantillas: las de 0x7080 y las
+    # que lanzan SHOT y APP (su ultimo argumento).
+    tope = min(TABLA, (w(org) - org - 2) // 2) if org < w(org) < org + len(datos) else TABLA
+    pls = list(plantillas(datos, org))
+    hechas, problemas = {}, []
+    while True:
+        tipos = {datos[p + 0x0A - org] for p in pls}
+        tipos |= {args[2][1] for n, args, _t in hechas.values() if n == "LD_IXB" and args[1][1] == 0x0A}
+        entradas_ = [w(p + 1) for p in pls] + [w(org + 2 + 2 * k) for k in tipos if k < tope]
+        pendientes = [e for e in entradas_ if org < e < org + len(datos) and e not in hechas]
+        if not pendientes:
+            return hechas, problemas
+        h, pr = _sigue(datos, org, pendientes, w)
+        for a2, v in h.items():
+            hechas.setdefault(a2, v)
+        problemas += [x for x in pr if x not in problemas]
+        for n, args, _t in list(hechas.values()):
+            q = args[-1][1] if n in ("SHOT", "APP") else None
+            if q is not None and q not in pls and org <= q < org + len(datos) - 17:
+                pls.append(q)
 
 
 def _sigue(datos, org, pendientes, w):

@@ -12,7 +12,7 @@ import guion as G   # noqa: E402
 class Guiones(unittest.TestCase):
     def test_fases_sin_problemas(self):
         fs = D.ficheros()
-        for n, minimo in (("1", 700), ("2", 400), ("3", 450), ("4", 600), ("5", 540)):
+        for n, minimo in (("1", 700), ("2", 300), ("3", 390), ("4", 520), ("5", 510)):
             h, p = G.decodifica(fs["STG%s.COM" % n])
             self.assertEqual(p, [], "STG" + n)
             self.assertGreaterEqual(len(h), minimo, "STG" + n)
