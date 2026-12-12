@@ -1,0 +1,5 @@
+disk/barunba.dsk
+*.dsk
+work/
+__pycache__/
+.forja/
