@@ -10,7 +10,8 @@ ARGS da lo que sigue al codigo de cada orden: 'b' byte, 'w' palabra, 'L' palabra
 (GOTO, GOSUB, NEXT, IF...), 'X' palabra que es direccion de codigo maquina (JUMP). Lo que no esta es desconocido.
 Se sigue el flujo desde la tabla y se comprueba que cada destino cae al principio de una orden.
 
-Uso: guion.py [n]      decodifica STGn (todas sin n) y dice los destinos que no casan
+Uso: guion.py [n]          decodifica STGn (todas sin n) y dice los destinos que no casan
+     guion.py lista <n>    el guion de STGn escrito con las macros de EN.MAC
 """
 import os
 import sys
@@ -121,7 +122,31 @@ def _sigue(datos, org, pendientes, w):
     return hechas, problemas
 
 
+def listado(datos, org=0x7000):
+    """El guion como lo escribirian con las macros de EN.MAC: una orden por linea, etiquetas en los destinos."""
+    h, p = decodifica(datos, org)
+    destinos = {v for n, args, t in h.values() for ty, v in args if ty == "L"}
+    w = lambda a: datos[a - org] | datos[a - org + 1] << 8   # noqa: E731
+    inicios = {w(org + 2 + 2 * k) for k in range(TABLA)} | {w(q + 1) for q in plantillas(datos, org)}
+    out, prev = [], None
+    for a in sorted(h):
+        if prev is not None and a != prev:
+            out.append("")
+        if a in inicios or a in destinos:
+            out.append("L%04X:" % a)
+        n, args, t = h[a]
+        txt = []
+        for ty, v in args:
+            txt.append("L%04X" % v if ty == "L" else ("%02XH" % v if ty == "b" else "%04XH" % v))
+        out.append("\t$%-10s%s" % (n, ",".join(txt)))
+        prev = a + t
+    return "\n".join(out) + "\n"
+
+
 def main():
+    if len(sys.argv) > 2 and sys.argv[1] == "lista":
+        sys.stdout.write(listado(D.ficheros()["STG%s.COM" % sys.argv[2]]))
+        return
     fs = D.ficheros()
     nums = [sys.argv[1]] if len(sys.argv) > 1 else "123456789"
     for n in nums:
