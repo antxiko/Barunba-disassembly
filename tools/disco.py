@@ -31,6 +31,7 @@ CARGA = {
     "PSG.COM": 0xC000,       # BOOT.COM: el motor de sonido
     "MBSEC.COM": 0x0100,     # herramienta de desarrollo: escribe BSEC.COM en el sector 0 (no la carga nadie)
     "BSEC.COM": 0xC000,      # el otro sector de arranque, sin cargador aparte (no lo carga nadie: es el de [a3])
+    "STG8.COM": 0x7000,      # SF 0x1842 (guion del final): datos, y 7 rutinas Z80 que llaman sus guiones con JUMP
 }
 CARGADOR = 0x59E             # el sector del cargador, fuera de todo fichero
 

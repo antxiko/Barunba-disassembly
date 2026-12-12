@@ -1,0 +1,8 @@
+# Rutinas Z80 dentro de STG8 (el final): las llaman sus guiones con JUMP (codigo 0x07: call a la direccion X)
+0x7FF0
+0x7FF6
+0x8227
+0x8237
+0x8398
+0x83A1
+0x83AA

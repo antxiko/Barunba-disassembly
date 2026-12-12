@@ -162,7 +162,8 @@ def traza(m, fichero, org, datos, extra):
     ejec = [int(x, 16) for x in open(vivo, encoding="utf-8").read().split()] if os.path.exists(vivo) else []
     t = Z.Tracer(datos, org, nocode=nocode, saltos=saltos, ajenos=ajenos, ejecutado=ejec, tablas=tablas, tabla_n=dict(TABLA_N),
                  despachadores={a for a in desp if a > 0}, codigo_hl={-a for a in desp if a < 0})
-    t.trace(tabla_inicial(datos, org, salta) + ents + sorted(extra))
+    inicial = [] if m.startswith("stg") else tabla_inicial(datos, org, salta)   # un STG empieza con datos
+    t.trace(inicial + ents + sorted(extra))
     if ejec:
         t.trace(ejec, etiquetas=False)
     t.tablas_de_despachador()
@@ -180,6 +181,7 @@ VISIBLES = {
     "psg_com": ["sf_com"],
     "bsec_com": ["boot_com"],                 # el arranque de una etapa: carga BOOT.COM y salta
     "mbsec_com": [],
+    "stg8_com": ["sf_com", "psg_com", "sys_com"],
 }
 
 
