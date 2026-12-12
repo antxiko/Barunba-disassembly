@@ -43,7 +43,9 @@ NOMBRES = {
     ("BGM5.COM", 0): "Fase 5",                     # medido: cuadro 1248 con la fase 5
     ("BGM1.COM", 1): "Jefe",                       # BM 01 en STG1-5 (en BGM2-5 es la misma)
     ("BGM5.COM", 9): "Jefe final",                 # BM 09 de STG5
-    ("BGM1.COM", 2): "Pieza 2 (sin medir)",        # la tienen BGM1-5; nadie la pide con BM ni SF directo
+    ("BGM1.COM", 2): "Pieza 2: sin usar",          # la llevan BGM1-4 (no BGM5); solo tocan piezas SF 0x1589 (la 4),
+    #                                                0x1ACB (la 0), la orden BM (00/01/08/09 en todos los STG) y
+    #                                                FDIN_BM (ningun guion la usa): la 2 no la pide nadie
     ("BGM1.COM", 3): "La nave cae",                # medido: 109 cuadros despues de 0x6541 = 1 (la muerte)
     ("BGM1.COM", 4): "Entre fases",                # medido: cuadro 1205 (STG6, SF 0x1589)
     ("BGM8.COM", 0): "El final",                   # medido: cuadro 3391, 0x6540 = 1 en el 3000 (BM 08 = la misma)
