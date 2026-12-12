@@ -11,7 +11,8 @@ only, no sound effects. The tunes that loop carry one full loop after the intro 
 
 Who plays what was measured too (tools/sonda_piezas.py): only three places ask for a piece. SF 0x1ACB plays
 piece 0 when a stage starts, SF 0x1589 plays piece 4 between stages, and the scripts play the rest with their BM
-order (pieces 0, 1, 8 and 9). The title screen has no music.
+order: the STG ones pieces 0, 1, 8 and 9, and the ship's explosion script, which SF carries inside (0x5CA8), piece 3
+(the order at 0x5CC6). The title screen has no music.
 
 | Piece | File | | |
 |---|---|---|---|
@@ -24,7 +25,7 @@ order (pieces 0, 1, 8 and 9). The title screen has no music.
 | The last boss | BGM5, piece 9 | intro 0:12, loops every 0:53 | <audio controls src="audio/bgm5_9.mp3"></audio> |
 | The ship falls | BGM1, piece 3 (the same in all) | 0:07 | <audio controls src="audio/bgm1_3.mp3"></audio> |
 | Between stages | BGM1, piece 4 (the same in all) | loops every 0:07 | <audio controls src="audio/bgm1_4.mp3"></audio> |
-| The ending | BGM8, piece 0 | 1:10 | <audio controls src="audio/bgm8_0.mp3"></audio> |
+| The ending | BGM8, piece 8 (the same score as piece 0) | 1:10 | <audio controls src="audio/bgm8_0.mp3"></audio> |
 | The credits | BGM8, piece 9 | 0:54 | <audio controls src="audio/bgm8_9.mp3"></audio> |
 
 ## The two that nobody plays
@@ -35,7 +36,7 @@ order (pieces 0, 1, 8 and 9). The title screen has no music.
 | A.COM | a loose file | 0:19 | <audio controls src="audio/a_0.mp3"></audio> |
 
 **Piece 2** is in BGM1 to BGM4, but neither SF nor any script asks for it: the BM orders of the scripts only use
-0, 1, 8 and 9, and FDIN_BM, the other order that could, is in no script. It was also measured: killing the boss
+0, 1, 3, 8 and 9, and FDIN_BM, the other order that could, is in no script. It was also measured: killing the boss
 does not play it.
 
 **A.COM** (512 bytes) is a piece with no table: three words (where each channel starts) and the score, in the

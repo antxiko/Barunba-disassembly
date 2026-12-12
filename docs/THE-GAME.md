@@ -35,15 +35,18 @@ level (0x0460).
 
 ## The items
 
-Some enemies drop an item. Which one is decided at random out of 100 (SF 0x48AB):
+Some enemies drop an item. Which one is decided with a random number from 0 to 99 (SF 0x48AB): below 3, bomb;
+below 6, the bad one; below 40, speed; below 70, weapon; the rest, energy. But that number is a byte (0 to 255)
+modulo 100 (SF 0x2D0D), so 0 to 55 come up more often than 56 to 99 (3 bytes against 2), and the chances are not
+those of the ranges. Measured in our emulator, 20,000 times (tools/sonda_v1.py objetos):
 
 | Item | Chance | What it does (SF) |
 |---|---|---|
-| Speed | 34 % | every three, the ship is one speed faster and the 90 seconds start again (0x4784) |
-| Weapon | 30 % | the bar goes down by 2; at 0, the weapon goes up a level, up to 4 (0x47AB) |
-| Energy | 30 % | every three, one more point of energy, up to 5 (0x47EF) |
-| Bomb | 3 % | every enemy on screen explodes, but not the boss (0x4812) |
-| The bad one | 3 % | everything back as at the start: speed 5, weapon 0, full bars, no companions (0x483C) |
+| Speed | 40 % (102 of 256) | every three, the ship is one speed faster and the 90 seconds start again (0x4784) |
+| Weapon | 30 % (76 of 256) | the bar goes down by 2; at 0, the weapon goes up a level, up to 4 (0x47AB) |
+| Energy | 23 % (60 of 256) | every three, one more point of energy, up to 5 (0x47EF) |
+| Bomb | 3.5 % (9 of 256) | every enemy on screen explodes, but not the boss (0x4812) |
+| The bad one | 3.5 % (9 of 256) | everything back as at the start: speed 5, weapon 0, full bars, no companions (0x483C) |
 
 The weapon has five levels (0 to 4). Levels 0 to 2 fire when button B is pressed; levels 3 and 4 fire in their
 own way (SF 0x3198) and each brings a companion that flies with the ship (0x47AB, 0x06ED).
@@ -73,7 +76,12 @@ killed the way SF does it (0x496E). From the music on, nothing is forced (tools/
 <img src="imagenes/jefe1.gif" alt="The boss of stage 1" width="512">
 <img src="imagenes/jefe2.gif" alt="The boss of stage 2" width="512">
 <img src="imagenes/jefe3.gif" alt="The boss of stage 3" width="512">
-<img src="imagenes/jefe4.gif" alt="Stage 4, with the boss music" width="512">
+<img src="imagenes/jefe4.gif" alt="The boss of stage 4" width="512">
+
+The stage 4 boss is not one big figure: it is the two red figures. Its script (STG4 0x82C5) kills everything there
+is (ALLCRASH), stops the scroll, loads its patterns, plays piece 1 and starts a second, identical object (0x8309).
+Both come in from below and follow the same path mirrored (MVT with the table at 0x8653, one in mode 0 and the other
+in mode 2: measured, their X always add up to 184), firing the green balls.
 <img src="imagenes/jefe5.gif" alt="The boss of stage 5" width="512">
 <img src="imagenes/jefe_final.gif" alt="The last boss" width="512">
 
@@ -104,6 +112,7 @@ from the disk in the same order:
 | これで 明日の太陽がおがめる・・・。 | Now I will see tomorrow's sun... |
 | そう今、俺はそれを 実感している。 | Yes, right now I can really feel it. |
 | 終わりだ・・・・。 | It is over.... |
+| もう、終わりなのだ・・・・・・。 | Now it really is all over...... (written letter by letter: STG8 widens the frame one character at a time, 0x7FF0/0x7FF6) |
 
 The credits: programmers H. Miyakushi and N. Nakamura; graphic designers D. Kiyasu, Makoto, M. Tamura and A.
 Yamamoto; game designer T. Kajii; music director Makiko Ito; sound composer H. Nishikawa. After the ending the

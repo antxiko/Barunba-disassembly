@@ -35,15 +35,18 @@ gastan solas: cada 90 segundos la nave pierde una velocidad (0x046B), y cada 255
 
 ## Los objetos
 
-Algunos enemigos sueltan un objeto. Cuál, se decide al azar sobre 100 (SF 0x48AB):
+Algunos enemigos sueltan un objeto. Cuál, se decide con un número al azar de 0 a 99 (SF 0x48AB): menos de 3, bomba;
+menos de 6, el malo; menos de 40, velocidad; menos de 70, arma; el resto, energía. Pero ese número es un byte (0 a
+255) módulo 100 (SF 0x2D0D), así que del 0 al 55 sale más a menudo que del 56 al 99 (3 bytes frente a 2), y las
+probabilidades no son las de los tramos. Medido en nuestro emulador, 20.000 veces (tools/sonda_v1.py objetos):
 
 | Objeto | Probabilidad | Qué hace (SF) |
 |---|---|---|
-| Velocidad | 34 % | cada tres, la nave va una velocidad más rápida y los 90 segundos vuelven a empezar (0x4784) |
-| Arma | 30 % | la barra baja 2; a 0, el arma sube un nivel, hasta el 4 (0x47AB) |
-| Energía | 30 % | cada tres, un punto más de energía, hasta 5 (0x47EF) |
-| Bomba | 3 % | explotan todos los enemigos de la pantalla, menos el jefe (0x4812) |
-| El malo | 3 % | todo como al empezar: velocidad 5, arma 0, barras llenas, sin compañeros (0x483C) |
+| Velocidad | 40 % (102 de 256) | cada tres, la nave va una velocidad más rápida y los 90 segundos vuelven a empezar (0x4784) |
+| Arma | 30 % (76 de 256) | la barra baja 2; a 0, el arma sube un nivel, hasta el 4 (0x47AB) |
+| Energía | 23 % (60 de 256) | cada tres, un punto más de energía, hasta 5 (0x47EF) |
+| Bomba | 3,5 % (9 de 256) | explotan todos los enemigos de la pantalla, menos el jefe (0x4812) |
+| El malo | 3,5 % (9 de 256) | todo como al empezar: velocidad 5, arma 0, barras llenas, sin compañeros (0x483C) |
 
 El arma tiene cinco niveles (del 0 al 4). Los niveles 0 a 2 disparan al pulsar el botón B; el 3 y el 4 disparan a
 su manera (SF 0x3198) y cada uno trae un compañero que vuela con la nave (0x47AB, 0x06ED).
@@ -73,7 +76,12 @@ scroll parado se los mata como lo hace SF (0x496E). Desde la música no se fuerz
 <img src="../imagenes/jefe1.gif" alt="El jefe de la fase 1" width="512">
 <img src="../imagenes/jefe2.gif" alt="El jefe de la fase 2" width="512">
 <img src="../imagenes/jefe3.gif" alt="El jefe de la fase 3" width="512">
-<img src="../imagenes/jefe4.gif" alt="La fase 4, con la música del jefe" width="512">
+<img src="../imagenes/jefe4.gif" alt="El jefe de la fase 4" width="512">
+
+El de la fase 4 no es una figura grande: son las dos figuras rojas. Su guion (STG4 0x82C5) mata todo lo que hay
+(ALLCRASH), para el scroll, carga sus patrones, toca la pieza 1 y arranca un segundo objeto igual (0x8309). Los dos
+entran por abajo y recorren la misma ruta en espejo (MVT con la tabla 0x8653, uno en modo 0 y otro en modo 2: medido,
+sus X suman siempre 184) disparando las bolas verdes.
 <img src="../imagenes/jefe5.gif" alt="El jefe de la fase 5" width="512">
 <img src="../imagenes/jefe_final.gif" alt="El jefe final" width="512">
 
@@ -104,6 +112,7 @@ pintados aquí desde el disco en el mismo orden:
 | これで 明日の太陽がおがめる・・・。 | Ahora veré el sol de mañana... |
 | そう今、俺はそれを 実感している。 | Sí, ahora mismo lo siento de verdad. |
 | 終わりだ・・・・。 | Se acabó.... |
+| もう、終わりなのだ・・・・・・。 | Ya se ha acabado todo...... (sale letra a letra: STG8 ensancha el cuadro de una en una, 0x7FF0/0x7FF6) |
 
 Los créditos: programación, H. Miyakushi y N. Nakamura; gráficos, D. Kiyasu, Makoto, M. Tamura y A. Yamamoto;
 diseño del juego, T. Kajii; dirección musical, Makiko Ito; composición del sonido, H. Nishikawa. Tras el final, el juego vuelve a empezar desde la fase 1 (SF 0x049B).

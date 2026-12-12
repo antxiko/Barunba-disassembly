@@ -401,7 +401,9 @@ def textos_final(fs=None):
     medido con tools/coteja_final.py), uno debajo de otro, sobre gris."""
     from PIL import Image
     fs = fs or D.ficheros()
-    stg = fs["STG8.COM"]
+    stg = bytearray(fs["STG8.COM"])
+    stg[0x7C1A - 0x7000] = 22   # 7C19, la ultima frase, se escribe letra a letra: STG8 0x7FF0 pone su ancho a 1 y
+    stg = bytes(stg)            # 0x7FF6 lo sube 21 veces (FORA 15H): se dibuja con el ancho al que llega
     p, c = fs["EN8EP.COM"], fs["EN8EC.COM"]
     bco = [(p[8 * k:8 * k + 8], c[8 * k:8 * k + 8]) for k in range(256)]
     ims = [dibuja_patrones(lee(stg, int(a, 16)), bco, con_cero=True) for a in TEXTOS_FINAL

@@ -71,5 +71,8 @@ en cambio en dos pasos, con el cargador del sector 0x59E (ver Por dentro).
 
 El final guarda sus gráficos en la VRAM 0x10000-0x14FFF, que solo existe en una máquina con 128 KB de VRAM, y saca
 su mapa y sus patrones de la caché del título, que SF solo llena si MODE dice 128 KB (ver Por dentro). En nuestro
-emulador, con MODE diciendo menos, el final sale con basura. Si también pasa en un MSX2 de verdad con 64 KB de VRAM
-no se ha comprobado.
+emulador, con MODE diciendo menos, el final sale con basura. También se ha medido en openMSX
+(tools/omsx_final.tcl, con la VRAM volcada y pintada con nuestro código por tools/omsx_final.py): en un Philips
+NMS 8250 (128 KB de VRAM, MODE 04) el final se ve bien, y en la misma máquina con la VRAM recortada a 64 KB (MODE 02)
+el mismo final, alcanzado igual, es basura roja: las fotos y los textos salen como bloques sin forma. El juego
+funciona en un MSX2 de 64 KB, pero su final no.

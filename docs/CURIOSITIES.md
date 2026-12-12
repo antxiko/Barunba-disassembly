@@ -70,5 +70,8 @@ with the loader of sector 0x59E (see Under the hood).
 
 The ending keeps its graphics in VRAM 0x10000-0x14FFF, which only exists on a machine with 128 KB of VRAM, and
 takes its map and patterns from the title's cache, which SF only fills if MODE says 128 KB (see Under the hood).
-In our emulator, with MODE saying less, the ending comes out as garbage. Whether it also does on a real MSX2 with
-64 KB of VRAM has not been checked.
+In our emulator, with MODE saying less, the ending comes out as garbage. It was also measured in openMSX
+(tools/omsx_final.tcl, the VRAM dumped and drawn with our own code by tools/omsx_final.py): on a Philips NMS 8250
+(128 KB of VRAM, MODE 04) the ending looks right, and on the same machine with its VRAM cut to 64 KB (MODE 02) the
+same ending, reached the same way, is red garbage: the photos and the texts come out as shapeless blocks. The game
+runs on a 64 KB MSX2, but its ending does not.

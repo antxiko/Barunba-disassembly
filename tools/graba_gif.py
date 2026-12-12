@@ -127,6 +127,11 @@ def main():
         m.cuadro(1)
         if m.cuadros >= desde:
             ims.append(foto(m))
+            if os.environ.get("OBJETOS") and (m.cuadros - desde) % 100 == 0:   # quien hay: +0, tipo, guion, X, Y
+                print("cuadro +%d: %s" % (m.cuadros - desde, "  ".join(
+                    "%d:%02X t%02X g%04X x%d y%d" % (k, m.ram[ix], m.ram[ix + 0x0A], m.ram[ix + 1] | m.ram[ix + 2] << 8,
+                                                     m.ram[ix + 3], m.ram[ix + 4])
+                    for k, ix in ((k, 0x6544 + 0x28 * k) for k in range(20)) if m.ram[ix])), flush=True)
     n, ms = gif.guarda(ims, ruta)
     print(ruta, "imagenes", n, "ms", ms)
 

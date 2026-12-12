@@ -12,7 +12,8 @@ funden.
 
 También se ha medido quién toca qué (tools/sonda_piezas.py): solo hay tres sitios que piden una pieza. SF 0x1ACB
 toca la pieza 0 al empezar una fase, SF 0x1589 la pieza 4 entre fases, y los guiones tocan las demás con su orden
-BM (piezas 0, 1, 8 y 9). La pantalla del título no tiene música.
+BM: los de los STG, las piezas 0, 1, 8 y 9, y el de la explosión de la nave, que SF lleva dentro (0x5CA8), la 3 (la
+orden de 0x5CC6). La pantalla del título no tiene música.
 
 | Pieza | Fichero | | |
 |---|---|---|---|
@@ -25,7 +26,7 @@ BM (piezas 0, 1, 8 y 9). La pantalla del título no tiene música.
 | El jefe final | BGM5, pieza 9 | entrada 0:12, se repite cada 0:53 | <audio controls src="../audio/bgm5_9.mp3"></audio> |
 | La nave cae | BGM1, pieza 3 (la misma en todos) | 0:07 | <audio controls src="../audio/bgm1_3.mp3"></audio> |
 | Entre fases | BGM1, pieza 4 (la misma en todos) | se repite cada 0:07 | <audio controls src="../audio/bgm1_4.mp3"></audio> |
-| El final | BGM8, pieza 0 | 1:10 | <audio controls src="../audio/bgm8_0.mp3"></audio> |
+| El final | BGM8, pieza 8 (la misma partitura que la 0) | 1:10 | <audio controls src="../audio/bgm8_0.mp3"></audio> |
 | Los créditos | BGM8, pieza 9 | 0:54 | <audio controls src="../audio/bgm8_9.mp3"></audio> |
 
 ## Las dos que nadie toca
@@ -36,7 +37,7 @@ BM (piezas 0, 1, 8 y 9). La pantalla del título no tiene música.
 | A.COM | un fichero suelto | 0:19 | <audio controls src="../audio/a_0.mp3"></audio> |
 
 La **pieza 2** está en BGM1 a BGM4, pero ni SF ni ningún guion la piden: las órdenes BM de los guiones solo usan
-la 0, la 1, la 8 y la 9, y FDIN_BM, la otra orden que podría, no está en ningún guion. También se ha medido: matar
+la 0, la 1, la 3, la 8 y la 9, y FDIN_BM, la otra orden que podría, no está en ningún guion. También se ha medido: matar
 al jefe no la toca.
 
 **A.COM** (512 bytes) es una pieza sin tabla: tres palabras (dónde empieza cada canal) y la partitura, en el
