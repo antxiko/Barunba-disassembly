@@ -11,6 +11,10 @@
 
 ; ----------------------------------------------------------------------
 ; DATOS sin identificar  0xc000..0xc01e  (30 bytes)
+
+; ----------------------------------------------------------------------
+; El sector de arranque de Barunba (sector 0, que la ROM del disco carga en 0xC000): los datos del disco (BPB) y un arranque propio, sin MSXDOS.SYS. Con el BDOS de la ROM (0xF37D) lee el sector 0x59E (el cargador) en 0xC200 y salta alli. Lleva dentro, saltados, dos restos de otro arranque que cambiaba de slot (ENASLT, 0x0024) y saltaba a una ROM en 0x4000
+; ----------------------------------------------------------------------
 DATA_C000:
 	defb 0ebh,000h,000h,042h,041h,052h,055h,04eh,042h,041h,000h,000h,002h,002h,001h,000h	; c000  ...BARUNBA......
 	defb 002h,070h,000h,0a0h,005h,0f9h,003h,000h,009h,000h,002h,000h,000h,000h	; c010  .p............
@@ -20,17 +24,17 @@ DATA_C000:
 ; ======================================================================
 
 
-L_C01E:
-	ret nc			;c01e
-	ld a,0c3h		;c01f
-	ld hl,0f37dh		;c021
-	ld (0dc00h),a		;c024
-	ld (0dc01h),hl		;c027
-	ld hl,0dc00h		;c02a
-	ld (0da00h),a		;c02d
-	ld (0da01h),hl		;c030
-	ld sp,hl			;c033
-	jr $+18		;c034
+arranque:		; La ROM lo llama dos veces: sin acarreo vuelve; con acarreo arranca. Pone en 0xDA00 y 0xDC00 un jp 0xF37D (el BDOS de la ROM), la pila en 0xDC00, y lee el cargador
+	ret nc			;c01e   ; la primera llamada (sin acarreo): nada
+	ld a,0c3h		;c01f   ; jp
+	ld hl,0f37dh		;c021   ; al BDOS de la ROM
+	ld (0dc00h),a		;c024   ; 0xDC00: jp 0xF37D
+	ld (0dc01h),hl		;c027   ; ...
+	ld hl,0dc00h		;c02a   ; la pila, debajo
+	ld (0da00h),a		;c02d   ; 0xDA00: jp 0xF37D (lo que llama abajo)
+	ld (0da01h),hl		;c030   ; ...
+	ld sp,hl			;c033   ; la pila en 0xDC00
+	jr $+18		;c034   ; salta el resto de 0xC036 (codigo de otro arranque: cambiaba de slot con ENASLT; nadie lo ejecuta)
 
 ; ----------------------------------------------------------------------
 ; DATOS sin identificar  0xc036..0xc046  (16 bytes)
@@ -42,17 +46,17 @@ DATA_C036:
 ; ======================================================================
 
 
-L_C046:
-	ld de,0c200h		;c046
-	ld c,01ah		;c049
-	call 0da00h		;c04b
-	ld de,0059eh		;c04e
-	ld hl,00100h		;c051
-	ld c,02fh		;c054
-	call 0da00h		;c056
-	or a			;c059
-	jr nz,$+13		;c05a
-	jp 0c200h		;c05c
+lee_cargador:		; BDOS 0x1A (DMA 0xC200) y 0x2F (leer sectores: DE = 0x59E, H = 1 sector, L = 0 unidad A); si va bien, salta a 0xC200
+	ld de,0c200h		;c046   ; la direccion de lectura: 0xC200
+	ld c,01ah		;c049   ; BDOS 0x1A: fijar DMA
+	call 0da00h		;c04b   ; ...
+	ld de,0059eh		;c04e   ; el sector 0x59E (fuera de todo fichero)
+	ld hl,00100h		;c051   ; H = 1 sector, L = 0 (unidad A)
+	ld c,02fh		;c054   ; BDOS 0x2F: leer sectores
+	call 0da00h		;c056   ; ...
+	or a			;c059   ; 0 = bien
+	jr nz,$+13		;c05a   ; si no: "Boot Error!!" (0xC067); salta el resto de 0xC05F (ld h,0 / call ENASLT / jp 0x4000)
+	jp 0c200h		;c05c   ; al cargador
 
 ; ----------------------------------------------------------------------
 ; DATOS sin identificar  0xc05f..0xc067  (8 bytes)
@@ -64,13 +68,13 @@ DATA_C05F:
 ; ======================================================================
 
 
-L_C067:
-	ld de,0c096h		;c067
-	ld c,009h		;c06a
-	call 0f37dh		;c06c
-	di			;c06f
+error_de_arranque:		; Escribe "Boot Error!! Please Reset" (BDOS 0x09, cadena acabada en '$') y se queda parado
+	ld de,0c096h		;c067   ; el mensaje de 0xC096
+	ld c,009h		;c06a   ; BDOS 0x09: escribir cadena
+	call 0f37dh		;c06c   ; ...
+	di			;c06f   ; sin interrupciones
 L_C070:
-	jr L_C070		;c070
+	jr L_C070		;c070   ; para siempre
 
 ; ----------------------------------------------------------------------
 ; DATOS sin identificar  0xc072..0xc200  (398 bytes)

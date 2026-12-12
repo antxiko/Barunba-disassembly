@@ -1,0 +1,29 @@
+B 0xC000 El sector de arranque de Barunba (sector 0, que la ROM del disco carga en 0xC000): los datos del disco (BPB) y un arranque propio, sin MSXDOS.SYS. Con el BDOS de la ROM (0xF37D) lee el sector 0x59E (el cargador) en 0xC200 y salta alli. Lleva dentro, saltados, dos restos de otro arranque que cambiaba de slot (ENASLT, 0x0024) y saltaba a una ROM en 0x4000
+L 0xC01E arranque  La ROM lo llama dos veces: sin acarreo vuelve; con acarreo arranca. Pone en 0xDA00 y 0xDC00 un jp 0xF37D (el BDOS de la ROM), la pila en 0xDC00, y lee el cargador
+C 0xC01E la primera llamada (sin acarreo): nada
+C 0xC01F jp
+C 0xC021 al BDOS de la ROM
+C 0xC024 0xDC00: jp 0xF37D
+C 0xC027 ...
+C 0xC02A la pila, debajo
+C 0xC02D 0xDA00: jp 0xF37D (lo que llama abajo)
+C 0xC030 ...
+C 0xC033 la pila en 0xDC00
+C 0xC034 salta el resto de 0xC036 (codigo de otro arranque: cambiaba de slot con ENASLT; nadie lo ejecuta)
+L 0xC046 lee_cargador  BDOS 0x1A (DMA 0xC200) y 0x2F (leer sectores: DE = 0x59E, H = 1 sector, L = 0 unidad A); si va bien, salta a 0xC200
+C 0xC046 la direccion de lectura: 0xC200
+C 0xC049 BDOS 0x1A: fijar DMA
+C 0xC04B ...
+C 0xC04E el sector 0x59E (fuera de todo fichero)
+C 0xC051 H = 1 sector, L = 0 (unidad A)
+C 0xC054 BDOS 0x2F: leer sectores
+C 0xC056 ...
+C 0xC059 0 = bien
+C 0xC05A si no: "Boot Error!!" (0xC067); salta el resto de 0xC05F (ld h,0 / call ENASLT / jp 0x4000)
+C 0xC05C al cargador
+L 0xC067 error_de_arranque  Escribe "Boot Error!! Please Reset" (BDOS 0x09, cadena acabada en '$') y se queda parado
+C 0xC067 el mensaje de 0xC096
+C 0xC06A BDOS 0x09: escribir cadena
+C 0xC06C ...
+C 0xC06F sin interrupciones
+C 0xC070 para siempre

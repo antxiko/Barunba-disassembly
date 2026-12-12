@@ -14,12 +14,16 @@
 ; ======================================================================
 
 
-L_C200:
-	ld hl,0c21fh		;c200
-	ld de,0c01fh		;c203
-	ld bc,000e0h		;c206
-	ldir		;c209
-	jp 0c01fh		;c20b
+
+; ----------------------------------------------------------------------
+; El cargador: el sector 0x59E, fuera de todo fichero, que el arranque lee en 0xC200. Se copia a 0xC01F (encima del arranque, que ya no hace falta) y corre alli: por eso sus llamadas van a 0xC0xx, 0x200 por debajo de donde estan en el listado. Abre BOOT.COM con un FCB (BDOS 0x0F), lo lee a 0x0100 de 128 en 128 bytes (BDOS 0x14) y salta a el
+; ----------------------------------------------------------------------
+copia_cargador:		; Copia 0xE0 bytes de 0xC21F a 0xC01F y salta alli
+	ld hl,0c21fh		;c200   ; desde aqui (0xC21F)
+	ld de,0c01fh		;c203   ; a 0xC01F
+	ld bc,000e0h		;c206   ; 0xE0 bytes: todo el cargador
+	ldir		;c209   ; ...
+	jp 0c01fh		;c20b   ; a la copia (= 0xC21F de este listado)
 
 ; ----------------------------------------------------------------------
 ; DATOS sin identificar  0xc20e..0xc21f  (17 bytes)
@@ -32,20 +36,20 @@ DATA_C20E:
 ; ======================================================================
 
 
-L_C21F:
+carga_boot:		; (corre en 0xC01F) Pila en 0xAA00, carga BOOT.COM (nombre en 0xC036 = 0xC236 aqui) en 0x0100 y salta; si falla, se queda parado
 	nop			;c21f
 	nop			;c220
-	ld sp,0aa00h		;c221
-	di			;c224
-	ld hl,00100h		;c225
-	ld de,0c036h		;c228
-	call 0c03fh		;c22b
-	or a			;c22e
-	jr z,L_C233		;c22f
+	ld sp,0aa00h		;c221   ; la pila
+	di			;c224   ; sin interrupciones
+	ld hl,00100h		;c225   ; a 0x0100
+	ld de,0c036h		;c228   ; "BOOT.COM"
+	call 0c03fh		;c22b   ; carga_fichero (0xC23F aqui)
+	or a			;c22e   ; 0 = cargado
+	jr z,L_C233		;c22f   ; ...
 L_C231:
-	jr L_C231		;c231
+	jr L_C231		;c231   ; si no: parado para siempre
 L_C233:
-	jp 00100h		;c233
+	jp 00100h		;c233   ; a BOOT.COM
 
 ; ----------------------------------------------------------------------
 ; DATOS sin identificar  0xc236..0xc23f  (9 bytes)
@@ -57,113 +61,113 @@ DATA_C236:
 ; ======================================================================
 
 
-L_C23F:
-	ld (00080h),hl		;c23f
-	push de			;c242
-	call 0c05eh		;c243
-	pop de			;c246
-	call 0c07ah		;c247
-	jp c,0c058h		;c24a
-	call 0c0bah		;c24d
-	jp c,0c05bh		;c250
-	call 0c0c6h		;c253
-	xor a			;c256
-	ret			;c257
-L_C258:
+carga_fichero:		; HL = destino (se guarda en 0x0080), DE = nombre "NOMBRE.EXT"; arma el FCB en 0x9000, lo abre y lo lee entero. A = 0 bien, 1 nombre malo, 2 no esta
+	ld (00080h),hl		;c23f   ; el destino, en 0x0080
+	push de			;c242   ; ...
+	call 0c05eh		;c243   ; limpia_fcb (0xC25E aqui)
+	pop de			;c246   ; ...
+	call 0c07ah		;c247   ; arma_fcb (0xC27A aqui)
+	jp c,0c058h		;c24a   ; acarreo: A = 1 (0xC258 aqui)
+	call 0c0bah		;c24d   ; abre_fcb (0xC2BA aqui)
+	jp c,0c05bh		;c250   ; acarreo: A = 2 (0xC25B aqui)
+	call 0c0c6h		;c253   ; lee_todo (0xC2C6 aqui)
+	xor a			;c256   ; A = 0: bien
+	ret			;c257   ; ...
+error_nombre:		; A = 1
 	ld a,001h		;c258
-	ret			;c25a
-L_C25B:
+	ret			;c25a   ; ...
+error_no_esta:		; A = 2
 	ld a,002h		;c25b
-	ret			;c25d
-L_C25E:
-	xor a			;c25e
-	ld hl,09000h		;c25f
-	ld de,09001h		;c262
-	ld bc,00023h		;c265
-	ld (hl),a			;c268
-	ldir		;c269
-	ld a,020h		;c26b
-	ld hl,09001h		;c26d
-	ld de,09002h		;c270
-	ld bc,0000ah		;c273
-	ld (hl),a			;c276
-	ldir		;c277
-	ret			;c279
-L_C27A:
-	ld hl,09000h		;c27a
-	call 0c08dh		;c27d
-	ld hl,09001h		;c280
-	call 0c09dh		;c283
-	ld hl,09009h		;c286
-	call 0c0ach		;c289
-	ret			;c28c
-L_C28D:
-	inc de			;c28d
-	ld a,(de)			;c28e
-	cp 03ah		;c28f
-	jr z,L_C295		;c291
-	dec de			;c293
-	ret			;c294
+	ret			;c25d   ; ...
+limpia_fcb:		; El FCB de 0x9000: 0x24 bytes a 0 y el nombre (0x9001..0x900B) a espacios
+	xor a			;c25e   ; 0
+	ld hl,09000h		;c25f   ; el FCB
+	ld de,09001h		;c262   ; ...
+	ld bc,00023h		;c265   ; 0x24 bytes
+	ld (hl),a			;c268   ; ...
+	ldir		;c269   ; ...
+	ld a,020h		;c26b   ; espacio
+	ld hl,09001h		;c26d   ; el nombre y la extension
+	ld de,09002h		;c270   ; ...
+	ld bc,0000ah		;c273   ; 11 bytes
+	ld (hl),a			;c276   ; ...
+	ldir		;c277   ; ...
+	ret			;c279   ; ...
+arma_fcb:		; Del texto en DE al FCB de 0x9000: la unidad ("A:"), el nombre (hasta 8, corta en '.') y la extension (hasta 3, corta en 0 o retorno)
+	ld hl,09000h		;c27a   ; la unidad
+	call 0c08dh		;c27d   ; unidad (0xC28D aqui)
+	ld hl,09001h		;c280   ; el nombre
+	call 0c09dh		;c283   ; nombre (0xC29D aqui)
+	ld hl,09009h		;c286   ; la extension
+	call 0c0ach		;c289   ; extension (0xC2AC aqui)
+	ret			;c28c   ; ...
+unidad:		; Si el segundo caracter es ':', la letra - 0x40 es la unidad (A = 1) y se salta "X:"
+	inc de			;c28d   ; mira el segundo
+	ld a,(de)			;c28e   ; ...
+	cp 03ah		;c28f   ; ':'?
+	jr z,L_C295		;c291   ; ...
+	dec de			;c293   ; no: sin unidad
+	ret			;c294   ; ...
 L_C295:
-	dec de			;c295
-	ld a,(de)			;c296
-	sub 040h		;c297
-	ld (hl),a			;c299
-	inc de			;c29a
-	inc de			;c29b
-	ret			;c29c
-L_C29D:
-	ld b,008h		;c29d
+	dec de			;c295   ; la letra
+	ld a,(de)			;c296   ; ...
+	sub 040h		;c297   ; 'A' -> 1
+	ld (hl),a			;c299   ; al FCB
+	inc de			;c29a   ; salta "X:"
+	inc de			;c29b   ; ...
+	ret			;c29c   ; ...
+nombre:		; Hasta 8 caracteres, o hasta el '.' (que se salta)
+	ld b,008h		;c29d   ; 8 como mucho
 L_C29F:
-	ld a,(de)			;c29f
-	cp 02eh		;c2a0
-	jr z,L_C2AA		;c2a2
-	ld (hl),a			;c2a4
-	inc de			;c2a5
-	inc hl			;c2a6
-	djnz L_C29F		;c2a7
-	ret			;c2a9
+	ld a,(de)			;c29f   ; ...
+	cp 02eh		;c2a0   ; '.'?
+	jr z,L_C2AA		;c2a2   ; ...
+	ld (hl),a			;c2a4   ; al FCB
+	inc de			;c2a5   ; ...
+	inc hl			;c2a6   ; ...
+	djnz L_C29F		;c2a7   ; ...
+	ret			;c2a9   ; ...
 L_C2AA:
-	inc de			;c2aa
-	ret			;c2ab
-L_C2AC:
-	ld b,003h		;c2ac
+	inc de			;c2aa   ; salta el '.'
+	ret			;c2ab   ; ...
+extension:		; Hasta 3 caracteres, o hasta un 0 o un retorno
+	ld b,003h		;c2ac   ; 3 como mucho
 L_C2AE:
-	ld a,(de)			;c2ae
-	or a			;c2af
-	ret z			;c2b0
-	cp 00dh		;c2b1
-	ret z			;c2b3
-	ld (hl),a			;c2b4
-	inc de			;c2b5
-	inc hl			;c2b6
-	djnz L_C2AE		;c2b7
-	ret			;c2b9
-L_C2BA:
-	ld de,09000h		;c2ba
-	ld c,00fh		;c2bd
-	call 0f37dh		;c2bf
-	or a			;c2c2
-	ret z			;c2c3
-	scf			;c2c4
-	ret			;c2c5
-L_C2C6:
-	ld de,(00080h)		;c2c6
-	ld c,01ah		;c2ca
-	call 0f37dh		;c2cc
-	ld de,09000h		;c2cf
-	ld c,014h		;c2d2
-	call 0f37dh		;c2d4
-	or a			;c2d7
-	jr nz,L_C2E6		;c2d8
-	ld hl,(00080h)		;c2da
-	ld de,00080h		;c2dd
-	add hl,de			;c2e0
-	ld (00080h),hl		;c2e1
-	jr L_C2C6		;c2e4
+	ld a,(de)			;c2ae   ; ...
+	or a			;c2af   ; 0: fin
+	ret z			;c2b0   ; ...
+	cp 00dh		;c2b1   ; retorno: fin
+	ret z			;c2b3   ; ...
+	ld (hl),a			;c2b4   ; al FCB
+	inc de			;c2b5   ; ...
+	inc hl			;c2b6   ; ...
+	djnz L_C2AE		;c2b7   ; ...
+	ret			;c2b9   ; ...
+abre_fcb:		; BDOS 0x0F (abrir); acarreo si no esta
+	ld de,09000h		;c2ba   ; el FCB
+	ld c,00fh		;c2bd   ; BDOS 0x0F: abrir
+	call 0f37dh		;c2bf   ; ...
+	or a			;c2c2   ; 0 = abierto
+	ret z			;c2c3   ; ...
+	scf			;c2c4   ; no esta
+	ret			;c2c5   ; ...
+lee_todo:		; Lectura secuencial de 128 en 128 bytes (BDOS 0x1A y 0x14) avanzando el destino de 0x0080 hasta el final del fichero
+	ld de,(00080h)		;c2c6   ; el destino
+	ld c,01ah		;c2ca   ; BDOS 0x1A: fijar DMA
+	call 0f37dh		;c2cc   ; ...
+	ld de,09000h		;c2cf   ; el FCB
+	ld c,014h		;c2d2   ; BDOS 0x14: leer el registro siguiente (128 bytes)
+	call 0f37dh		;c2d4   ; ...
+	or a			;c2d7   ; no 0: fin del fichero
+	jr nz,L_C2E6		;c2d8   ; ...
+	ld hl,(00080h)		;c2da   ; el destino
+	ld de,00080h		;c2dd   ; + 128
+	add hl,de			;c2e0   ; ...
+	ld (00080h),hl		;c2e1   ; ...
+	jr lee_todo		;c2e4   ; otro registro
 L_C2E6:
-	xor a			;c2e6
-	ret			;c2e7
+	xor a			;c2e6   ; A = 0
+	ret			;c2e7   ; ...
 
 ; ----------------------------------------------------------------------
 ; DATOS sin identificar  0xc2e8..0xc400  (280 bytes)
