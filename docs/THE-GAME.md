@@ -60,6 +60,23 @@ drawn whole from the disk, are on The pictures page.
 <img src="imagenes/fase4.gif" alt="Stage 4" width="512">
 <img src="imagenes/fase5.gif" alt="Stage 5" width="512">
 
+## The bosses
+
+Each stage has its boss, which comes with piece 1 of the stage's music (the BM order of the script); stage 5 also
+has the last boss, with piece 9. On the way there are bosses that stop the scroll (SCRSTP) until they die, and that
+load their patterns as they appear (CGTRSF, which EN.MAC says must only be used with the scroll stopped).
+
+These GIFs start when the boss music starts. To get there sooner the scroll runs at the speed of test key 2 (see
+Curiosities); the blind joystick does not kill the bosses halfway, so after 10 seconds of stopped scroll they are
+killed the way SF does it (0x496E). From the music on, nothing is forced (tools/graba_gif.py jefe).
+
+<img src="imagenes/jefe1.gif" alt="The boss of stage 1" width="512">
+<img src="imagenes/jefe2.gif" alt="The boss of stage 2" width="512">
+<img src="imagenes/jefe3.gif" alt="The boss of stage 3" width="512">
+<img src="imagenes/jefe4.gif" alt="Stage 4, with the boss music" width="512">
+<img src="imagenes/jefe5.gif" alt="The boss of stage 5" width="512">
+<img src="imagenes/jefe_final.gif" alt="The last boss" width="512">
+
 ## Continuing
 
 When the ship falls, 8 seconds later comes the continue screen (STG6, SF 0x13B9). It shows the stages that were

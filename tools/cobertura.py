@@ -39,13 +39,24 @@ def fuerza_fase(m, fase):
         m.trampas[d] = fuerza
 
 
-def inmortal(m):
-    """La muerte (SF 0x49C8) se salta: vuelve a quien la llama y el scroll (0x64E7) sigue a 1."""
+def inmortal(m, scroll_a_1=True):
+    """La muerte (SF 0x49C8) se salta: vuelve a quien la llama y el scroll (0x64E7) sigue a 1 (la muerte por
+    aplastamiento, SF 0x505E, lo pone a 0). Con scroll_a_1=False (los GIF de jefes) no se toca 0x64E7 al morir, que
+    el jefe lo tiene parado; en vez de eso, el aplastamiento se salta lo de parar el scroll (hace solo 0xFB18 = 0)."""
     def no_muere(mq):
-        mq._escribir(0x64E7, 1)
+        if scroll_a_1:
+            mq._escribir(0x64E7, 1)
         mq.pc = mq._pop()
         return True
+
+    def no_para(mq):
+        mq.a = 0
+        mq._escribir(0xFB18, 0)
+        mq.pc = 0x5065
+        return True
     m.trampas[0x49C8] = no_muere
+    if not scroll_a_1:
+        m.trampas[0x505E] = no_para
 
 
 def main():

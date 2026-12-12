@@ -60,6 +60,23 @@ enteros desde el disco, están en la página de Los dibujos.
 <img src="../imagenes/fase4.gif" alt="Fase 4" width="512">
 <img src="../imagenes/fase5.gif" alt="Fase 5" width="512">
 
+## Los jefes
+
+Cada fase tiene su jefe, que llega con la pieza 1 de la música de la fase (la orden BM del guion); la fase 5 tiene
+además el jefe final, con la pieza 9. Por el camino hay jefes que paran el scroll (SCRSTP) hasta que mueren, y que
+cargan sus patrones al aparecer (CGTRSF, que según EN.MAC solo se debe usar con el scroll parado).
+
+Estos GIF empiezan cuando empieza la música del jefe. Para llegar antes, el scroll va a la velocidad de la tecla de
+prueba 2 (ver Curiosidades); el mando a ciegas no mata a los jefes de mitad de camino, así que a los 10 segundos de
+scroll parado se los mata como lo hace SF (0x496E). Desde la música no se fuerza nada (tools/graba_gif.py jefe).
+
+<img src="../imagenes/jefe1.gif" alt="El jefe de la fase 1" width="512">
+<img src="../imagenes/jefe2.gif" alt="El jefe de la fase 2" width="512">
+<img src="../imagenes/jefe3.gif" alt="El jefe de la fase 3" width="512">
+<img src="../imagenes/jefe4.gif" alt="La fase 4, con la música del jefe" width="512">
+<img src="../imagenes/jefe5.gif" alt="El jefe de la fase 5" width="512">
+<img src="../imagenes/jefe_final.gif" alt="El jefe final" width="512">
+
 ## Continuar
 
 Cuando la nave cae, a los 8 segundos sale la pantalla de continuar (STG6, SF 0x13B9). Muestra las fases a las que

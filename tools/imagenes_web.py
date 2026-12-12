@@ -67,7 +67,8 @@ def main():
         x2(F.dibuja_patrones(F.lee(stg8, a), bco, con_cero=True), "final_foto_%s.png" % b.lower())
     for k in "ABCDE":
         x2(F.hoja_en(k, fs), "en8%s.png" % k.lower())
-    for g in ("titulo", "fase1", "fase2", "fase3", "fase4", "fase5", "final"):
+    for g in ("titulo", "fase1", "fase2", "fase3", "fase4", "fase5", "final",
+              "jefe1", "jefe2", "jefe3", "jefe4", "jefe5", "jefe_final"):
         shutil.copy(os.path.join(W, "gif", g + ".gif"), os.path.join(D, g + ".gif"))
     for m in sorted(os.listdir(os.path.join(W, "mp3"))):
         if m.endswith(".mp3"):
