@@ -17,6 +17,13 @@ class Guiones(unittest.TestCase):
             self.assertEqual(p, [], "STG" + n)
             self.assertGreaterEqual(len(h), minimo, "STG" + n)
 
+    def test_guiones_especiales_sin_problemas(self):
+        """STG6 (continuar: sin guiones), STG7 (titulo), STG8 (final), STG9 (demo)."""
+        fs = D.ficheros()
+        for n, cuantas in (("6", 0), ("7", 10), ("8", 397), ("9", 7)):
+            h, p = G.decodifica(fs["STG%s.COM" % n])
+            self.assertEqual((len(h), p), (cuantas, []), "STG" + n)
+
     def test_nacimiento_es_born(self):
         """La linea de tiempo de STG1 empieza con $BORN 5,0,14H,-1,0E8H,50H (Map_X, Map_Y, Vct, Buf, App_X, App_Y)."""
         d = D.ficheros()["STG1.COM"]

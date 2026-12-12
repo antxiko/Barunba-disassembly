@@ -77,6 +77,8 @@ def cuadros(stg, org=0x7000):
     for a, (n, args, _t) in hechas.items():
         if n in ("CNG_CHR", "CNG_CHR2"):
             out.setdefault(args[0][1], []).append((n, a))
+        elif n == "LD_IXW" and args[1][1] == 0x07:
+            out.setdefault(args[2][1], []).append((n, a))
     for p in G.plantillas(stg, org):
         d = stg[p + 7 - org] | stg[p + 8 - org] << 8
         if org <= d < org + len(stg):
@@ -155,6 +157,8 @@ def secuencia(stg, plantilla, org=0x7000, vistas=None):
     for _a, (n, args, _t) in orden_de_ejecucion(hechas, w(plantilla + 1)):
         if n in ("CNG_CHR", "CNG_CHR2"):
             out.append(("cuadro", args[0][1]))
+        elif n == "LD_IXW" and args[1][1] == 0x07:          # LD_IXW n,07H,dir: el cuadro (ix+7) de un objeto
+            out.append(("cuadro", args[2][1]))
         elif n in ("SHOT", "APP"):
             out += secuencia(stg, args[-1][1], org, vistas)
         elif n == "IBORN":

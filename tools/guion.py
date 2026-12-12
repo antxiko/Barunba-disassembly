@@ -52,6 +52,7 @@ ARGS.update({
     "ON_JMPC": "XT",      # 0x38 -> 0x3C35 = jp 0x3D97 (lo mismo que FETCH)
     "ON_CALW": "wT",      # 0x39 -> 0x3C38: llama (como GOSUB) a T[(w)]
     "ON_CALC": "XT",      # 0x3A -> 0x3C55: llama a la rutina X y luego a T[A]
+    "CGTRSFV": "bbw",     # 0x57 -> 0x3D29: lee byte, byte (0x64EB) y palabra (0x64EC); la macro dice "bw"
 })
 FIN = {"GOTO", "RETURN", "CLR", "FETCH", "IFCI", "IFCW", "IFWW", "IFCC", "ON_JMPW", "ON_JMPC",
        "DEL", "ESTOP"}   # DEL/ESTOP (SF 0x3FDB): borran el objeto y salen del interprete
@@ -93,6 +94,8 @@ def decodifica(datos, org=0x7000, entradas=None):
         tipos = {datos[p + 0x0A - org] for p in pls}
         tipos |= {args[2][1] for n, args, _t in hechas.values() if n == "LD_IXB" and args[1][1] == 0x0A}
         entradas_ = [w(p + 1) for p in pls] + [w(org + 2 + 2 * k) for k in tipos if k < tope]
+        # LD_IXW n,01H,dir pone el guion (ix+1) de un objeto
+        entradas_ += [args[2][1] for n, args, _t in hechas.values() if n == "LD_IXW" and args[1][1] == 0x01]
         pendientes = [e for e in entradas_ if org < e < org + len(datos) and e not in hechas]
         if not pendientes:
             return hechas, problemas
@@ -104,6 +107,21 @@ def decodifica(datos, org=0x7000, entradas=None):
             q = args[-1][1] if n in ("SHOT", "APP") else None
             if q is not None and q not in pls and org <= q < org + len(datos) - 17:
                 pls.append(q)
+
+
+def tabla_t(datos, org, t, w, hechas=(), dentro=()):
+    """Los destinos de una tabla de saltos T (IFCI.., ON_*, FETCH): palabras seguidas mientras apunten dentro del
+    fichero, sin pisar una orden conocida ni pasar del destino mas bajo (la tabla va antes que sus rutinas)."""
+    out = []
+    for k in range(64):
+        a = t + 2 * k
+        if a + 1 >= org + len(datos) or a in hechas or a in dentro or (out and a >= min(out)):
+            break
+        e = w(a)
+        if not org <= e < org + len(datos):
+            break
+        out.append(e)
+    return out
 
 
 def _sigue(datos, org, pendientes, w):
@@ -127,6 +145,8 @@ def _sigue(datos, org, pendientes, w):
                 args.append((t, v))
                 if t == "L":
                     pendientes.append(v)
+                elif t == "T":
+                    pendientes.extend(tabla_t(datos, org, v, w, hechas, dentro))
                 b += TALLA[t]
             hechas[a] = (n, args, b - a)
             dentro.update(range(a + 1, b))
