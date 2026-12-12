@@ -105,6 +105,9 @@ class Maquina(Msx):
         for a in (0xFD9A, 0xFD9F, 0xFFCA):
             self.ram[a] = 0xC9
         self.ram[0xFB20] = 0
+        self.ram[0xFAFC] = 0x04     # MODE: 128 KB de VRAM, como la deja la BIOS de un MSX2 con 128 KB; sin ella SF
+        #                             (0x2240 a_cache / 0x224F de_cache) no guarda nada en la VRAM alta y el final
+        #                             (EN8* en 0x10000+, graficos_final 0x1993) sale con basura
         # la pagina 0 de MSX-DOS
         self.ram[0x0000:0x0003] = bytes([0xC3, 0xFE, 0xFF])
         self.ram[0x0005:0x0008] = bytes([0xC3, TPA & 255, TPA >> 8])
