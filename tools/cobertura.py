@@ -5,6 +5,10 @@ partidas con el mando movido a ciegas (arriba/abajo/izquierda/derecha y disparo)
 La fase se fuerza al cargarla: 0x6362 (la fase: MAP, PAT, EN, SP) y 0x6363 (el guion, STG), puestas al entrar en
 SF 0x1276 y 0x1B96, que es donde se leen.
 
+Con INMORTAL=1 en el entorno, los corazones (0x64DC, 5 al empezar: SF 0x304A) se mantienen a 5 y la cuenta atras de la muerte (0x6541, SF 0x04B6) a 0 cada cuadro.
+
+Tambien guarda work/guion_vivo_<g>.txt: las ordenes de guion ejecutadas (SF 0x3966) con STGg cargado.
+
 Uso: cobertura.py <cuadros> [semilla] [fase]
 """
 import os
@@ -33,6 +37,14 @@ def main():
             mq._escribir(0x6363, fase)
             return False
         m.trampas[0x1276] = m.trampas[0x1B96] = fuerza
+    vistas = {}
+
+    def lee(mq):                                    # SF 0x3966: el interprete lee una orden de guion en HL
+        stg = [c[0] for c in mq.cargas if c[0].startswith("STG")]
+        if stg and 0x7000 <= mq.hl < 0x9000:
+            vistas.setdefault(stg[-1][3], set()).add(mq.hl)
+        return False
+    m.trampas[0x3966] = lee
     pulsado = 0
     while m.cuadros < n:
         if m.cuadros % 8 == 0:
@@ -43,10 +55,17 @@ def main():
             elif m.cuadros % 400 < 8 and m.cuadros > 1200:
                 pulsado = 1 << ESPACIO
         m.maq.teclado[FILA] = 0xFF & ~pulsado
+        if os.environ.get("INMORTAL") and m.cuadros > 1300:
+            m._escribir(0x64DC, 5)
+            m._escribir(0x6541, 0)
         m.cuadro(1)
         if m.cuadros % 1000 == 0:
             print("cuadro", m.cuadros, "cargas", len(m.cargas), flush=True)
     guarda_vivo(m.vivo)
+    for g, dirs in vistas.items():                  # work/guion_vivo_<g>.txt: ordenes ejecutadas de STGg
+        ruta = os.path.join(AQUI, "..", "work", "guion_vivo_%s.txt" % g)
+        antes = set(int(x, 16) for x in open(ruta).read().split()) if os.path.exists(ruta) else set()
+        open(ruta, "w").write(" ".join("%04X" % a for a in sorted(antes | dirs)) + "\n")
     for x in m.cargas:
         print("%-12s +%05X %5d B -> %04X  (desde %04X, cuadro %d)" % x)
 
