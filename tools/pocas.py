@@ -16,7 +16,7 @@ tope = int(sys.argv[2]) if len(sys.argv) > 2 else 40
 desde = int(sys.argv[3], 16) if len(sys.argv) > 3 else 0
 hasta = int(sys.argv[4], 16) if len(sys.argv) > 4 else 0x10000
 bloques, cur = [], None
-for ln in open("src/psycho_%s.asm" % m, encoding="utf-8").read().splitlines():
+for ln in open("src/barunba_%s.asm" % m, encoding="utf-8").read().splitlines():
     mm = re.match(r"^([A-Za-z_][A-Za-z_0-9]*):\s*(?:;\s*(.*))?$", ln)
     if mm:
         cur = [mm.group(1), mm.group(2) or "", []]

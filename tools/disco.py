@@ -51,7 +51,7 @@ def cabecera(datos):
     """(inicio, fin, ejecucion) si el fichero lleva la cabecera de BLOAD, o None."""
     if len(datos) >= 7 and datos[0] == 0xFE:
         i, f, e = (datos[1] | datos[2] << 8, datos[3] | datos[4] << 8, datos[5] | datos[6] << 8)
-        if f - i in (len(datos) - 7, len(datos) - 8):     # Hertz pone el fin uno pasado (MAIN, WLD?)
+        if f - i in (len(datos) - 7, len(datos) - 8):     # hay quien pone el fin uno pasado
             return i, f, e
     return None
 

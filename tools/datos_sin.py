@@ -9,7 +9,7 @@ import sys
 
 mod = sys.argv[1]
 maxb = int(sys.argv[2]) if len(sys.argv) > 2 else 48
-L = open("src/psycho_%s.asm" % mod, encoding="utf-8").read().splitlines()
+L = open("src/barunba_%s.asm" % mod, encoding="utf-8").read().splitlines()
 bloques = []
 for i, l in enumerate(L):
     m = re.match(r"; DATOS sin identificar\s+0x([0-9a-f]+)\.\.0x([0-9a-f]+)", l)

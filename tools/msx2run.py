@@ -135,7 +135,7 @@ class V9938:
 
     # el motor de ordenes trabaja con el modo de AHORA (R#0): puntos por byte, bytes por linea, ancho
     #   G4 (SCREEN 5) 2, 128, 256   G5 (SCREEN 6) 4, 128, 512   G6 (SCREEN 7) 2, 256, 512   G7 (SCREEN 8) 1, 256, 256
-    # (Psycho World parte la pantalla: la HMMC del texto de la intro va en G5 y son 4 puntos por byte)
+    # (una pantalla partida puede mandar una HMMC en G5: 4 puntos por byte)
     GEO = {0x06: (2, 128, 256), 0x08: (4, 128, 512), 0x0A: (2, 256, 512), 0x0E: (1, 256, 256)}
 
     def _geo(self):

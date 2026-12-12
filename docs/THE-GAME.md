@@ -1,0 +1,93 @@
+# The game
+
+*Barunba* is a shoot'em up by Namcot for the MSX2 (1990), on one disk. The ship is a round pod with its gun on a
+turret: it flies in any direction while the scroll carries it through five stages, and the gun only fires the
+way the turret points.
+
+Everything on this page comes from the code (SF.COM and the STG scripts) and has been checked by running the
+game in our own emulator (tools/maquina.py). The GIFs are games running in that emulator, with a blind joystick
+(random directions and shots, always the same seed) and the ship made immortal so that the stage keeps going.
+
+## The title
+
+<img src="imagenes/titulo.gif" alt="The title screen" width="512">
+
+The title is a script (STG7) and has no music. Nothing happens if no key is pressed: after 1,567 frames the
+title is loaded again (there is no demo). The space bar or the button starts.
+
+## The controls
+
+The cursors or the joystick move the ship. **Button A** (Z or trigger A) turns the turret to the next of its four
+directions (SF 0x031B) and **button B** (SHIFT or trigger B) fires that way (0x31C8). The **0** key pauses the
+game.
+
+## The status bar
+
+<img src="imagenes/marcador1.png" alt="The status bar of stage 1" width="512">
+
+Two rows at the bottom, drawn here from the disk the same way the game does (tools/figuras.py; 0 pixels
+different from the game's): the weapon bar, the direction of the turret, the weapon, the **energy** (up to 5)
+and the **speed** (1 is the fastest, 8 pixels a frame; 5 the slowest, 2 pixels every 2 frames).
+
+The ship has a single life: each hit takes away energy and, at 0, the ship falls (SF 0x49C8). Two things wear
+out on their own: every 90 seconds the ship loses one speed (0x046B), and every 255 shots the weapon goes down a
+level (0x0460).
+
+## The items
+
+Some enemies drop an item. Which one is decided at random out of 100 (SF 0x48AB):
+
+| Item | Chance | What it does (SF) |
+|---|---|---|
+| Speed | 34 % | every three, the ship is one speed faster and the 90 seconds start again (0x4784) |
+| Weapon | 30 % | the bar goes down by 2; at 0, the weapon goes up a level, up to 4 (0x47AB) |
+| Energy | 30 % | every three, one more point of energy, up to 5 (0x47EF) |
+| Bomb | 3 % | every enemy on screen explodes, but not the boss (0x4812) |
+| The bad one | 3 % | everything back as at the start: speed 5, weapon 0, full bars, no companions (0x483C) |
+
+The weapon has five levels (0 to 4). Levels 0 to 2 fire when button B is pressed; levels 3 and 4 fire in their
+own way (SF 0x3198) and each brings a companion that flies with the ship (0x47AB, 0x06ED).
+
+## The five stages
+
+Each stage is a script (STG1-5), a map (MAP1-5 and PAT1-5), its enemy sets (EN1A-EN5C), its sprites (SPP1-5,
+SPC1-5) and its music (BGM1-5). The scroll follows a path through the map and stops for the bosses. The maps,
+drawn whole from the disk, are on The pictures page.
+
+<img src="imagenes/fase1.gif" alt="Stage 1" width="512">
+<img src="imagenes/fase2.gif" alt="Stage 2" width="512">
+<img src="imagenes/fase3.gif" alt="Stage 3" width="512">
+<img src="imagenes/fase4.gif" alt="Stage 4" width="512">
+<img src="imagenes/fase5.gif" alt="Stage 5" width="512">
+
+## Continuing
+
+When the ship falls, 8 seconds later comes the continue screen (STG6, SF 0x13B9). It shows the stages that were
+reached, and F1 to F5 start again at that stage. But it counts the stage where the ship fell (0x6362), not the
+furthest one: measured, after falling in stage 3, F4 does nothing and F2 starts stage 2 (tools/sonda_continuar.py).
+The button starts a new game from stage 1.
+
+## The ending
+
+<img src="imagenes/final.gif" alt="The ending" width="512">
+
+After the last boss, the ending (STG8 and the EN8 files, music BGM8) shows three pictures as photographs, a night
+scene with the pilot next to the ship, and the credits. The texts are in the ending's own font (EN8E), drawn here
+from the disk in the same order:
+
+| Text | In English |
+|---|---|
+| 一路、人々のまつ 村へ・・・。 | Straight on, to the village where the people are waiting... |
+| これでまた、村にかえってくることが出来た。 | And so I could come back to the village once more. |
+| よろこびを 祝って、"はい!! 記念写真。" | To celebrate: "Say cheese!! A souvenir photo." |
+| そして 戦いは 終わった。 | And so the battle was over. |
+| 人々を おそった "狂気"は 去って行った。 | The "madness" that struck the people has gone away. |
+| 一息の深呼吸とともに、 | With one deep breath, |
+| 俺の体に 生命がよみがえってくるかのようだ。 | it is as if life were coming back into my body. |
+| これで 明日の太陽がおがめる・・・。 | Now I will see tomorrow's sun... |
+| そう今、俺はそれを 実感している。 | Yes, right now I can really feel it. |
+| 終わりだ・・・・。 | It is over.... |
+
+The credits: programmers H. Miyakushi and N. Nakamura; graphic designers D. Kiyasu, Makoto, M. Tamura and A.
+Yamamoto; game designer T. Kajii; music director Makiko Ito; sound composer H. Nishikawa. After the ending the
+game starts again from stage 1 (SF 0x049B).

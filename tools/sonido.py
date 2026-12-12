@@ -12,7 +12,9 @@ A.COM (512 B, ningun fichero lo nombra) es una pieza suelta, sin tabla: tres pal
 canales) y la partitura, en el formato de las de BGMn. Se pone en 0xA000 y la entrada 0 de la tabla apunta a ella.
 
 EL BUCLE: se guarda cada cuadro la memoria que escribe el motor (sus variables); cuando vuelve a un estado ya
-visto, la pieza se repite desde alli para siempre (sin las cuentas de 0xCFF0..0xCFFF). Una pieza acaba cuando el motor deja de escribir en el PSG.
+visto, la pieza se repite desde alli para siempre (sin las cuentas de 0xCFF0..0xCFFF). Como el +0x25 de cada canal no
+cuenta, la vuelta se COMPRUEBA con lo escrito en el PSG (la siguiente vuelta igual): BGM4 daba 56 cuadros y no lo es: se
+comprueba con 150 s de escrituras detras. Una pieza acaba cuando el motor deja de escribir en el PSG.
 
 Uso: sonido.py <BGMn.COM> <pieza>    cuadros, bucle y escrituras
      sonido.py <BGMn.COM> tabla      las piezas de la tabla
@@ -32,6 +34,8 @@ CANALES, PASO_CANAL, VUELTAS = 0xC075, 0x28, 0x25
 # +0x25 de cada canal (0xC09A, 0xC0C2, 0xC0EA...): cuenta de vueltas de la repeticion de fuera (empieza en 255 y baja
 # 1 por vuelta): para el bucle no cuenta, 255 vueltas son horas
 SIN_CONTAR = {CANALES + PASO_CANAL * k + VUELTAS for k in range(6)}
+COMPRUEBA = 60 * 150     # la vuelta se comprueba con 150 s de escrituras detras (BGM4: una frase de 56 cuadros
+#                          se repite 3 veces al empezar y luego la pieza sigue)
 CONTADORES = 0xCFF0     # 0xCFF0..0xCFFF: 16 cuentas de cuadros que el tic sube para el juego (SF 0x02F5...), no musica
 
 
@@ -102,11 +106,14 @@ class Motor:
             if bucle is None:
                 if e in vistos:
                     bucle = (vistos[e], k - vistos[e])
-                    fin = k + vueltas * bucle[1]
+                    fin = k + max(vueltas * bucle[1], COMPRUEBA)
                 else:
                     vistos[e] = k
             if fin is not None and k >= fin:
-                break
+                ini, largo = bucle                       # se comprueba con lo escrito: todo lo que sigue, igual
+                if all(cuadros[i] == cuadros[i + largo] for i in range(ini, len(cuadros) - largo)):
+                    break
+                bucle, fin, vistos = None, None, {e: k}   # no era: el +0x25 de una repeticion corta si contaba
             p = len(m.sonido)
             for t in TICS:
                 self.llama(t)

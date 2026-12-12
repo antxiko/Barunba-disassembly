@@ -237,12 +237,16 @@ def dibuja_sprites(cuadro, spp, spc, sin_cc=False):
     return im
 
 
-def hoja_sprites(fase, fs=None, por_fila=12):
-    """Los sprites de 16 x 16 de SPPn con sus colores de SPCn (+0x40 + patron * 4), a 1:1, sobre gris."""
+def hoja_sprites(fase, fs=None, por_fila=12, spp=None, spc=None):
+    """Los sprites de 16 x 16 de SPPn con sus colores de SPCn (+0x40 + patron * 4), a 1:1, sobre gris. Con spp y spc
+    dados, esos (los ficheros que nadie carga: SPP con SPC; SPR1-4, sin color, en blanco)."""
     from PIL import Image
     fs = fs or D.ficheros()
-    spp, spc = fs["SPP%d.COM" % fase], fs["SPC%d.COM" % fase]
+    if spp is None:
+        spp, spc = fs["SPP%d.COM" % fase], fs["SPC%d.COM" % fase]
     n = len(spp) // 32
+    if spc is None:
+        spc = bytes([15]) * (0x40 + 16 * n)
     out = Image.new("RGB", (por_fila * 18, (n + por_fila - 1) // por_fila * 18), (96, 96, 96))
     for k in range(n):
         im = dibuja_sprites(("sprites", [(0, 0, 4 * k)]), spp, spc, sin_cc=True)   # suelto: sin juntar

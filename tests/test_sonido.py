@@ -16,7 +16,8 @@ class Sonido(unittest.TestCase):
 
     def test_bucles(self):
         _c, b = S.Motor("BGM4.COM").corre(0, vueltas=0)
-        self.assertEqual(b, (7, 56))
+        # una frase de 56 cuadros se repite 3 veces al empezar y luego la pieza sigue: la vuelta de verdad, tras 150 s
+        self.assertEqual(b, (9063, 2688))
         c, b = S.Motor("BGM1.COM").corre(3, vueltas=0)
         self.assertEqual(b, (450, 1))          # de una pasada: el motor se queda quieto
 

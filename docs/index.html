@@ -1,0 +1,98 @@
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Barunba - commented disassembly</title>
+<style>
+:root{--tinta:#cfd0d4;--suave:#83868f;--fondo:#000;--panel:#0c0e13;--linea:#23262e;
+  --rojo:#ff897d;--cyan:#65dbef;--verde:#3eb849;--oro:#ded087}
+@media (prefers-color-scheme:light){:root{--tinta:#191a1e;--suave:#5a5d66;--fondo:#e9e7e1;
+  --panel:#f7f6f2;--linea:#d0cdc5;--rojo:#b23f34;--cyan:#1c6b7c;--verde:#2b7734;--oro:#8a7420}}
+:root[data-theme="dark"]{--tinta:#cfd0d4;--suave:#83868f;--fondo:#000;--panel:#0c0e13;
+  --linea:#23262e;--rojo:#ff897d;--cyan:#65dbef;--verde:#3eb849;--oro:#ded087}
+:root[data-theme="light"]{--tinta:#191a1e;--suave:#5a5d66;--fondo:#e9e7e1;--panel:#f7f6f2;
+  --linea:#d0cdc5;--rojo:#b23f34;--cyan:#1c6b7c;--verde:#2b7734;--oro:#8a7420}
+*{box-sizing:border-box}
+body{margin:0;background:var(--fondo);color:var(--tinta);padding:0 1.25rem 6rem;
+  font:15px/1.7 ui-monospace,"SF Mono",Menlo,Consolas,monospace}
+.w{max-width:1120px;margin:0 auto}
+.n{max-width:68ch}
+h1,h2,h3,h4{font-weight:400;text-wrap:balance}
+a{color:var(--cyan)}
+img{image-rendering:pixelated;max-width:100%;height:auto;display:block}
+header.top{display:flex;flex-direction:column;align-items:center;gap:1.5rem;
+  padding:4rem 0 2rem;text-align:center}
+header.top img{width:min(100%,642px)}
+.claim{max-width:60ch;color:var(--suave);font-size:1.05rem}
+.claim b{color:var(--tinta);font-weight:400}
+.ficha{display:flex;flex-wrap:wrap;justify-content:center;gap:0 1.5rem;width:100%;
+  font-size:12px;letter-spacing:.08em;text-transform:uppercase;color:var(--suave);
+  border-top:1px solid var(--linea);border-bottom:1px solid var(--linea);padding:.85rem 0}
+.ficha b{color:var(--rojo);font-weight:400}
+nav{display:flex;flex-wrap:wrap;gap:1.25rem;justify-content:center;padding:1.25rem 0;
+  font-size:12px;letter-spacing:.08em;text-transform:uppercase}
+nav a{color:var(--suave);text-decoration:none;border-bottom:1px solid transparent}
+nav a:hover,nav a:focus{color:var(--tinta);border-bottom-color:var(--rojo)}
+nav.docs{border-top:1px solid var(--linea);border-bottom:1px solid var(--linea);
+  margin-bottom:1rem}
+section{margin-top:4.5rem;scroll-margin-top:1rem}
+section>h2{font-size:1rem;letter-spacing:.1em;text-transform:uppercase;
+  border-left:3px solid var(--rojo);padding-left:.9rem;margin:0 0 1.5rem}
+.cifras{display:grid;gap:1px;background:var(--linea);border:1px solid var(--linea);
+  grid-template-columns:repeat(auto-fit,minmax(160px,1fr))}
+.cifra{background:var(--panel);padding:1.1rem}
+.cifra b{display:block;font-size:1.7rem;color:var(--oro);font-weight:400;
+  font-variant-numeric:tabular-nums;line-height:1.2}
+.cifra span{font-size:11px;letter-spacing:.07em;text-transform:uppercase;color:var(--suave)}
+.hall{border-top:1px solid var(--linea);padding-top:1.75rem;margin-top:2.5rem}
+.hall:first-of-type{border-top:0;padding-top:0;margin-top:0}
+.hall h3{margin:0 0 .75rem;font-size:1.15rem;color:var(--rojo)}
+.hall h4{color:var(--oro);margin:1.5rem 0 .5rem;font-size:.95rem}
+.hall p{margin:0 0 1rem}
+pre.asm{background:var(--panel);border-left:2px solid var(--verde);margin:1.25rem 0;
+  padding:1rem 1.1rem;overflow-x:auto;font-size:13px;line-height:1.6;color:var(--tinta)}
+.par{display:grid;gap:1.25rem;grid-template-columns:1fr}
+@media(min-width:820px){.par{grid-template-columns:1fr 1fr}}
+.par figure{margin:0}
+table{border-collapse:collapse;width:100%;margin:1.25rem 0;font-size:13px;display:block;
+  overflow-x:auto}
+th,td{text-align:left;padding:.5rem .75rem;border-bottom:1px solid var(--linea)}
+th{color:var(--suave);font-weight:400;font-size:11px;letter-spacing:.07em;text-transform:uppercase}
+td.num{font-variant-numeric:tabular-nums;color:var(--oro)}
+.nivel{margin-top:2rem}
+.nivel h3{margin:0 0 .9rem;font-size:.95rem;letter-spacing:.06em;text-transform:uppercase}
+.nivel em{color:var(--cyan);font-style:normal}
+.sep{color:var(--suave);margin:0 .6rem}
+.rejilla{display:grid;gap:.9rem;grid-template-columns:repeat(auto-fill,minmax(250px,1fr))}
+.rejilla figure{margin:0;background:var(--panel);box-shadow:0 0 0 1px var(--linea)}
+.rejilla figcaption{display:flex;justify-content:space-between;padding:.45rem .65rem;
+  font-size:11px;color:var(--suave);border-top:1px solid var(--linea)}
+.dir{font-variant-numeric:tabular-nums;color:var(--verde)}
+footer{margin-top:5rem;padding-top:1.5rem;border-top:1px solid var(--linea);
+  color:var(--suave);font-size:12px}
+
+/* Aviso de trabajo en curso: tiene que verse antes que las cifras, porque un
+   100% mal leido hace mas dano que no ponerlo. */
+.aviso{background:#3a2a10;border-left:3px solid var(--oro);margin:1.5rem auto;
+  padding:1rem 1.2rem;max-width:900px;border-radius:4px}
+.aviso p{margin:0;color:var(--tinta);font-size:15px;line-height:1.65}
+.galeria{display:grid;grid-template-columns:repeat(auto-fit,minmax(280px,1fr));
+  gap:1.5rem;margin:1.5rem 0}
+.galeria figure{margin:0}
+.galeria img{width:100%;height:auto;image-rendering:pixelated;
+  border:1px solid var(--linea);border-radius:3px}
+.galeria figcaption{color:var(--suave);font-size:13px;margin-top:.5rem}
+audio{display:block;width:100%;max-width:640px;margin:.75rem 0 1.5rem}
+</style>
+<header class="top">
+  <img src="data:image/png;base64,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" alt="Barunba">
+  <p class="claim">A Namcot shoot'em up whose ship carries its gun on a turret: one button turns it and the other fires. A disk with no MSX-DOS that boots with its own loader, stages written in a script language whose names are in a Namco source file left on the disk, an ending kept in the upper VRAM, test keys and music that nobody plays.</p>
+  <p class="ficha">Namcot - <b>(c) 1990</b> - <b>1 disk</b> of 720 KB (own boot) - <b>MSX2</b> (V9938) - Dump <b>2a86772d</b></p>
+</header>
+<p class="ficha" style="border:1px solid var(--oro);padding:.8em 1em;margin:1.5em 0">
+<b>There are no screenshots here.</b> The maps, the figures, the status bar, the logo and the ending are drawn by <b>our own code</b>, which reads the data from the disk (tools/mapas.py, figuras.py). The games in the GIFs run in our own emulator (tools/maquina.py), which is also used to check everything, frame by frame.</p>
+<nav><a href="THE-GAME.html">The game</a><a href="THE-MUSIC.html">The music</a><a href="THE-PICTURES.html">The pictures</a><span style="opacity:.35">|</span><a href="CURIOSITIES.html">Curiosities</a><span style="opacity:.35">|</span><a href="UNDER-THE-HOOD.html">Under the hood</a><a href="es/" style="margin-left:auto;color:var(--oro)">En castellano</a></nav>
+<section id="numbers">
+  <h2>The disk in numbers</h2>
+  <div class="cifras"><div class="cifra"><b>97</b><span>files on a 1,440-sector disk with no MSX-DOS, rebuilt byte for byte</span></div><div class="cifra"><b>109</b><span>modules with an owner: every file, the boot code and what is left on the disk</span></div><div class="cifra"><b>18,945</b><span>bytes of code</span></div><div class="cifra"><b>718,335</b><span>bytes of data (graphics, maps, scripts, music, the free space)</span></div><div class="cifra"><b>5</b><span>stages; the maps, drawn from the disk, and the ending with its souvenir photo</span></div><div class="cifra"><b>42.7%</b><span>of the listing commented, 0 weak routines</span></div></div>
+</section>
+<section id="pages"><h2>What is inside</h2><div class="hall"><h3>The game</h3><ul><li><a href="THE-GAME.html">The game</a>: the ship and its turret, the weapons, the items, the five stages, the bosses, continuing and the ending.</li><li><a href="THE-MUSIC.html">The music</a>: every tune, played by the disk's own sound engine, including the two that nobody plays.</li><li><a href="THE-PICTURES.html">The pictures</a>: the logo, the maps of every stage, the enemies and bosses, the status bar and the ending's photo and texts.</li></ul></div><div class="hall"><h3>Curiosities</h3><ul><li><a href="CURIOSITIES.html">Curiosities</a>: the Namco source left on the disk, the test keys, the unused music, the ending kept in the upper VRAM and the directory of the development disk.</li></ul></div><div class="hall"><h3>Under the hood</h3><ul><li><a href="UNDER-THE-HOOD.html">Under the hood</a>: the map of the disk, the boot without MSX-DOS, the script language, the graphics, the VRAM cache, the sound engine and how everything is checked.</li></ul></div></section>
+<footer><p>This is documentation and preservation work: the code and artwork still belong to their authors and to Namcot, and the disk image is not distributed.</p></footer>

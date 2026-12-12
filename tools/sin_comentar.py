@@ -7,7 +7,7 @@ import sys
 m = sys.argv[1]
 n = int(sys.argv[2]) if len(sys.argv) > 2 else 10
 cuantas = int(sys.argv[3]) if len(sys.argv) > 3 else 20
-L = open("src/psycho_%s.asm" % m, encoding="utf-8").read().splitlines()
+L = open("src/barunba_%s.asm" % m, encoding="utf-8").read().splitlines()
 bl, cur = [], None
 for ln in L:
     mm = re.match(r"^([A-Za-z_]\w*):", ln)
