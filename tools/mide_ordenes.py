@@ -24,11 +24,8 @@ def main():
     m = Maquina()
     m.arranca()
     if fase:
-        def fuerza(mq):
-            mq._escribir(0x6362, fase)
-            mq._escribir(0x6363, fase)
-            return False
-        m.trampas[0x1276] = m.trampas[0x1B96] = fuerza
+        from cobertura import fuerza_fase
+        fuerza_fase(m, fase)
     ultimo = {}
     tallas = collections.defaultdict(collections.Counter)
 

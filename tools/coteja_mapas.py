@@ -14,7 +14,7 @@ AQUI = os.path.dirname(os.path.abspath(__file__))
 sys.path.insert(0, AQUI)
 import mapas as MP   # noqa: E402
 from maquina import Maquina   # noqa: E402
-from cobertura import inmortal   # noqa: E402
+from cobertura import fuerza_fase, inmortal   # noqa: E402
 
 FILA, ESPACIO, IZQ, ARR, ABA, DER = 8, 0, 4, 5, 6, 7
 
@@ -47,11 +47,7 @@ def main():
     m = Maquina()
     m.arranca()
 
-    def fuerza(mq):
-        mq._escribir(0x6362, fase)
-        mq._escribir(0x6363, fase)
-        return False
-    m.trampas[0x1276] = m.trampas[0x1B96] = fuerza
+    fuerza_fase(m, fase)
     inmortal(m)
     pulsado, pantallas, cuadran, minimo = 0, 0, 0, 24
     while m.cuadros < n:

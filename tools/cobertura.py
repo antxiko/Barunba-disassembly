@@ -2,8 +2,8 @@
 """Lo que ejecuta el juego en nuestro emulador (tools/maquina.py), a src/<modulo>.vivo: el titulo y su demo, y
 partidas con el mando movido a ciegas (arriba/abajo/izquierda/derecha y disparo) desde la fase que se pida.
 
-La fase se fuerza al cargarla: 0x6362 (la fase: MAP, PAT, EN, SP) y 0x6363 (el guion, STG), puestas al entrar en
-SF 0x1276 y 0x1B96, que es donde se leen.
+La fase se fuerza al cargarla (fuerza_fase): 0x6362 (la fase: MAP, PAT, EN, SP, BGM) y 0x6363 (el guion, STG),
+puestas al entrar en SF 0x1276, 0x1B96 y 0x1AAD (la carga del BGM, que va antes), que es donde se leen.
 
 Con INMORTAL=1 en el entorno, los corazones (0x64DC, 5 al empezar: SF 0x304A) se mantienen a 5 y la muerte
 (SF 0x49C8) vuelve sin hacer nada: si no, la del aplastamiento contra el terreno (SF 0x5020) deja el scroll parado
@@ -25,6 +25,16 @@ from maquina import Maquina, guarda_vivo   # noqa: E402
 FILA, ESPACIO, IZQ, ARR, ABA, DER = 8, 0, 4, 5, 6, 7
 
 
+def fuerza_fase(m, fase):
+    """La partida empieza en la fase pedida: 0x6362 y 0x6363 puestas donde SF las lee al cargarla."""
+    def fuerza(mq):
+        mq._escribir(0x6362, fase)
+        mq._escribir(0x6363, fase)
+        return False
+    for d in (0x1276, 0x1B96, 0x1AAD):
+        m.trampas[d] = fuerza
+
+
 def inmortal(m):
     """La muerte (SF 0x49C8) se salta: vuelve a quien la llama y el scroll (0x64E7) sigue a 1."""
     def no_muere(mq):
@@ -43,11 +53,7 @@ def main():
     if len(sys.argv) > 3:
         fase = int(sys.argv[3])
 
-        def fuerza(mq):
-            mq._escribir(0x6362, fase)
-            mq._escribir(0x6363, fase)
-            return False
-        m.trampas[0x1276] = m.trampas[0x1B96] = fuerza
+        fuerza_fase(m, fase)
     vistas = {}
 
     def lee(mq):                                    # SF 0x3966: el interprete lee una orden de guion en HL
