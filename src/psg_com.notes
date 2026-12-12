@@ -1,0 +1,526 @@
+B 0xC000 PSG.COM (BOOT.COM lo carga en 0xC000): el motor de sonido y la interrupcion del juego. Seis canales de 0x28 bytes: tres de musica en 0xC075/0xC09D/0xC0C5 y tres de efectos en 0xC0ED/0xC115/0xC13D; el efecto calla al canal de musica que comparte el mismo canal del PSG y lo suelta al acabar. Campos de un canal: +0/+1 puntero a la partitura, +2 largo de nota, +3 lo que le queda, +4 cuando se suelta, +5 volumen, +6 proporcion sonada, +7 afinacion fina, +8 transporte, +9 canal acabado, +0A volumen escrito, +0B duracion del ruido, +0C canal callado, +0D bits: 0 volumen por escribir, 1 nota por escribir, +0E/+0F divisor de tempo, +10..+16 envolvente de volumen, +17..+1D la de altura (+1B/+1C la nota que suena), +1C..+27 pila de repeticiones y llamadas (3 bytes cada una)
+L 0xC000 int  (salto) Interrupcion: BOOT pone jp 0xC000 en 0x0038
+L 0xC003 timi  (salto) H.TIMI: solo el tic de la musica
+L 0xC006 calla  (salto) Calla todo y deja los seis canales parados
+L 0xC009 toca  (salto) Calla y toca la pieza de HL (tres canales de musica)
+L 0xC00C toca_sin_callar  (salto) Toca la pieza de HL sin callar antes
+L 0xC00F efecto  (salto) Toca el efecto de HL en los tres canales de efectos
+L 0xC012 toca_seis  (salto) Calla y toca HL en los seis canales
+L 0xC015 pausa  (salto) Pausa: el tic no hace nada y el PSG calla
+L 0xC018 sigue  (salto) Quita la pausa y manda reescribir todos los canales
+L 0xC01B acabado  (salto) A distinto de 0 si los seis canales han acabado
+B 0xC01E Variables: 0xC01E paso del fundido (palabra, negativo), 0xC020 volumen general (palabra; 0xC021 se suma a todos los volumenes), 0xC022 estado (1 pausa; bits 1 en el tic, 3 arrancando, 6 callando), 0xC023/0xC027/0xC03F/0xC041 cuentas que suben cada cuadro, 0xC02A el H.TIMI viejo (BOOT lo copia aqui)
+L 0xC030 gancho0  Diez ganchos de interrupcion (nop nop nop ret): el juego escribe aqui una llamada; 0xCD4D los llama todos cada cuadro
+B 0xC03C 0xC03C la entrada leida (palanca y botones juntos), 0xC03D cada cuantos cuadros se lee (0xFF nunca), 0xC03E si se llama a 0x010C (SF), 0xC042 lo que devolvio SF en BC
+B 0xC05F 12 bytes que la interrupcion guarda en 0xCE1B y devuelve al salir. Detras, hasta 0xC5FF, los seis canales y la pila de trabajo
+L 0xC600 volumen  Un paso de la envolvente de volumen: lo guarda en +14/+15, suma el volumen del canal (+5) y el general (0xC021) y lo recorta: menos de 0 = 0, 16..63 = 15, 64 o mas = 16 (la envolvente del PSG). Queda en 0xC06F
+C 0xC600 HL = la envolvente
+C 0xC603 parte alta
+C 0xC606 menos de 0x10: vale
+C 0xC609 negativo
+C 0xC60C 0x10..0x3F
+C 0xC610 0x40..0x7F: 0x60
+C 0xC614 se queda en 0x10
+C 0xC618 negativo: como mucho -0x20
+C 0xC61E el acumulado
+C 0xC625 + volumen del canal
+C 0xC629 + volumen general (fundido)
+C 0xC62F 0..15
+C 0xC632 negativo: 0
+C 0xC637 16..63
+C 0xC639 64 o mas: 16, la envolvente del PSG
+C 0xC63D 15
+C 0xC641 0
+C 0xC642 el volumen que toca escribir
+L 0xC646 paso_envolvente  Un paso de una envolvente (IX+0x10, o IX+0x17 con IX corrido 7): entradas de 3 bytes (cuadros, palabra que se suma); cuadros 0xFF = salto (palabra relativa). +16 cuenta los cuadros. Devuelve HL = acumulado + paso
+C 0xC646 cuadros que quedan
+C 0xC64A 0: entrada sin fin
+C 0xC64D aun no se acaba
+C 0xC64F la entrada actual
+C 0xC655 la siguiente
+C 0xC659 0xFF: salto
+C 0xC65D el desplazamiento
+C 0xC661 salta
+C 0xC662 sus cuadros
+C 0xC663 la entrada nueva
+C 0xC669 la cuenta
+C 0xC673 lo que suma
+C 0xC676 el acumulado
+C 0xC67C devuelve la suma
+L 0xC67E altura  La envolvente de altura (campos +17..+1D) da la nota que suena; si cambia se calcula el periodo y se escribe, y si cambio el volumen tambien
+C 0xC680 IX + 7: los campos de altura
+C 0xC685 HL = nota + paso
+C 0xC68B menos de 0x70 o 0xC0 y mas: vale
+C 0xC693 0x70..0xBF: nota 0xA0 (silencio)
+B 0xC698 ld hl,0xE000 al que nadie salta
+C 0xC69B ya pedida la nota
+C 0xC6A1 la misma nota
+C 0xC6AD la nota nueva
+C 0xC6B3 escrita
+C 0xC6B7 nota -> periodo
+C 0xC6BA al PSG
+C 0xC6BD el volumen de este cuadro
+C 0xC6C1 hay que escribirlo
+C 0xC6C7 el mismo: nada
+C 0xC6CF el escrito
+L 0xC6D2 pon_volumen  Volumen E en el registro 8 + canal
+C 0xC6D2 canal 0..2
+C 0xC6D5 registro de volumen
+L 0xC6DA mezclador_tonos  R7: tonos de los tres canales, sin ruido (deja los bits de los puertos)
+C 0xC6DC lee R7
+C 0xC6DF los puertos se quedan
+C 0xC6E1 ruidos fuera, tonos dentro
+L 0xC6E6 escribe_psg  Registro A del PSG = E
+C 0xC6E7 el registro
+C 0xC6EC el valor
+L 0xC6F0 lee_psg  A = registro A del PSG
+L 0xC6F5 escribe_si_suena  Como escribe_psg, pero no si el canal esta callado (+0C)
+C 0xC6F6 callado por un efecto
+L 0xC6FF silencio  Volumenes y envolvente a 0, mezclador a tonos y los periodos a 0 (registros 13 a 0)
+C 0xC6FF R13..R8 = 0
+C 0xC708 mezclador
+C 0xC70B R6..R0 = 0
+L 0xC711 escribe_bajando  B registros desde A hacia abajo, todos con E
+L 0xC718 periodo  HL = nota (H) y fraccion (L) -> BC = periodo del PSG: la octava divide entre 2, la tabla 0xC75E da 12 notas con 8 pasos cada una. Nota 0x61 o mas: 0
+C 0xC718 octava
+C 0xC71B nota 0x61 o mas: silencio
+C 0xC71F quita octavas de 12
+C 0xC728 3 bits de la fraccion
+C 0xC731 x2: palabras
+C 0xC733 la tabla de periodos
+C 0xC73B el periodo de la octava 0
+C 0xC73F octava 0
+C 0xC741 /2 por octava
+L 0xC74D pon_periodo  BC al periodo del canal (registros 2*canal y 2*canal+1)
+C 0xC74D canal
+C 0xC750 x2
+C 0xC751 parte baja
+C 0xC75A parte alta
+B 0xC75E Tabla de periodos: 96 palabras, 12 notas de la octava mas grave con 8 pasos de afinacion cada una (0x0D5E = do)
+L 0xC81E tic_canal  El tic de un canal: si esta acabado, nada; si la nota sigue, cuenta; si no, lee ordenes hasta la siguiente nota (12 como mucho por cuadro)
+C 0xC820 tope de ordenes
+C 0xC823 canal acabado
+C 0xC828 la nota sigue sonando
+C 0xC82F demasiadas ordenes: lo deja aqui
+C 0xC836 la orden
+C 0xC83D la hace
+C 0xC840 la siguiente
+L 0xC845 parametro  E = el byte siguiente de la partitura
+L 0xC847 avanza  +0/+1 + 1
+L 0xC84F orden  Reparte una orden: 0x00-0x5F nota, 0x60-0x6F volumen, 0x70-0x7F instrumento, 0x80 suelta, 0x81 canal por defecto, 0x82-0x9F con parametro, 0xA0-0xFF sin el
+C 0xC84F 00-5F: nota
+C 0xC854 60-6F: volumen
+C 0xC859 70-7F: instrumento
+C 0xC85E 80: suelta la nota
+C 0xC861 81: canal como al empezar
+C 0xC866 A0-FF
+C 0xC86B el parametro en E
+C 0xC86E 82: largo
+C 0xC872 83: proporcion sonada
+C 0xC876 84: transporte
+C 0xC878 85: afinacion fina
+C 0xC87C 86: ruido durante E cuadros
+C 0xC87E 87: periodo del ruido
+C 0xC882 88: empieza repeticion de E veces
+C 0xC885 89: divisor de tempo
+C 0xC889 8A: ruido + E
+C 0xC88B 8B: volumen + E
+C 0xC88F 8C: transporte + E
+C 0xC891 8D: largo + E
+C 0xC895 8E: nota de ruido
+C 0xC897 8F: forma de la envolvente (R13)
+C 0xC89C 90: periodo de la envolvente
+C 0xC89F 9E: llamada
+C 0xC8A4 el resto: salto
+L 0xC8A7 largo  82: largo de nota
+L 0xC8AB proporcion  83: cuanto suena de la nota (x/256)
+L 0xC8AF transporte  84
+L 0xC8B3 afina  85
+L 0xC8B7 periodo_ruido  87: periodo del ruido; al PSG si no estan los efectos tocando el ruido
+C 0xC8BB lo lleva otro
+C 0xC8C0 R6
+L 0xC8C5 tempo  89: el canal pierde un cuadro cada E
+L 0xC8CC nota_ruido  8E: suelta la nota y pone ruido
+L 0xC8D1 ruido  86: ruido durante E cuadros en este canal
+C 0xC8D1 duracion
+C 0xC8D4 el ruido es de otro
+C 0xC8D9 el periodo
+C 0xC8DD R6
+C 0xC8E2 bit de ruido del canal
+C 0xC8E5 a 0 = encendido
+L 0xC8E7 pon_mezclador  R7 = A
+L 0xC8ED mas_ruido  8A
+L 0xC8F4 mas_volumen  8B
+L 0xC8FC mas_transporte  8C
+L 0xC904 mas_largo  8D
+L 0xC90C orden_a0  A0-AF largo de tabla, B0-B1 dueno del ruido, B2-B3 nada, B4-BB callar o soltar al companero, BC fin de repeticion, BD vuelta de llamada, BE suelta, BF-FF fin del canal
+C 0xC90C A0-AF
+C 0xC911 B0-B1
+C 0xC915 B2-B3
+C 0xC91A B4-BB
+C 0xC91F BC
+C 0xC922 BD
+C 0xC927 BE
+C 0xC92A BF-FF: el canal acaba
+C 0xC92E y suelta a su companero
+C 0xC931 acabado
+L 0xC936 nada  B2-B3: no hace nada (resto)
+L 0xC93F bit_ruido  C = R7 sin los ruidos; A = el bit de ruido de este canal
+C 0xC941 R7
+C 0xC947 bit 3
+C 0xC94C uno por canal
+L 0xC956 calla_canal  Periodo y volumen del canal a 0 y su ruido fuera
+C 0xC959 periodo 0
+C 0xC95E volumen 0
+L 0xC961 quita_ruido  Apaga el ruido de este canal (si el ruido es suyo)
+L 0xC96D dueno_ruido  B0-B1: 0xC072 = bit 0 (con 1 los canales de musica no tocan el ruido)
+L 0xC975 canal  A = canal del PSG (0xC06E entre 0 y 2)
+L 0xC97F companero  El canal de musica y el de efectos que comparten canal del PSG: el companero +0C = A&1 (y todo a reescribir), este = el contrario
+C 0xC985 efectos o musica
+C 0xC98B musica: el companero 0x78 mas alla
+C 0xC990 efectos: 0x78 mas aca
+C 0xC997 callado o no
+C 0xC99A a reescribir
+C 0xC9A3 este, al reves
+L 0xC9A7 suelta  BE: la nota a 0x80 (silencio) y envolventes de nuevo
+L 0xC9B1 largo_tabla  A0-AF: largo de nota de la tabla 0xCE27
+L 0xC9BE nota  00-5F: nota + transporte, afinacion, envolventes al principio, largo y cuando se suelta (largo x proporcion / 256 + 2)
+C 0xC9BE nota + transporte
+C 0xC9C4 la afinacion
+C 0xC9CA volumen acumulado a 0
+C 0xC9D1 envolvente de volumen al principio
+C 0xC9DD sus cuadros
+C 0xC9E1 la de altura al principio
+C 0xC9ED sus cuadros
+C 0xC9F1 el largo
+C 0xC9F8 la proporcion
+C 0xC9FB 0: sin soltar
+C 0xCA03 largo x proporcion
+C 0xCA11 /256 + 2
+C 0xCA18 cuando se suelta
+C 0xCA1B todo a escribir
+L 0xCA21 forma_envolvente  8F: R13 = E
+L 0xCA26 periodo_envolvente  90: el periodo de la nota E a R11/R12
+L 0xCA3A cuenta_nota  La nota sigue: tempo, soltar, duracion, ruido y las dos envolventes
+C 0xCA3A divisor de tempo
+C 0xCA3F se lo salta este cuadro
+C 0xCA47 hora de soltar
+C 0xCA4D duracion
+C 0xCA50 ruido con duracion
+C 0xCA59 se acaba el ruido
+C 0xCA5C volumen
+C 0xCA5F altura
+L 0xCA63 suelta_ya  80: silencio de un largo; suelta ya
+L 0xCA6D suelta_env  Las dos envolventes pasan a su parte de soltar
+L 0xCA7D al_soltar  Avanza la envolvente hasta la entrada 0 (empieza la parte de soltar)
+C 0xCA84 0: aqui
+C 0xCA8A no es salto
+C 0xCA90 cuenta a 0
+C 0xCA9D no sube por encima de lo que hay
+L 0xCAA6 volumen_canal  60-6F: volumen del canal = A - 0x6F
+L 0xCAAC instrumento  70-7F: las dos envolventes del instrumento A&0F (tabla 0xCE37, dos desplazamientos por instrumento)
+C 0xCAB3 la tabla de instrumentos
+C 0xCAB7 desplazamiento de la de volumen
+C 0xCABF su principio
+C 0xCAC6 el de la de altura
+C 0xCACB su principio
+L 0xCAD2 saca  Saca de la pila del canal: A = cuenta, DE = direccion (y la deja libre)
+L 0xCAE2 mete  Mete en la pila del canal A = cuenta y DE = direccion
+L 0xCAEB hueco  HL = la entrada de la pila de mas arriba que este en uso (o la de debajo)
+L 0xCB01 repite  88: empieza una repeticion de E veces
+L 0xCB0B fin_repite  BC: una vuelta menos; si quedan, vuelve al principio
+C 0xCB0E era la ultima
+C 0xCB10 vuelve
+L 0xCB19 llamada  9E: guarda la vuelta y salta
+L 0xCB28 salto  91-9D, 9F: salto relativo de 16 bits
+C 0xCB2D desplazamiento
+C 0xCB34 + puntero
+L 0xCB3C vuelta  BD: vuelve de la llamada
+L 0xCB46 calla_todo  Calla: estado a 0, canal 0 por defecto copiado a los otros cinco, PSG en silencio
+C 0xCB4A 0xC06C..0xC074 a 0
+C 0xCB57 callando
+C 0xCB60 canal 0
+C 0xCB68 copiado a los otros cinco
+C 0xCB73 PSG en silencio
+C 0xCB77 ya
+L 0xCB80 canal_inicial  El canal como al empezar (38 bytes de 0xCBB1 desde +2), callado y con el instrumento 0
+C 0xCB85 los valores de salida
+C 0xCB8E el ruido es de la musica
+C 0xCB91 callado
+C 0xCB96 instrumento 0
+L 0xCB99 canal_parado  El canal inicial y acabado
+L 0xCBA2 canal_siguiente  0xC06E + 1, de 0 a 2
+B 0xCBB1 Los valores de salida de un canal (desde +2)
+L 0xCBDF toca_pieza  0xC009: calla y toca HL en los tres canales de musica
+L 0xCBE2 toca_tres  0xC00C
+L 0xCBE4 desde_musica  IX = el primer canal de musica
+L 0xCBEA toca_seis_c  0xC012
+L 0xCBF1 toca_efecto  0xC00F: los tres canales de efectos
+L 0xCBF7 arranca  B canales desde IX: HL = una palabra por canal (0 = no se toca, 0xFFFF = se para, otra = desplazamiento a su partitura)
+C 0xCBFD arrancando
+C 0xCC06 la palabra del canal
+C 0xCC0D 0: este no
+C 0xCC11 0xFFFF: lo para
+C 0xCC19 su partitura
+C 0xCC1D el canal inicial
+C 0xCC23 tonos
+C 0xCC27 calla al companero
+C 0xCC2D el puntero
+C 0xCC33 el canal siguiente
+C 0xCC3F ya
+L 0xCC48 tic  El tic de la musica (cada interrupcion): si no hay pausa, todos los canales
+C 0xCC4E pausa o trabajando
+C 0xCC51 en el tic
+C 0xCC54 los seis canales
+L 0xCC61 tic_tres  Desde el canal 0 del PSG
+L 0xCC65 tic_uno  Un canal y el siguiente
+L 0xCC72 tic_seis  Los tres de musica (con su periodo de ruido 0xC073) y los tres de efectos (0xC074); despues el fundido
+C 0xCC72 el ruido de la musica
+C 0xCC78 musica
+C 0xCC85 guarda su ruido
+C 0xCC8B ahora los efectos
+C 0xCC93 su ruido
+C 0xCC99 efectos
+C 0xCCA2 guarda su ruido
+C 0xCCAC otra vez musica
+C 0xCCAD fundido
+C 0xCCB4 volumen general + paso
+C 0xCCBD positivo: acaba el fundido
+C 0xCCC9 por debajo de -12: calla todo
+C 0xCCCE el volumen general
+L 0xCCD3 quita_pausa  Todos los canales a reescribir y fuera la pausa
+L 0xCCE6 pon_pausa  Pausa y silencio
+L 0xCCEF todos_acabados  A = +9 de los seis canales juntos (AND)
+L 0xCCFF estado_vdp  Lee el registro de estado A del VDP (R15 = A)
+C 0xCD01 puerto 0x99
+C 0xCD07 R15
+L 0xCD10 interrupcion  La interrupcion del juego: guarda todo, lee S#0, tic de la musica y cuentas; si 0xC06B = 0, el gancho de SF, las cuentas de 0xC041, los diez ganchos y la entrada cada 0xC03D cuadros (0x010F palanca, 0x0112 botones)
+C 0xCD21 guarda I
+C 0xCD26 guarda 0xC05F..0xC06A
+C 0xCD31 S#0: atiende al VDP
+C 0xCD35 musica
+C 0xCD38 cuentas
+C 0xCD3B solo musica
+C 0xCD41 gancho de SF
+C 0xCD47 SF 0x010C
+C 0xCD4A cuentas del juego
+C 0xCD4D los diez ganchos
+C 0xCD68 cada cuantos cuadros se lee la entrada
+C 0xCD6D nunca
+C 0xCD70 aun no
+C 0xCD77 SF: palanca
+C 0xCD7D SF: botones
+C 0xCD87 los 4 bits bajos de 0x010F
+C 0xCD8C si son 0, los 5 bajos de 0x0112
+C 0xCD94 y los 2 altos de los dos
+C 0xCDA1 la entrada
+C 0xCDA5 cuenta a 0
+C 0xCDA8 devuelve 0xC05F..0xC06A
+C 0xCDB3 y la I
+C 0xCDC8 vuelve con interrupciones
+B 0xCDCA Variables de la interrupcion: palanca, botones, cuenta de cuadros, la I guardada
+L 0xCDCF timi_tic  H.TIMI: guarda todo y solo el tic y las cuentas
+L 0xCDF7 cuentas  Las 16 cuentas de 0xCFF0..0xCFFF + 1 cada cuadro (el juego las usa como relojes)
+L 0xCE01 cuentas_juego  Si 0xC041: 0xC03F parejas de bytes desde 0xC023, cada 0xC027 bytes, + 1
+B 0xCE1B Donde se guardan 0xC05F..0xC06A. 0xCE27 tabla de largos (A0-AF); 0xCE37 tabla de instrumentos (dos desplazamientos por instrumento: envolvente de volumen y de altura)
+C 0xC000 la interrupcion
+C 0xC003 H.TIMI
+C 0xC006 calla
+C 0xC009 toca
+C 0xC00C toca sin callar
+C 0xC00F efecto
+C 0xC012 seis canales
+C 0xC015 pausa
+C 0xC018 sin pausa
+C 0xC01B han acabado
+C 0xC030 el juego pone aqui una llamada
+C 0xC033 libre: vuelve
+C 0xC034 gancho 1
+C 0xC038 gancho 2
+C 0xC047 gancho 3
+C 0xC04B gancho 4
+C 0xC04F gancho 5
+C 0xC053 gancho 6
+C 0xC057 gancho 7
+C 0xC05B gancho 8
+C 0xC61A no tanto
+C 0xC61C tope
+C 0xC66C la entrada
+C 0xC672 saltando sus cuadros
+C 0xC6A5 otra nota
+C 0xC6A8 la misma octava
+C 0xC6AB igual: solo el volumen
+C 0xC6C5 pedido: escribirlo
+C 0xC6CB hecho
+C 0xC6E9 guarda el registro
+C 0xC6EA el valor
+C 0xC6F2 lo lee
+C 0xC6FA el registro
+C 0xC6FB callado: nada
+C 0xC6FC lo escribe
+C 0xC714 el registro anterior
+C 0xC715 B veces
+C 0xC723 una octava mas
+C 0xC736 + la nota
+C 0xC749 silencio: periodo 0
+C 0xC754 registro bajo
+C 0xC759 registro alto
+C 0xC845 siguiente byte
+C 0xC846 el parametro
+C 0xC847 puntero + 1
+C 0xC84B acarreo
+C 0xC8A7 +2
+C 0xC8AB +6
+C 0xC8AF +8
+C 0xC8B3 +7
+C 0xC8B7 el periodo
+C 0xC8B8 guardado
+C 0xC8C2 al PSG
+C 0xC8C5 cada cuantos cuadros
+C 0xC8C8 la cuenta
+C 0xC8CD la nota a silencio
+C 0xC8E8 R7
+C 0xC8ED el periodo
+C 0xC8F0 + E
+C 0xC8F2 al PSG
+C 0xC8F4 volumen
+C 0xC8F7 + E
+C 0xC8FC transporte
+C 0xC8FF + E
+C 0xC904 largo
+C 0xC907 + E
+C 0xC936 resto sin efecto
+C 0xC944 sin los ruidos
+C 0xC946 en C
+C 0xC949 canal 0..2
+C 0xC94E un bit por canal
+C 0xC953 bits 3..5
+C 0xC961 el ruido es de otro
+C 0xC966 este canal
+C 0xC969 a 1 = apagado
+C 0xC96D 0 musica, 1 efectos
+C 0xC96F el dueno
+C 0xC972 ruido fuera
+C 0xC978 de 0 a 2
+C 0xC97B los efectos van de 3 a 5
+C 0xC97F callado o no
+C 0xC989 IX - 0xC0ED
+C 0xC9A7 nota 0x80
+C 0xC9AB silencio
+C 0xC9AF y envolventes de nuevo
+C 0xC9B1 la tabla de largos
+C 0xC9B4 A0..AF
+C 0xC9BA el largo
+C 0xC9BB al canal
+C 0xCA00 producto
+C 0xCA06 bit a bit
+C 0xCA0A suma
+C 0xCA0B el siguiente doble
+C 0xCA14 no pasa de 255
+C 0xCA21 R13
+C 0xCA23 forma
+C 0xCA26 la nota del parametro
+C 0xCA29 su periodo
+C 0xCA2D R11
+C 0xCA34 R12
+C 0xCA63 duracion
+C 0xCA69 soltar ya
+C 0xCA6D la de volumen
+C 0xCA72 IX + 7
+C 0xCA77 la de altura
+C 0xCA7D la entrada actual
+C 0xCA83 cuadros
+C 0xCA87 la siguiente
+C 0xCA8D despues del salto
+C 0xCA8F no hay parte de soltar
+C 0xCA94 desde aqui
+C 0xCAA6 1..16
+C 0xCAA8 volumen del canal
+C 0xCAAC instrumento 0..15
+C 0xCAAE x4
+C 0xCABC relativo a la tabla
+C 0xCAD2 la entrada de arriba
+C 0xCAD8 la cuenta
+C 0xCADA la direccion
+C 0xCADB libre
+C 0xCAE2 el hueco
+C 0xCAE5 la cuenta
+C 0xCAE7 la direccion
+C 0xCAEC el canal
+C 0xCAEF el final del canal
+C 0xCAF3 cuatro entradas
+C 0xCAF5 la direccion de la entrada
+C 0xCAFA libre
+C 0xCAFB la primera libre desde arriba
+C 0xCB01 las veces
+C 0xCB02 la vuelta: el puntero
+C 0xCB08 a la pila
+C 0xCB16 y otra vez a la pila
+C 0xCB19 llamada
+C 0xCB1B la vuelta
+C 0xCB21 sin cuenta
+C 0xCB22 detras del parametro
+C 0xCB23 a la pila
+C 0xCB28 parte baja
+C 0xCB29 parte alta
+C 0xCB35 el puntero nuevo
+C 0xCB3C la direccion guardada
+C 0xCB3F el puntero
+C 0xCB8B copiado
+C 0xCB9C acabado
+C 0xCBA2 el canal del PSG
+C 0xCBA6 de 0 a 2
+C 0xCBDF primero calla
+C 0xCBE2 tres canales
+C 0xCBE4 los de musica
+C 0xCBEA calla
+C 0xCBED seis canales
+C 0xCBF1 los de efectos
+C 0xCBF5 tres
+C 0xCBF9 canal 0 del PSG
+C 0xCC14 parado
+C 0xCC20 sin sonar
+C 0xCC3D B canales
+C 0xCC57 R11
+C 0xCC59 lectura que no se usa
+C 0xCC5D fuera del tic
+C 0xCC61 canal 0 del PSG
+C 0xCC65 un canal
+C 0xCC68 canal del PSG + 1
+C 0xCC6C el siguiente canal
+C 0xCCB0 hay fundido
+C 0xCCC1 volumen general a 0
+C 0xCCC4 fundido acabado
+C 0xCCD4 +0D del canal 0
+C 0xCCD7 seis canales
+C 0xCCDC todo a reescribir
+C 0xCCE1 sin pausa
+C 0xCCE7 pausa
+C 0xCCEC PSG callado
+C 0xCCF0 +9 del canal 0
+C 0xCCF7 y los otros cinco
+C 0xCCFA juntos
+C 0xCD00 el registro de estado
+C 0xCD0C S#n
+C 0xCD10 guarda todos los registros
+C 0xCD19 y los alternativos
+C 0xCD7A guarda la palanca
+C 0xCD80 guarda los botones
+C 0xCD83 y BC
+C 0xCD8E de 0x0112
+C 0xCDA4 cuenta a 0
+C 0xCDB8 devuelve todos los registros
+C 0xCDCF guarda todos los registros
+C 0xCDE0 musica
+C 0xCDE3 cuentas
+C 0xCDE6 devuelve los registros
+C 0xCDF7 16 cuentas
+C 0xCDF9 desde 0xCFFF
+C 0xCDFC + 1
+C 0xCE01 activas
+C 0xCE06 la primera
+C 0xCE09 el paso entre ellas
+C 0xCE10 cuantas
+C 0xCE14 + 1 la primera
+C 0xCE16 + 1 la segunda
+C 0xCE17 la siguiente

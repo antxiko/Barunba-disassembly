@@ -1,0 +1,77 @@
+B 0x0100 MBSEC.COM: herramienta de los programadores, se ejecuta desde MSX-DOS. Carga BSEC.COM en 0x8000 y lo escribe en el sector 0 de la unidad A (BDOS 0x30, escritura de sectores). Asi ponian el arranque en el disco. El juego no la usa
+L 0x0100 mbsec  BSEC.COM en 0x8000 y al sector 0; si no esta, se cuelga
+C 0x0101 destino 0x8000
+C 0x0104 "BSEC.COM"
+C 0x0107 lo carga
+C 0x010A bien
+L 0x010D colgado  Error: se queda aqui
+L 0x010F escribe  BDOS 0x30: escribir sectores
+C 0x010F escribir sectores
+C 0x0111 sector 0
+B 0x0115 "BSEC.COM"
+L 0x011E sectores  DMA en 0x8000 y la funcion C del BDOS: sector 0, uno, unidad A
+C 0x011F desde 0x8000
+C 0x0122 DMA
+C 0x0127 sector 0
+C 0x012A un sector
+C 0x012C unidad A
+C 0x012F escribe
+L 0x0133 carga_fcb  Carga el fichero DE en HL por FCB (en 0x01DC): A = 0 bien, 1 nombre malo, 2 no esta
+C 0x0133 el destino
+C 0x0137 FCB a cero
+C 0x013B el nombre al FCB
+C 0x013E mal nombre
+C 0x0141 abrirlo
+C 0x0144 no esta
+C 0x0147 leerlo entero
+L 0x014C mal_nombre  A = 1
+L 0x014F no_esta  A = 2
+L 0x0152 limpia_fcb  FCB a cero y el nombre a espacios
+C 0x0153 el FCB
+C 0x015C a cero
+C 0x015F espacios
+L 0x016E nombre_fcb  "A:NOMBRE.EXT" al FCB
+C 0x0171 unidad
+C 0x0177 nombre
+C 0x017D extension
+L 0x0181 unidad  Si hay "X:", la unidad
+C 0x0183 ":"
+L 0x0189 pon_unidad  Letra - 0x40
+L 0x0191 nombre  Hasta 8 letras o el punto
+L 0x0193 letra
+C 0x0194 el punto
+C 0x0198 copia
+L 0x019E punto  Salta el punto
+L 0x01A0 extension  Hasta 3 letras
+L 0x01A2 letra_ext
+C 0x01A5 retorno
+C 0x01A8 copia
+L 0x01AE abre  BDOS 0x0F; acarreo si falla
+C 0x01B1 abrir
+L 0x01BA lee  BDOS 0x1A y 0x14 de 128 en 128
+C 0x01BE DMA
+C 0x01C6 lectura secuencial
+C 0x01CC final
+C 0x01D1 128 mas alla
+L 0x01DA fin  A = 0
+B 0x01DC El FCB (36 bytes)
+C 0x0100 sin interrupciones
+C 0x011E guarda la funcion
+C 0x012E la funcion
+C 0x0136 guarda el nombre
+C 0x013A el nombre
+C 0x0181 mira el segundo
+C 0x0187 no hay
+C 0x0189 la letra
+C 0x018B A = 1
+C 0x018D al FCB
+C 0x018E tras los dos puntos
+C 0x019B hasta 8
+C 0x01A3 el 0 del final
+C 0x01AB hasta 3
+C 0x01B3 el BDOS
+C 0x01B7 bien
+C 0x01B8 error
+C 0x01C3 el FCB
+C 0x01CE donde iba
+C 0x01D8 siguiente

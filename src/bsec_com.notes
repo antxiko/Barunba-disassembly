@@ -1,0 +1,71 @@
+B 0xC000 BSEC.COM: un sector de arranque (256 bytes, va en 0xC000) que NO es el del disco. Mismos datos del disco (BPB), pero el arranque es otro, mas sencillo: carga BOOT.COM en 0x0100 por FCB y salta alli. El sector 0 de verdad lee antes el sector 0x59E (el cargador) y desde alli carga BOOT.COM. MBSEC.COM es la herramienta que escribia este fichero en el sector 0: version anterior del arranque olvidada en el disco
+L 0xC01E arranque  La ROM lo llama con acarreo para arrancar (sin el, vuelve). Pila en 0xAA00, BOOT.COM en 0x0100 y a el; si no esta, se cuelga
+C 0xC01E la primera llamada: vuelve
+C 0xC021 la pila
+C 0xC025 destino 0x0100
+C 0xC028 "BOOT.COM"
+C 0xC02B lo carga
+C 0xC02E bien
+L 0xC031 colgado  Error: se queda aqui
+L 0xC033 a_boot  Salta a BOOT.COM
+B 0xC036 "BOOT.COM"
+L 0xC03F carga_fcb  Carga el fichero DE en HL por FCB (en 0x9000): A = 0 bien, 1 nombre malo, 2 no esta. El mismo codigo que BOOT 0x0392 y SYS
+C 0xC03F el destino
+C 0xC043 FCB a cero
+C 0xC047 el nombre al FCB
+C 0xC04A mal nombre
+C 0xC04D abrirlo
+C 0xC050 no esta
+C 0xC053 leerlo entero
+C 0xC056 bien
+L 0xC058 mal_nombre  A = 1
+L 0xC05B no_esta  A = 2
+L 0xC05E limpia_fcb  FCB a cero y el nombre a espacios
+C 0xC05F el FCB en 0x9000
+C 0xC065 36 bytes
+C 0xC068 a cero
+C 0xC06B espacios
+C 0xC073 nombre y extension
+L 0xC07A nombre_fcb  "A:NOMBRE.EXT" al FCB
+C 0xC07D unidad
+C 0xC083 nombre
+C 0xC089 extension
+L 0xC08D unidad  Si hay "X:", la unidad
+C 0xC08F ":"
+C 0xC093 no hay
+L 0xC095 pon_unidad  Letra - 0x40 = numero de unidad
+C 0xC097 A = 1
+L 0xC09D nombre  Hasta 8 letras o el punto
+L 0xC09F letra
+C 0xC0A0 el punto
+C 0xC0A4 copia
+L 0xC0AA punto  Salta el punto
+L 0xC0AC extension  Hasta 3 letras; para en 0 o retorno
+L 0xC0AE letra_ext
+C 0xC0B1 retorno
+C 0xC0B4 copia
+L 0xC0BA abre  BDOS 0x0F (abrir FCB); acarreo si falla
+C 0xC0BD abrir
+C 0xC0BF el BDOS de la ROM
+L 0xC0C6 lee  BDOS 0x1A (donde leer) y 0x14 (lectura secuencial), de 128 en 128 hasta el final
+C 0xC0CA DMA
+C 0xC0D2 lectura secuencial
+C 0xC0D8 final del fichero
+C 0xC0DD 128 mas alla
+L 0xC0E6 fin  A = 0
+B 0xC0E8 Relleno 0xFF hasta los 256 bytes
+C 0xC024 sin interrupciones
+C 0xC042 guarda el nombre
+C 0xC046 el nombre
+C 0xC08D mira el segundo
+C 0xC095 la letra
+C 0xC099 al FCB
+C 0xC09A tras los dos puntos
+C 0xC0A7 hasta 8
+C 0xC0AF el 0 del final
+C 0xC0B7 hasta 3
+C 0xC0C3 bien
+C 0xC0C4 error
+C 0xC0CF el FCB
+C 0xC0DA donde iba
+C 0xC0E1 siguiente

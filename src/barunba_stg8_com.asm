@@ -11,6 +11,10 @@
 
 ; ----------------------------------------------------------------------
 ; DATOS sin identificar  0x7000..0x7ff0  (4080 bytes)
+
+; ----------------------------------------------------------------------
+; STG8.COM: el guion del final (va en 0x7000 como las demas fases). Es el unico STG con codigo Z80: siete rutinas que el guion llama con JUMP. Dos cambian la cabecera de la fase y vuelven a arrancar el scroll (SF 0x0121), tres cambian la paleta poco a poco (SF 0x0124) y dos llevan la cuenta 0x7C1A
+; ----------------------------------------------------------------------
 DATA_7000:
 	defb 057h,088h,023h,084h,028h,000h,028h,000h,028h,000h,028h,000h,028h,000h,028h,000h	; 7000  W.#.(.(.(.(.(.(.
 	defb 028h,000h,028h,000h,028h,000h,028h,000h,028h,000h,028h,000h,028h,000h,028h,000h	; 7010  (.(.(.(.(.(.(.(.
@@ -273,13 +277,13 @@ DATA_7000:
 ; ======================================================================
 
 
-L_7FF0:
-	ld hl,07c1ah		;7ff0
-	ld (hl),001h		;7ff3
+cuenta_a_1:		; 0x7C1A = 1
+	ld hl,07c1ah		;7ff0   ; la cuenta del guion
+	ld (hl),001h		;7ff3   ; a 1
 	ret			;7ff5
-L_7FF6:
-	ld hl,07c1ah		;7ff6
-	inc (hl)			;7ff9
+cuenta_mas:		; 0x7C1A + 1
+	ld hl,07c1ah		;7ff6   ; la cuenta del guion
+	inc (hl)			;7ff9   ; + 1
 	ret			;7ffa
 
 ; ----------------------------------------------------------------------
@@ -326,19 +330,19 @@ DATA_7FFB:
 ; ======================================================================
 
 
-L_8227:
-	ld hl,00003h		;8227
-	ld (08861h),hl		;822a
-	ld hl,0884ch		;822d
+mapa_a:		; La cabecera de la fase (0x8857, la que lee SF 0x55FE) cambia: tercer campo (va a 0x6364) = 0x884C y sexto (va a 0x5662) = 3; y SF 0x0121 la vuelve a leer y arranca el scroll
+	ld hl,00003h		;8227   ; 3
+	ld (08861h),hl		;822a   ; sexto campo de la cabecera
+	ld hl,0884ch		;822d   ; tercer campo: 0x884C
 	ld (0885bh),hl		;8230
-	call 00121h		;8233
+	call 00121h		;8233   ; SF: mapa y scroll de nuevo
 	ret			;8236
-L_8237:
-	ld hl,00406h		;8237
-	ld (08861h),hl		;823a
-	ld hl,08850h		;823d
+mapa_b:		; Igual, con 0x8850 y 0x0406
+	ld hl,00406h		;8237   ; 0x0406
+	ld (08861h),hl		;823a   ; sexto campo de la cabecera
+	ld hl,08850h		;823d   ; tercer campo: 0x8850
 	ld (0885bh),hl		;8240
-	call 00121h		;8243
+	call 00121h		;8243   ; SF: mapa y scroll de nuevo
 	ret			;8246
 
 ; ----------------------------------------------------------------------
@@ -372,20 +376,20 @@ DATA_8247:
 ; ======================================================================
 
 
-L_8398:
-	ld a,00ah		;8398
-	ld hl,083e3h		;839a
-	call 00124h		;839d
+paleta_a:		; Paleta de 0x83E3 en 10 pasos (SF 0x0124)
+	ld a,00ah		;8398   ; 10 pasos
+	ld hl,083e3h		;839a   ; la paleta
+	call 00124h		;839d   ; SF: cambio de paleta
 	ret			;83a0
-L_83A1:
-	ld a,005h		;83a1
-	ld hl,083c3h		;83a3
-	call 00124h		;83a6
+paleta_b:		; Paleta de 0x83C3 en 5 pasos
+	ld a,005h		;83a1   ; 5 pasos
+	ld hl,083c3h		;83a3   ; la paleta
+	call 00124h		;83a6   ; SF: cambio de paleta
 	ret			;83a9
-L_83AA:
-	ld a,00ah		;83aa
-	ld hl,08403h		;83ac
-	call 00124h		;83af
+paleta_c:		; Paleta de 0x8403 en 10 pasos
+	ld a,00ah		;83aa   ; 10 pasos
+	ld hl,08403h		;83ac   ; la paleta
+	call 00124h		;83af   ; SF: cambio de paleta
 	ret			;83b2
 
 ; ----------------------------------------------------------------------

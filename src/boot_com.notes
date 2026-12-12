@@ -1,0 +1,145 @@
+B 0x0100 BOOT.COM: el primer programa (lo arranca AUTOEXEC). Prepara la maquina (SCREEN y colores por la BIOS), carga PSG.COM en 0xC000 y SYS.COM en 0xD000, lee los puertos del VDP, engancha la musica a la interrupcion y salta a SYS (0xD04A), que carga SF.COM. Sin uso dentro: un trozo que escribia "Zap corporation" y "Namcot" con CHPUT, un buscador de MSX-MUSIC ("OPLL" en los slots) y una rutina que cargaba BGM1
+L 0x0100 boot  Arranque: pila en 0xD600, maquina, PSG, SYS, puertos del VDP, musica parada, ganchos y a SYS
+C 0x0100 sin interrupciones
+C 0x0101 pila por debajo de SYS
+C 0x0104 slots, SCREEN y colores
+C 0x0107 PSG.COM en 0xC000
+C 0x010A SYS.COM en 0xD000
+C 0x010D puertos del VDP para SYS
+C 0x0110 musica parada (PSG: parar)
+C 0x0114 ganchos de interrupcion
+C 0x0117 0xD009 = 0
+C 0x011C 0xD00A = 1
+C 0x0121 a SYS: carga SF.COM y el juego
+L 0x0124 prepara_maquina  Lee la version de MSX (0x002D de la BIOS): MSX1 -> SCREEN 2, MSX2 -> SCREEN 4. Borra los sprites, colores 1/1/1, pone la RAM en las paginas 1 y 2 y apaga la pantalla
+C 0x0124 EXPTBL: slot de la BIOS
+C 0x0127 para la llamada entre slots
+C 0x012D 0x002D: version de MSX
+C 0x0133 la guarda en 0xFB08
+C 0x0137 0 = MSX1
+C 0x0139 MSX2: SCREEN 4
+C 0x013D MSX1: SCREEN 2
+C 0x013F SCRMOD
+C 0x0145 CHGMOD
+C 0x014E CLRSPR
+C 0x0157 FORCLR, BAKCLR y BDRCLR = 1 (negro)
+C 0x0165 CHGCLR
+C 0x016F RAM de la pagina 1 (0xF342)
+C 0x0178 RAM de la pagina 2 (0xF343)
+C 0x0181 DISSCR: pantalla apagada
+B 0x018B Sin uso (nadie salta aqui): rutinas viejas. 0x018B escribia "Zap corporation" y "Namcot" con CHPUT (0x00A2) y hacia una espera; 0x0207 ponia un slot en la pagina 1; 0x0214 buscaba "OPLL" en los 4 slots (el MSX-MUSIC; A = slot o 0xFF); 0x024D buscaba otro slot escribiendo y leyendo; 0x0273 y 0x027F son WRSLT y RDSLT guardando registros
+L 0x0289 llama_bios  CALSLT (rst 30h) al slot de 0x028A y la direccion de 0x028B, que se rellenan antes de llamar
+L 0x028E puertos_vdp  Lee los puertos del VDP de la BIOS (0x0006 lectura, 0x0007 escritura) y los deja en SYS: 0xD039/0xD03A y 0xD034/0xD035/0xD036/0xD038
+C 0x0291 puerto de lectura del VDP
+C 0x0297 0x98 y 0x99 de lectura
+C 0x02A1 puerto de escritura del VDP
+C 0x02A7 0x98, 0x99, 0x9A y 0x9B
+L 0x02B7 ganchos  Guarda lo que habia, pone la musica en la interrupcion y anula H.KEYI
+C 0x02BE H.KEYI = ret
+L 0x02C4 engancha_musica  El salto de 0x0038 va a 0xC000 (PSG) y H.TIMI salta a 0xC003
+C 0x02C7 0x0039 = 0xC000
+C 0x02CC H.TIMI = jp 0xC003
+B 0x02D6 Sin uso: devolvia los 3 bytes guardados a 0x0038
+L 0x02E2 guarda_ganchos  Copia 0x0038 (3 bytes) a 0x02F9 y H.TIMI (5 bytes) a 0xC02A, para que PSG pueda seguir llamando al gancho viejo
+B 0x02F9 Los 3 bytes de 0x0038 guardados; detras, sin uso, una rutina que leia con el BDOS (DMA en 0x8000)
+L 0x0312 carga_com  Pone ".COM" detras del nombre (DE) y lo carga en HL; si falla se queda parado en 0x0365 (como SYS en 0xD0CD)
+C 0x0317 limpia el nombre (13 bytes en 0x0356)
+C 0x032B copia el nombre
+C 0x0334 busca el 0 del final
+C 0x033E le pone ".COM"
+C 0x0344 lo carga
+B 0x0351 ".COM" y el sitio del nombre
+L 0x0363 error  Error de carga: se queda colgado aqui para siempre
+L 0x0368 carga_psg  PSG.COM en 0xC000
+L 0x0372 carga_sys  SYS.COM en 0xD000
+B 0x037C Sin uso: cargaba BGM1.COM en 0xB000 (ahora lo hace SF). Detras los nombres "PSG", "SYS" y "BGM1"
+L 0x0392 carga_fcb  Carga un fichero por FCB (0x043B) en HL. A = 0 bien, 1 nombre malo, 2 no esta
+C 0x0392 el destino
+C 0x0396 FCB a cero
+C 0x039A nombre al FCB
+C 0x03A0 abrirlo
+C 0x03A6 leerlo entero
+L 0x03B1 limpia_fcb  FCB a cero y el nombre a espacios
+L 0x03CD nombre_fcb  "A:NOMBRE.EXT" al FCB: unidad, nombre (8) y extension (3)
+L 0x03E0 unidad  Si hay "X:", la unidad en el FCB
+L 0x03F0 nombre  Hasta 8 letras o el punto
+L 0x03FF extension  Hasta 3 letras, para en 0 o retorno
+L 0x040D abre  BDOS 0x0F (abrir); acarreo si falla
+L 0x0419 lee  BDOS 0x1A (DMA) y 0x14 (lectura secuencial) de 128 en 128 hasta el final
+C 0x0422 lee 128 bytes
+C 0x0434 los siguientes 128
+C 0x0142 el modo
+C 0x0148 la rutina de la BIOS
+C 0x014B llamada entre slots
+C 0x0151 la rutina
+C 0x0154 llamada
+C 0x0168 la rutina
+C 0x016B llamada
+C 0x016E sin interrupciones
+C 0x0184 la rutina
+C 0x0187 llamada
+C 0x0289 CALSLT
+C 0x028A el slot (se escribe antes)
+C 0x028B la direccion (se escribe antes)
+C 0x028E slot de la BIOS
+C 0x029A +1
+C 0x029E slot de la BIOS
+C 0x02AA +1
+C 0x02AE +2
+C 0x02B2 +3
+C 0x02B7 sin interrupciones
+C 0x02B8 guarda lo viejo
+C 0x02BB la musica
+C 0x02C4 PSG
+C 0x02CF PSG 0xC003
+C 0x02E2 lo de 0x0038
+C 0x02E5 a 0x02F9
+C 0x02ED el H.TIMI
+C 0x02F0 a 0xC02A
+C 0x0312 sin interrupciones
+C 0x0313 guarda destino y nombre
+C 0x0324 el nombre
+C 0x0325 al hueco
+C 0x032D desde el principio
+C 0x0336 el 0
+C 0x0338 ".COM"
+C 0x0340 el destino
+C 0x0341 el nombre con ".COM"
+C 0x0347 bien
+C 0x034A errores 1 y 2: colgado
+C 0x034E vuelve
+C 0x0363 error
+C 0x0365 para siempre
+C 0x0368 destino
+C 0x036B "PSG"
+C 0x036E carga
+C 0x0372 destino
+C 0x0375 "SYS"
+C 0x0378 carga
+C 0x03AB nombre malo
+C 0x03AE no esta
+C 0x03B2 el FCB en 0x043B
+C 0x03BB a cero
+C 0x03BE espacios
+C 0x03D0 unidad
+C 0x03D6 nombre
+C 0x03DC extension
+C 0x03E2 ":"
+C 0x03E6 no hay
+C 0x03EA letra - 0x40
+C 0x03F0 8 letras
+C 0x03F3 el punto
+C 0x03F7 copia
+C 0x03FD salta el punto
+C 0x03FF 3 letras
+C 0x0404 retorno
+C 0x0407 copia
+C 0x0410 abrir
+C 0x0412 el BDOS
+C 0x0416 bien
+C 0x0417 acarreo: error
+C 0x041D DMA
+C 0x0425 lectura secuencial
+C 0x042B final del fichero
+C 0x042D 128 mas alla
+C 0x0439 bien

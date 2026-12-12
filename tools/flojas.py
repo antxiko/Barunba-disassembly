@@ -11,7 +11,7 @@ import sys
 m = sys.argv[1]
 cuantas = int(sys.argv[2]) if len(sys.argv) > 2 else 10
 desde = int(sys.argv[3], 16) if len(sys.argv) > 3 else 0
-lineas = open("src/psycho_%s.asm" % m, encoding="utf-8").read().splitlines()
+lineas = open("src/barunba_%s.asm" % m, encoding="utf-8").read().splitlines()
 bloques, cur = [], None
 for ln in lineas:
     mm = re.match(r"^([A-Za-z_][A-Za-z_0-9]*):\s*(?:;\s*(.*))?$", ln)

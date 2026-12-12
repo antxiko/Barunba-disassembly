@@ -71,3 +71,2917 @@ L 0x64DC corazones    Los corazones del marcador: 5 al empezar (SF 0x304A, 0x483
 L 0x6541 muriendo    Distinto de 0: la nave ha caido; cada 60 cuadros baja 0x64D3 y a 0 se pasa a continuar (SF 0x04B6)
 L 0x6544 enemy_work    ENEMY_WORK de la fuente (extern EMMAX,EMLEN,ENEMY_WORK en lo libre del disco): 32 objetos de 0x28 bytes
 C 0x58C8 Pasa el patron por el registro I (ld i,a ; ld a,i): el objeto de fondo se pinta solo donde no es 0
+B 0x0100 SF.COM: el juego (SYS lo carga en 0x0100, llama a 0x0100 y salta a 0x0106). Delante, una tabla de saltos que usan PSG.COM (0x010C, 0x010F, 0x0112) y los STG (0x0121, 0x0124, 0x0139)
+L 0x0100 sf_prepara  (salto) Preparacion: variables de la interrupcion y el VDP
+L 0x0103 sf_variables  (salto) Solo las variables de la interrupcion
+L 0x0106 sf_juego  (salto) El juego: la partida y el bucle principal
+L 0x0109 sf_prepara2  (salto) Lo mismo que 0x0100
+L 0x010C sf_paleta_int  (salto) La interrupcion lo llama si 0xC03E: el cambio de paleta poco a poco
+L 0x010F sf_palanca  (salto) La interrupcion: palanca 1
+L 0x0112 sf_teclado  (salto) La interrupcion: teclado
+L 0x0115 sf_reinicia  (salto) Vuelve a empezar (pila nueva, fase elegida)
+L 0x0118 sf_nave  (salto) Ganchos: la nave y sus opciones
+L 0x011B sf_sprites  (salto) Todos los sprites fuera
+L 0x011E sf_scroll  (salto) Recalcula el scroll
+L 0x0121 sf_mapa  (salto) Lee la cabecera de la fase y arranca el scroll (STG8 lo llama)
+L 0x0124 sf_paleta  (salto) Paleta nueva poco a poco (STG8 lo llama)
+L 0x0127 sf_libre1  (salto) Sin uso: a un ret
+L 0x0139 sf_z80  (salto) Los STG llaman aqui con FETCH: codigo Z80 del guion
+L 0x013C sf_z80b  (salto) Otra entrada del guion
+L 0x0144 nada  Un ld a,a: no hace nada
+L 0x0145 prepara  Variables de la interrupcion y el VDP (modo y registros); vuelve con interrupciones
+C 0x0145 variables de la interrupcion
+C 0x0148 el VDP
+C 0x014B interrupciones dentro
+L 0x014D reinicia  Pila nueva; si no hay fase o se pulsa algo, la fase es la tecla (1..5; mas de 5 = 1); y a jugar
+C 0x014E la pila
+C 0x0151 la fase
+C 0x0155 0: elegirla
+C 0x0157 la entrada
+C 0x015B nada pulsado: la que habia
+C 0x015D la entrada como fase
+C 0x0160 1..5
+C 0x0164 si no, 1
+L 0x0166 pon_fase  0x6362 = A
+L 0x0169 a_jugar  Prepara y al juego
+C 0x0169 prepara
+C 0x016C el juego
+L 0x016F variables_int  Lo que la interrupcion de PSG usa: slot de la BIOS, entrada cada cuadro, sin gancho de paleta, y 34 cuentas desde 0x655B (cada 40 bytes: los objetos)
+C 0x0170 slot de la BIOS
+C 0x0173 para la llamada entre slots
+C 0x0176 la entrada cada cuadro
+C 0x017B 0xC043 = 0xFF
+C 0x0180 sin cambio de paleta
+C 0x0184 objetos + 0x17
+C 0x018C la primera cuenta
+C 0x018F 34 objetos
+C 0x0194 de 40 en 40 bytes
+C 0x0199 cuentas activas
+L 0x019F prepara_vdp  SCREEN 4 en MSX2 (2 en MSX1) y los registros del VDP: R7 0, R45 0, R2 6, R4 3, R3 0xFF, R10 0, R6 7, R5 0x3F, R11 0, R8 0x0A
+C 0x01A0 0x21C1 = 1
+C 0x01A5 version de MSX
+C 0x01A9 MSX1: SCREEN 2
+C 0x01AB MSX2: SCREEN 4
+C 0x01B1 el modo
+C 0x01B6 R7 = 0: borde negro
+C 0x01C6 R45 = 0
+C 0x01D6 R2 = 6: nombres en 0x1800
+C 0x01E6 R4 = 3: patrones en 0x0000
+C 0x01F6 R3 = 0xFF: colores en 0x2000
+C 0x0206 R10 = 0
+C 0x0216 R6 = 7: patrones de sprite en 0x3800
+C 0x0226 R5 = 0x3F: atributos de sprite en 0x1E00
+C 0x0236 R11 = 0
+C 0x0246 R8 = 0x0A
+C 0x0255 pantalla encendida
+L 0x0259 toca_musica  Toca la pieza A del BGM cargado (tabla 0xB000)
+C 0x025B x2
+C 0x025F la tabla de piezas
+C 0x0263 la pieza
+C 0x0268 PSG: toca
+L 0x026E toca_efecto  Toca el efecto A (tabla 0xB080)
+C 0x0270 x2
+C 0x0274 la tabla de efectos
+C 0x0278 el efecto
+C 0x027D PSG: efecto
+B 0x0283 Sin uso: di; ld (0xC01E),hl; ei; ret (poner el fundido)
+L 0x0289 musica_fundida  Calla, volumen general a -7 y toca la pieza A subiendo con el paso BC
+C 0x028C PSG: calla
+C 0x028F volumen -7
+C 0x0297 el paso del fundido
+C 0x029F la tabla de piezas
+C 0x02A7 PSG: toca
+B 0x02AC Sin uso: espera a que acaben todos los canales (call 0xC01B)
+L 0x02B2 juego  La partida desde el principio y el bucle
+C 0x02B2 titulo, partida nueva
+L 0x02B5 sigue_partida  Los ganchos de la interrupcion y el bucle
+C 0x02B5 los ganchos
+L 0x02B8 bucle  El bucle principal: scroll, objetos y lo demas, sin fin
+C 0x02B8 scroll
+C 0x02BB objetos
+C 0x02BE el resto
+C 0x02C2 otra vuelta
+B 0x02C5 Sin uso: el mismo bucle sin el salto. Detras las esperas: 0x02D3 cada cuantos cuadros se redibuja (3), 0x02D7 cada cuantos avanza el scroll (25), 0x02D8 cada cuantos se mueven los objetos (3)
+L 0x02DA objetos_a_tiempo  Cada 0x02D8 cuadros (cuenta 0xCFF5) mueve los objetos
+C 0x02DB la cuenta
+C 0x02DE la espera
+C 0x02E2 aun no
+C 0x02E3 cuenta a 0
+C 0x02E7 los objetos
+L 0x02EB scroll_a_tiempo  Con el scroll en marcha (0x64E7), cada 0x02D7 cuadros avanza; si no, cada 0x02D3 se redibuja sin avanzar
+C 0x02EC scroll
+C 0x02F0 parado: solo redibujar
+C 0x02F2 0xFF: nada
+C 0x02F5 la cuenta del avance
+C 0x02F8 la espera
+C 0x02FE cuentas a 0
+C 0x0305 avanza
+L 0x030B redibuja_a_tiempo  Cada 0x02D3 cuadros, el scroll sin avanzar
+C 0x030B la cuenta
+C 0x030E la espera
+C 0x0313 cuenta a 0
+C 0x0317 sin avanzar
+L 0x031B gira_canon  Boton A (gatillo A o Z): la direccion de disparo 0x64DA pasa a la siguiente (0..3), efecto 0x39 y el marcador
+C 0x031B la direccion de disparo
+C 0x031F la siguiente
+C 0x0324 despues de la 3, la 0
+C 0x032B efecto
+C 0x0331 al marcador
+B 0x0335 Sin uso: call 0x033A; ret
+L 0x033A arma_marcador  El arma en el marcador
+L 0x033E pinta_arma  El arma 0x699A en el marcador: 4 letras de la tabla (0x0356) en la fila 0x28
+C 0x033E el arma
+C 0x0345 la tabla de textos
+C 0x034A su texto
+C 0x034D 4 letras
+C 0x034F donde
+B 0x0356 La tabla de textos de las armas (se pone en marcha)
+L 0x0358 pinta_canon  La direccion de disparo 0x64DA en el marcador: 4 letras (tabla 0x0FE0) en 0x1008, y la cadencia
+C 0x0358 la direccion
+C 0x035F la tabla
+C 0x0363 su texto
+C 0x0366 en la VRAM
+C 0x036B lo pinta
+C 0x036E la cadencia
+L 0x0372 letras_x3  Pinta B letras de la letra de SF (0x078B, 8 bytes por letra) en los tres tercios de la pantalla: patrones en HL y colores 0x2000 mas alla
+C 0x0372 la VRAM
+L 0x0376 letra_x3
+C 0x0378 la letra
+C 0x037C x8
+C 0x037F la letra de SF
+C 0x0384 donde
+C 0x0388 tres tercios
+L 0x038A tercio_patron
+C 0x038D 8 bytes
+C 0x0391 a la VRAM
+C 0x0397 el tercio siguiente
+L 0x039F colores_x3  Los colores de la letra (0x428 mas alla), en los tres tercios
+C 0x03A2 la tabla de colores
+C 0x03A8 los colores de la letra
+L 0x03AE tercio_color
+C 0x03B5 a la VRAM
+C 0x03BB el tercio siguiente
+C 0x03C3 la siguiente letra
+C 0x03CF B letras
+B 0x03D3 La direccion de VRAM de letras_x3
+L 0x03D5 letras  Pinta B letras (patrones en HL y colores 0x2000 mas alla), solo un tercio
+C 0x03D5 la VRAM
+L 0x03D9 letra
+C 0x03DB la letra
+C 0x03DF x8
+C 0x03E2 la letra de SF
+C 0x03EB 8 bytes
+C 0x03EF patron
+C 0x03F6 colores
+C 0x03FC los colores de la letra
+C 0x0404 color
+C 0x040B la siguiente
+C 0x0415 B letras
+B 0x0418 La direccion de VRAM de letras
+L 0x041A sat_a_vram  Gancho: los atributos de sprite (128 bytes de 0x6409) a la VRAM (0x6360)
+C 0x041A la copia de la SAT
+C 0x041D donde va
+C 0x0421 32 sprites
+L 0x0429 tareas  Lo que el bucle hace cada vuelta: cargas pedidas, fin de fase o de partida, explosiones, pausa, cuentas, teclas de prueba, direccion de disparo y marcador
+C 0x042A carga de enemigos pedida
+C 0x042D carga de graficos pedida
+C 0x0430 fase acabada o final
+C 0x0433 los companeros pedidos
+C 0x0436 pausa
+C 0x0439 fin del juego
+C 0x043C reloj: sube la velocidad
+C 0x043F teclas 1, 2 y 3
+C 0x0442 boton A
+C 0x0445 marcador: arma
+C 0x0448 marcador: energia
+C 0x044B marcador: velocidad
+C 0x044E marcador: arma nueva
+L 0x0456 segundo  Cada 60 cuadros (0xCFF0)
+C 0x0456 cuenta de cuadros
+C 0x045A 60
+L 0x0460 baja_arma  Cada disparo gasta: 0x6539 - 1; a 0 (255 disparos) el arma 0x699A baja un nivel (lo llaman 0x340A y 0x3544)
+C 0x0460 la cuenta
+C 0x0465 de nuevo a 255
+L 0x046B cada_segundo  0x653A - 1 cada segundo; a los 90 la nave pierde una velocidad (0x64DC + 1: 1 es la mas rapida, 5 la mas lenta)
+C 0x046B la cuenta de cuadros
+C 0x046D la de segundos
+C 0x0472 90 segundos
+L 0x0478 fase_o_final  0x653F (jefe muerto: fase siguiente, 0x3FEF) o 0x6540 (acabada la fase 5: el final)
+C 0x0478 fase acabada
+C 0x047F acabo
+L 0x0487 fase_siguiente  Fase acabada: la siguiente (0x6362 ya sumada) sin cargar el titulo
+C 0x0488 hecho
+C 0x048C la fase
+C 0x0492 la pila
+C 0x0495 la fase nueva
+C 0x0498 al bucle
+L 0x049B final  Acabo: fase 1, velocidad 5, el final (0x12AB) y otra vez
+C 0x049C hecho
+C 0x049F fase 1
+C 0x04A4 velocidad 5
+C 0x04A9 el final
+C 0x04AC de nuevo
+L 0x04AF fin_partida  Con 0x6541 (la nave murio, 0x49C8), cada 60 cuadros 0x64D3 - 1; a 0 la paleta funde y luego la pantalla de continuar (0x13B9)
+C 0x04AF ya fundiendo
+C 0x04B6 partida acabandose
+C 0x04BB cada segundo
+C 0x04C5 la espera
+C 0x04CD se acabo
+C 0x04D2 en 5 pasos
+C 0x04D4 a la paleta de 0x6B75
+C 0x04DA fundiendo
+L 0x04E0 fundido_acabado  Cuando acaba el cambio de paleta: continuar
+C 0x04E0 aun cambiando
+C 0x04E9 continuar
+B 0x04EC 1 mientras funde la paleta del fin de partida
+L 0x04ED carga_en_pedida  0x64E8: carga el juego de enemigos 0x64E9 (SF 0x1D03) y suelta la interrupcion
+C 0x04ED pedida
+C 0x04F2 cual
+C 0x04F5 lo carga
+C 0x04F9 hecho
+C 0x04FD la interrupcion completa
+L 0x0501 carga_graficos_pedida  0x64EA: graficos de 0x64EC a la VRAM en la parte 0x64EB (con 3 de otra forma)
+C 0x0501 pedida
+C 0x0506 3
+C 0x050A la parte
+C 0x050D de donde
+C 0x0510 a la VRAM
+C 0x0514 hecho
+L 0x051C carga_graficos3  La otra forma
+C 0x051F de donde
+C 0x0522 a la VRAM
+C 0x0526 hecho
+L 0x052E marcador_arma  0x653B: pinta en el marcador la barra de 0x6538
+L 0x053B marcador_energia  0x653D: la energia de la nave (0x6989 = nave +0x0D)
+L 0x0548 marcador_velocidad  0x653C: la velocidad 0x64DC y lo que da
+L 0x0558 velocidad  La velocidad 0x64DC (1 la mas rapida: 8 pixeles cada cuadro; 5 la mas lenta: 2 pixeles cada 2 cuadros): tres bytes de 0x6AA8: cada cuantos cuadros se mueve la nave (0x6985) y su tabla de pasos por direccion (0x64DD)
+C 0x0558 1..5
+C 0x055D x3
+C 0x0562 la tabla
+C 0x0566 retraso
+C 0x056B la tabla de pasos
+L 0x0573 marcador_arma2  0x653E: el arma nueva en el marcador
+L 0x0586 cadencia  0x64D4 (cada cuantos cuadros dispara) = tabla 0x059C [arma x 4 + direccion]
+C 0x0586 el arma
+C 0x058A x4
+C 0x058C la direccion
+C 0x0593 la tabla
+C 0x0598 la cadencia
+B 0x059C Cadencia de disparo por arma (filas) y direccion (4 columnas)
+L 0x05B4 pinta_barra  La barra 0x6538 (0..6) en la fila 22: 5 letras de arriba y 5 de abajo de la tabla 0x1070
+C 0x05B4 columna 3
+C 0x05B6 fila 22
+C 0x05B8 a la VRAM
+C 0x05BB lo que queda
+C 0x05BF 6 - barra
+C 0x05C2 x10
+C 0x05CA la tabla
+C 0x05D0 5 letras
+C 0x05D4 arriba
+C 0x05D9 la fila siguiente
+C 0x05E4 abajo
+L 0x05E9 pinta_energia  La energia 0x6989 en la fila 22, columna 13 (tabla 0x10F7)
+C 0x05E9 columna 13
+C 0x05EB fila 22
+C 0x05F0 la energia
+C 0x05F3 x10
+C 0x05FB la tabla
+C 0x0603 a la VRAM
+L 0x0608 pinta_velocidad  La velocidad 0x64DC en la fila 22, columna 24 (tabla 0x10DE)
+C 0x0608 columna 24
+C 0x060A fila 22
+C 0x060F la velocidad
+C 0x0612 x5
+C 0x061A la tabla
+C 0x0622 a la VRAM
+L 0x0627 pinta_arma2  Dos letras del arma 0x699A (0x1064) en 0x1088
+C 0x0627 el arma
+C 0x062E la tabla
+C 0x0633 en la VRAM
+C 0x0638 dos letras
+B 0x063C Sin uso: lee 0xC043 (teclas) y llamaba a subir escudo, bajar arma, etc.
+L 0x067B sube_velocidad  La velocidad 0x64DC + 1 (hasta 5) y al marcador
+C 0x067E la velocidad
+C 0x0680 5 como mucho
+C 0x0684 a pintar
+L 0x068A baja_arma2  El arma 0x699A - 1 (no por debajo de 0); al llegar a 2 o 3 pide companero
+C 0x068A no ahora
+C 0x068F el arma
+C 0x0694 ya era 0
+C 0x069A a pintar
+C 0x069E arma 2
+C 0x06A2 arma 3
+L 0x06A7 pide_comp1  0x64E1 = 1
+L 0x06AD pide_comp2  0x64E2 = 1
+B 0x06B3 Sin uso: subia el arma 0x699A (hasta 4) y pedia los companeros
+L 0x06ED companeros  Los companeros pedidos (0x64DF y 0x64E0) aparecen
+C 0x06ED el primero
+C 0x06F4 lo pone
+C 0x06F8 el segundo
+C 0x06FE lo pone
+L 0x0703 pausa  La tecla 0 (fila 0 del teclado): pausa
+C 0x0703 resto: no se usa
+C 0x0709 fila 0
+C 0x070C la de antes
+C 0x0711 sin cambio
+C 0x0712 la 0 pulsada
+L 0x0719 boton_a  Boton A recien pulsado: gira la direccion de disparo
+C 0x0719 la entrada
+C 0x071C boton A (bit 7)
+C 0x071E la de antes
+C 0x0723 sin cambio
+C 0x0724 soltado
+C 0x0726 pulsado
+B 0x0729 Lo de antes del boton A y de la fila 0
+L 0x072E en_pausa  Pausa: ganchos fuera, musica en pausa, espera a soltar y a pulsar otra vez la 0
+C 0x072F ganchos fuera
+C 0x0732 PSG: pausa
+L 0x0736 suelta_0
+C 0x0739 la 0 aun pulsada
+L 0x073E pulsa_0
+C 0x0741 hasta pulsarla
+L 0x0748 fin_pausa
+C 0x0748 PSG: sigue
+C 0x074B ganchos dentro
+L 0x0750 teclas_prueba  Teclas de prueba: 1 hace el scroll mas lento, 2 mas rapido (cada 5 vueltas), 3 a su paso (25)
+C 0x0753 la 1
+C 0x075B la 2
+C 0x0763 la 3
+L 0x0769 mas_lento  Cada 5 vueltas, la espera del scroll + 1
+C 0x0769 cada 5
+C 0x0770 la espera
+L 0x0775 mas_rapido  Cada 5 vueltas, la espera - 1 (minimo 1)
+C 0x0775 cada 5
+C 0x077C la espera
+C 0x0781 minimo 1
+L 0x0784 paso_normal  La espera del scroll a 25
+B 0x078A La cuenta de las teclas de prueba (5) y, desde 0x078B, la letra de SF (8 bytes por letra; colores 0x428 mas alla)
+L 0x121B partida  Partida nueva: todo fuera, la fase que toca, el titulo (STG7), la preparacion y la fase
+C 0x121B pantalla y sonido fuera
+C 0x121E la misma fase o una nueva
+C 0x1221 con 0x1894 = 2 (STG6 ya en la VRAM) no carga aqui el BGM
+C 0x1226 el BGM de la fase
+C 0x1229 sprites de la fase
+C 0x122C el titulo
+C 0x122F variables de la partida
+C 0x1232 la fase
+L 0x1236 fase_nueva  La fase de 0x6362 (tras acabar la anterior)
+C 0x1236 recarga lo de la fase
+L 0x123F prepara_fase  Todo lo de una fase: limpia, carga del disco MAP/PAT/EN/STG/BGM (si es otra fase), sprites, marcador, mapa y musica
+C 0x123F pantalla y sonido fuera
+C 0x1244 cargar
+C 0x1248 0xFB18 = 0
+C 0x124C sprites fuera
+C 0x124F pantalla apagada
+C 0x1255 objetos a cero
+C 0x1258 la tabla de objetos
+C 0x125B tablas del guion
+C 0x125E variables de la fase
+C 0x1261 SAT a cero
+C 0x1264 la pantalla de la fase (STG6)
+C 0x1267 la fase 9
+C 0x126A la nave
+C 0x126D el BGM
+C 0x1270 el marcador y las direcciones de la VRAM
+C 0x1273 el scroll
+C 0x1276 misma fase: no recarga el guion
+C 0x127D el STGn de la fase
+L 0x1283 prepara_fase2
+C 0x1283 sprites fuera
+C 0x1286 MAP, PAT y EN de la fase
+C 0x1289 sprites de la fase
+C 0x128C paleta de 0x6B55
+C 0x128F de golpe
+C 0x1292 SAT a cero
+C 0x1295 el marcador
+C 0x1298 la cabecera y el scroll
+C 0x129B la musica de la fase
+C 0x129E la direccion de disparo
+C 0x12A1 el arma
+C 0x12A4 pantalla encendida
+C 0x12A7 sprites encendidos
+L 0x12AB el_final  El final: STG8, BGM8, los graficos del final (0x1993), el scroll a su paso (cada 10 cuadros) hasta que se pulsa
+C 0x12AB STG8
+C 0x12B0 todo fuera
+C 0x12B8 sprites fuera
+C 0x12BB pantalla apagada
+C 0x12C1 BGM8
+C 0x12C6 objetos a cero
+C 0x12C9 la tabla de objetos
+C 0x12CC tablas del guion
+C 0x12CF variables
+C 0x12D2 SAT a cero
+C 0x12D5 marcador
+C 0x12D8 scroll
+C 0x12DB sprites fuera
+C 0x12DE los ficheros del final
+C 0x12E1 la cabecera
+C 0x12E5 el mapa
+C 0x12E8 pantalla encendida
+C 0x12EB sprites encendidos
+C 0x12EF marcador sin pintar
+C 0x12F2 ganchos: la SAT
+C 0x12FD los guiones
+C 0x1306 la animacion de patrones
+C 0x1310 scroll en marcha
+C 0x1315 cada 10 cuadros
+C 0x131A redibujar cada 2
+C 0x131F la nave fuera
+C 0x1323 efecto 0x14
+C 0x1329 0xCFF4 = 120
+C 0x1333 textos con +0xA5
+C 0x1338 la interrupcion completa
+L 0x133C final_bucle  Scroll y tareas hasta pulsar el boton; luego todo fuera
+C 0x133D scroll
+C 0x1340 tareas
+C 0x1343 boton
+C 0x1348 el scroll a su paso
+C 0x134E ganchos fuera
+C 0x1356 PSG: calla
+C 0x1359 pantalla apagada
+L 0x1360 fase9  STG9 (la entrada a la partida): scroll hasta que el guion pone 0xFB19
+C 0x1360 STG9
+C 0x1365 objetos a cero
+C 0x1368 la tabla de objetos
+C 0x136B tablas del guion
+C 0x136E variables
+C 0x1371 SAT a cero
+C 0x1374 direcciones de la VRAM
+C 0x1377 scroll
+C 0x137A sprites fuera
+C 0x137D lo de STG9 (cache de la VRAM)
+C 0x1380 la cabecera
+C 0x1384 el mapa
+C 0x1387 pantalla encendida
+C 0x138E sprites fuera
+C 0x1392 SAT a la VRAM
+C 0x1395 gancho: los guiones
+L 0x13A2 fase9_bucle
+C 0x13A2 scroll
+C 0x13A5 el guion acaba
+C 0x13AB hecho
+C 0x13B0 gancho fuera
+C 0x13B5 objetos a cero
+L 0x13B9 continuar  La pantalla de continuar (STG6): F1..F5 vuelven a empezar en esa fase (si ya se llego a ella); el boton, partida nueva desde la 1
+C 0x13B9 fin de partida hecho
+C 0x13BC pantalla apagada
+C 0x13BF sprites fuera
+C 0x13C3 paleta
+C 0x13C6 de golpe
+C 0x13C9 todo fuera
+C 0x13CC STG6
+C 0x13D4 lo de STG6 (cache de la VRAM)
+C 0x13D7 los textos
+C 0x13DA pantalla encendida
+C 0x13DE sprites fuera
+C 0x13E2 SAT a la VRAM
+L 0x13E8 continuar_bucle  Lee las teclas de funcion (fila 6: F1 F2 F3; fila 7: F4 F5) y el boton
+C 0x13E9 fila 6 del teclado
+C 0x13EF F1
+C 0x13F3 F2
+C 0x13F7 F3
+C 0x13FC fila 7
+C 0x1402 F4
+C 0x1406 F5
+C 0x140A el boton
+C 0x140F partida nueva: fase 1
+C 0x1414 PSG: calla
+C 0x1417 a empezar
+L 0x141A f1  Fase 1
+L 0x1421 f2  Fase 2, si se llego
+C 0x1424 aun no
+L 0x142F f3  Fase 3, si se llego
+L 0x143D f4  Fase 4, si se llego
+L 0x144B f5  Fase 5, si se llego
+L 0x1459 continua  Los colores de sprite, variables de partida y la fase elegida
+C 0x1459 colores de sprite de la fase
+C 0x145C a 0x1C00
+C 0x1467 variables de la partida
+C 0x146A la fase
+C 0x146D pila nueva
+C 0x1470 al bucle
+L 0x1473 titulo  El titulo (STG7): scroll rapido, los textos de 0x7B40/0x7B60; cuando aparecen los tres textos, espera el boton (si tarda, otra vez)
+C 0x1473 STG7
+C 0x1478 objetos a cero
+C 0x147B la tabla
+C 0x147E tablas del guion
+C 0x1481 variables
+C 0x1484 SAT a cero
+C 0x1487 direcciones de la VRAM
+C 0x148A scroll
+C 0x148D sprites fuera
+C 0x1490 lo de STG7 (cache)
+C 0x1493 la cabecera
+C 0x1496 PSG: calla
+C 0x149A el mapa
+C 0x149D pantalla encendida
+C 0x14A0 sprites encendidos
+C 0x14A3 ganchos: SAT y guiones
+C 0x14B8 scroll en marcha
+C 0x14BD cada cuadro
+C 0x14C2 la nave fuera
+C 0x14C6 efecto 0x14
+C 0x14CC 0xCFF4 = 0
+C 0x14D0 texto 1
+C 0x14D5 textos con +0xA5
+C 0x14DA un texto
+C 0x14E2 lo pinta
+C 0x14E5 otro
+C 0x14ED lo pinta
+C 0x14F0 espera: 256 x 256 vueltas
+L 0x14F9 titulo_textos  Scroll y los textos uno a uno
+C 0x14FA scroll
+C 0x14FD el texto siguiente
+C 0x1500 hasta el tercero
+L 0x1507 titulo_espera  Espera el boton; si no llega, el titulo de nuevo
+C 0x1507 cuenta
+C 0x150D otra cuenta
+C 0x1511 se acabo: de nuevo
+L 0x1514 titulo_boton
+C 0x1514 una pausa
+C 0x1517 boton
+C 0x151C el scroll a su paso
+C 0x1522 ganchos fuera
+C 0x152A PSG: calla
+C 0x152D pantalla apagada
+L 0x1534 pausa_corta  48 vueltas
+L 0x1540 titulo_texto  Cada 240 cuadros, el texto siguiente (tabla 0x1710) y dos lineas de 0x7B00
+C 0x1540 la cuenta
+C 0x1543 240
+C 0x1546 cual toca
+C 0x1549 ya estan los tres
+C 0x154C la linea de 0x7B00
+C 0x1554 la pinta
+C 0x155B una fila mas abajo
+C 0x1560 la pinta
+C 0x1563 el texto
+C 0x1566 lo pinta
+C 0x1569 el siguiente
+C 0x156E cuenta a 0
+L 0x1573 pantalla_fase  Entre fases (STG6): la fase con su texto, la musica 4, la nave entrando y espera el boton
+C 0x1573 STG6
+C 0x1578 marcador
+C 0x157B scroll
+C 0x157E sprites fuera
+C 0x1581 lo de STG6
+C 0x1584 la cabecera
+C 0x1587 pieza 4
+C 0x158E el mapa
+C 0x1591 el texto de la fase
+C 0x1594 la nave
+C 0x1597 pantalla encendida
+C 0x159A sprites encendidos
+C 0x159D 0x6996 = 0
+C 0x15A2 los dos companeros
+C 0x15A9 ganchos: SAT y nave
+L 0x15BE pantalla_fase_boton
+C 0x15BE boton
+C 0x15C4 ganchos fuera
+C 0x15CC companeros fuera
+C 0x15D3 PSG: calla
+C 0x15D6 pantalla apagada
+L 0x15DD nave_entrando  La nave donde dice la tabla 0x160E por fase, con su guion 0x5C8D
+C 0x15DD la fase
+C 0x15E5 la tabla
+C 0x15E9 la posicion
+C 0x15EC en la SAT
+C 0x15F9 en la nave
+C 0x1601 con guion
+C 0x1606 el guion
+B 0x160E La posicion de la nave en la pantalla entre fases, una por fase
+L 0x1618 texto_fase  El texto de la fase (tabla 0x1637), letras + 0xA0
+C 0x1618 letras + 0xA0
+C 0x161D la fase
+C 0x1625 la tabla
+C 0x162D donde
+C 0x1631 cuantas
+C 0x1633 lo pinta
+B 0x1637 Los textos de cada fase
+L 0x1641 textos_continuar  Los textos de continuar (0x72A0, 0x72C0) y los de las fases a las que se llego (tabla 0x1658)
+C 0x1641 un texto
+C 0x1647 otro
+C 0x164D la fase
+C 0x1651 la tabla de textos
+C 0x1654 los de esa fase
+L 0x1662 texto  Un texto: palabra (columna, fila) y las letras
+C 0x1662 la posicion
+C 0x1666 el largo
+C 0x1668 lo pinta
+B 0x166C Textos de las fases en continuar (uno por fase, cada uno pinta las anteriores)
+L 0x16FA texto_titulo  El texto A del titulo (tabla 0x1710)
+C 0x16FE la tabla
+C 0x1706 la posicion
+C 0x170A cuantas
+C 0x170C lo pinta
+B 0x1710 Los textos del titulo
+L 0x1717 pinta_texto  Las letras de HL (acabadas en 0) en la columna D, fila E, mas 0x1737
+C 0x1717 la VRAM
+L 0x171A letra_texto
+C 0x171C la letra
+C 0x171D + base
+C 0x1724 en 0x1736
+C 0x1726 una
+C 0x1729 a la VRAM
+C 0x172F la siguiente
+C 0x1731 0: fin
+B 0x1736 La letra a escribir y la base (0x1737)
+L 0x1738 boton  Acarreo si se pulsa: espacio (fila 8) o el boton A recien pulsado
+C 0x1738 fila 8
+C 0x173F espacio
+C 0x1744 la entrada
+C 0x1747 boton A
+C 0x1749 lo de antes
+C 0x174E sin cambio
+C 0x1750 soltado
+L 0x1753 si  Acarreo
+L 0x1755 no  Sin acarreo
+L 0x1757 otra_fase  0x1778 = 1 (cargar del disco) si la fase es otra o se tiene pulsada la tecla 7; 2 si es la misma
+C 0x1757 la ultima cargada
+C 0x175B la de ahora
+C 0x175F la misma
+C 0x1761 apuntada
+L 0x1764 cargar  0x1778 = 1
+L 0x176A misma_fase  La misma fase: con la tecla 7 pulsada se carga de nuevo; si no, 2 (sin cargar)
+C 0x176A fila 0
+C 0x176E la tecla 7
+C 0x1772 sin cargar
+L 0x177A todo_fuera  Calla, ganchos fuera y los cuatro animadores parados
+C 0x177B PSG: calla
+C 0x177F ganchos fuera
+C 0x1783 animador 0
+C 0x1788 animador 1
+C 0x178D animador 2
+C 0x1792 animador 3
+L 0x1797 ganchos_fuera  Los nueve ganchos de PSG a ret
+C 0x1798 ret
+C 0x179A en cada gancho
+L 0x17B6 ganchos  Los ganchos de PSG: 0x3198, nave 0x2EF1, SAT 0x041A, 0x3180, 0x318C, guiones 0x3087, 0x4759, patrones 0x25FB
+C 0x17B7 jp
+C 0x17BC 0x3198
+C 0x17C5 la nave
+C 0x17CE la SAT
+C 0x17D7 0x3180
+C 0x17E0 0x318C
+C 0x17E9 los guiones
+C 0x17F2 0x4759
+C 0x17FB la animacion de patrones
+L 0x1803 carga_stg  Carga el STG A en 0x7000 (nombres en 0x1ED3)
+C 0x1803 x2
+C 0x1808 la tabla de nombres
+C 0x180C el nombre
+C 0x180F en 0x7000
+C 0x1812 SYS: carga
+L 0x1816 cache_stg6  STG6: la primera vez del disco (y copia en la VRAM 0x4000/0x6000/0x7000 si hay 128 KB); luego de la VRAM
+C 0x1816 128 KB de VRAM
+C 0x181B no
+C 0x181D ya en la VRAM
+C 0x1822 de la VRAM
+C 0x1824 la proxima vez
+L 0x1829 cache_stg6_disco
+C 0x1829 el STG
+C 0x182F a la VRAM
+C 0x183C su MAP
+C 0x1842 a la VRAM
+C 0x184F su PAT
+C 0x1855 a la VRAM
+C 0x1862 los patrones a la pantalla
+L 0x1866 cache_stg6_vram  De la VRAM a la RAM
+C 0x1866 el STG
+C 0x1874 el MAP
+C 0x1882 el PAT
+C 0x1890 a la pantalla
+L 0x1895 cache_stg7  STG7 (titulo), igual en 0x8000/0xA000/0xB000
+C 0x1895 128 KB de VRAM
+C 0x189C ya en la VRAM
+L 0x18A8 cache_stg7_disco
+C 0x18A8 el STG
+C 0x18AE a la VRAM
+C 0x18BB su MAP
+C 0x18C1 a la VRAM
+C 0x18CE su PAT
+C 0x18D4 a la VRAM
+C 0x18E1 a la pantalla
+L 0x18E5 cache_stg7_vram
+C 0x18E5 el STG
+C 0x18F3 el MAP
+C 0x1901 el PAT
+C 0x190F a la pantalla
+L 0x1914 cache_stg9  STG9, igual en 0xC000/0xE000/0xF000
+C 0x1914 128 KB de VRAM
+C 0x191B ya en la VRAM
+L 0x1927 cache_stg9_disco
+C 0x1927 el STG
+C 0x192D a la VRAM
+C 0x193A su MAP
+C 0x1940 a la VRAM
+C 0x194D su PAT
+C 0x1953 a la VRAM
+C 0x1960 a la pantalla
+L 0x1964 cache_stg9_vram
+C 0x1964 el STG
+C 0x1972 el MAP
+C 0x1980 el PAT
+C 0x198E a la pantalla
+L 0x1993 graficos_final  El final: STG8 y los ficheros EN8* (nombres 0x204B..) a la VRAM alta (0x10000 + n x 0x800)
+C 0x1993 128 KB (sin efecto: siempre igual)
+C 0x199A el STG
+C 0x19A0 un fichero
+C 0x19A6 SYS: carga
+C 0x19AC a 0x11000
+C 0x19B4 a la VRAM alta
+C 0x19C3 a 0x11800
+C 0x19DA a 0x12000
+C 0x19F1 a 0x12800
+C 0x1A08 a 0x13000
+C 0x1A1F a 0x13800
+C 0x1A36 a 0x14000
+C 0x1A4D a 0x14800
+C 0x1A64 a 0x10000
+L 0x1AA7 carga_bgm  Si es otra fase, el BGM de la fase
+C 0x1AA7 misma fase: nada
+C 0x1AAD la fase
+L 0x1AB0 carga_bgm_n  BGMn en 0xB000 (nombres en 0x1AD0)
+C 0x1AB1 x2
+C 0x1AB5 la tabla
+C 0x1AB9 el nombre
+C 0x1ABC en 0xB000
+C 0x1ABF SYS: carga
+L 0x1AC3 musica_fase  La pieza 0 del BGM
+L 0x1ACA pieza0
+C 0x1ACB toca
+B 0x1AD0 Nombres de BGM por fase (los tres ultimos, BGM8)
+L 0x1AE0 marcador_vram  El marcador y las direcciones de la VRAM de la fase: 32 x 22 de pantalla, SAT en 0x1E00 (0x1B00 en SCREEN 2), textos de las armas, limite de EN (0xFB10) y la cadencia
+C 0x1AE0 32 columnas
+C 0x1AE5 22 filas
+C 0x1AEA 0x02C0
+C 0x1AF0 0xA000
+C 0x1AF6 0xA400
+C 0x1AFC SCREEN 4
+C 0x1B03 SCREEN 2: SAT en 0x1B00
+L 0x1B08 sat_s4  SCREEN 4: SAT en 0x1E00
+L 0x1B0B marcador_vram2
+C 0x1B0B la SAT
+C 0x1B0E la fase
+C 0x1B16 tabla de textos de las armas
+C 0x1B1D para pinta_arma
+C 0x1B21 la fase
+C 0x1B28 el limite inicial de EN
+C 0x1B2D 0xFB10
+C 0x1B30 la cadencia
+C 0x1B36 todo el marcador a pintar
+L 0x1B3F marcador_todo  Los cuatro avisos del marcador = A
+L 0x1B4C sin_fin_partida  0x6541 y 0x04EC a 0
+L 0x1B54 vram_pantalla  Como marcador_vram, sin el marcador
+C 0x1B54 32 columnas
+C 0x1B59 22 filas
+C 0x1B70 SCREEN 4
+L 0x1B7C sat_s4b
+L 0x1B7F vram_pantalla2
+L 0x1B83 carga_map  MAPn en 0x9000 (nombres 0x1E75)
+C 0x1B84 x2
+C 0x1B88 la tabla
+C 0x1B8C el nombre
+C 0x1B8F en 0x9000
+C 0x1B92 SYS: carga
+L 0x1B96 carga_fase  MAP, PAT y SF de la fase: patrones y colores a la VRAM, la letra, los textos y el juego de enemigos
+C 0x1B96 misma fase: nada
+C 0x1B9C el MAP
+C 0x1BA2 el PAT
+C 0x1BA8 a la pantalla
+C 0x1BAB SPn (0x1EFB)
+C 0x1BB1 SYS: carga
+C 0x1BB4 los patrones
+C 0x1BBA 0x1D0 bytes
+C 0x1BC0 a 0x0000 (tres tercios)
+C 0x1BC9 los colores
+C 0x1BD5 a 0x2000
+C 0x1BDE el color de la letra (tabla 0x1010)
+C 0x1BF1 a 0x2000
+C 0x1BF7 8 bytes
+L 0x1C00 textos_marcador  Los textos del marcador de la fase (tablas 0x0FE8 y 0x0FF2) y el primer juego de enemigos
+C 0x1C00 la fase
+C 0x1C08 tabla 0x0FE8
+C 0x1C0F en 0x0190
+C 0x1C12 8 letras
+C 0x1C1F tabla 0x0FF2
+C 0x1C2C en 0x0048
+C 0x1C3A en 0x00D0
+C 0x1C48 en 0x0120
+C 0x1C56 en 0x0150
+C 0x1C63 en 0x0170
+C 0x1C6B la fase
+C 0x1C6F juego de enemigos
+L 0x1C74 sprites_fase  SPPn (patrones de sprite) en 0x3800 y SPCn (colores) en 0x6BC0; los colores a 0x1C00
+C 0x1C74 misma fase
+C 0x1C7B colores a cero
+C 0x1C86 tabla SPP
+C 0x1C8D en 0xA800
+C 0x1C90 SYS: carga
+C 0x1C9B tabla SPC
+C 0x1CA2 en 0x6BC0
+C 0x1CA5 SYS: carga
+C 0x1CA8 los patrones
+C 0x1CAB a 0x3800
+L 0x1CB6 colores_sprite  0x6C00 (512 bytes) a 0x1C00
+C 0x1CB6 los colores
+C 0x1CB9 a 0x1C00
+L 0x1CC5 carga_pat  PATn en 0xA000 (nombres 0x1E63)
+C 0x1CC6 x2
+C 0x1CCA la tabla
+C 0x1CCE el nombre
+C 0x1CD1 en 0xA000
+C 0x1CD4 SYS: carga
+L 0x1CD8 pat_a_vram  0xA000 (patrones) a 0x0000 y 0xA800 (colores) a 0x2000, en los tres tercios
+C 0x1CD8 patrones
+C 0x1CDE 2 KB
+C 0x1CE4 a 0x0000
+C 0x1CED colores
+C 0x1CF9 a 0x2000
+L 0x1D03 carga_en  El juego de enemigos A (tabla 0x1E87: ENxxP y ENxxC): patrones desde el 0x3A hasta 0xFB10 - 1 y sus colores
+C 0x1D03 la tabla
+C 0x1D06 x4
+C 0x1D0C los patrones
+C 0x1D10 el de colores despues
+C 0x1D11 en 0xA800
+C 0x1D14 SYS: carga
+C 0x1D17 desde el patron 0x3A
+C 0x1D1D a 0x01D0
+C 0x1D2A el limite
+C 0x1D2D desde 0x3A
+C 0x1D33 x8: bytes
+C 0x1D39 los tres tercios
+C 0x1D3C los colores
+C 0x1D40 en 0xA800
+C 0x1D43 SYS: carga
+C 0x1D46 a 0x21D0
+C 0x1D4C los tres tercios
+L 0x1D50 vram_a_tercios  De la VRAM HL (caché) a los dos primeros tercios de la pantalla, patrones y colores
+C 0x1D52 a 0xA800
+C 0x1D58 VRAM -> RAM
+C 0x1D5B espera
+C 0x1D64 a 0x0000
+C 0x1D70 tercio 1
+C 0x1D76 tercio 2
+C 0x1D7E los colores
+C 0x1D88 VRAM -> RAM
+C 0x1D94 a 0x2000
+C 0x1DA0 tercio 1
+C 0x1DA6 tercio 2
+C 0x1DAC la interrupcion completa
+L 0x1DB1 vram_a_tercio3  Igual, solo el tercer tercio
+C 0x1DB3 a 0xA800
+C 0x1DB9 VRAM -> RAM
+C 0x1DC5 a 0x0000
+C 0x1DD1 tercio 3
+C 0x1DE3 VRAM -> RAM
+C 0x1DEF a 0x2000
+C 0x1DFB tercio 3
+C 0x1E01 la interrupcion completa
+L 0x1E06 espera  0x200 vueltas
+L 0x1E0A espera_bucle
+B 0x1E13 Sin uso: limpiaba 0x1800/0x1900/0x1A00 (los nombres) y esperaba una tecla
+L 0x1E50 pinta_marcador  Las 64 letras del marcador (0x1024) en las filas 22 y 23
+C 0x1E50 columna 0
+C 0x1E52 fila 22
+C 0x1E57 el marcador
+C 0x1E5A 64
+B 0x1E63 Tablas de nombres: PAT (0x1E63), MAP (0x1E75), EN (0x1E87, cuatro bytes: P y C), STG (0x1ED3), SPP (0x1EE7), SPC (0x1EF1), SP (0x1EFB) y los nombres de los ficheros
+L 0x20E3 espera_vdp  Espera a que el VDP acabe una orden (S#2 bit 0)
+L 0x20E4 espera_vdp_bucle
+C 0x20E4 S#2
+C 0x20EB CE: ocupado
+C 0x20EF S#0 otra vez
+L 0x20F7 estado_vdp  A = registro de estado A
+C 0x20FD R15
+C 0x2103 lee
+B 0x2107 Sin uso: escribia R46 y elegia una orden del VDP
+L 0x214D modo  SCREEN A: R0 y R1 de la tabla 0x21A1 (con sprites 16x16 y ampliados segun 0x21C2/0x21C3)
+C 0x2150 SCRMOD
+C 0x2158 la tabla
+C 0x2160 R0
+C 0x216F R1
+C 0x2170 0x21C1: pantalla encendida
+L 0x2178 modo_sprites
+C 0x2178 16x16
+L 0x2180 modo_ampliados
+C 0x2180 ampliados
+L 0x2188 modo_r1
+C 0x2189 guardado
+C 0x218E R1
+B 0x21A1 R0 y R1 de cada SCREEN; 0x21C1 pantalla, 0x21C2 sprites 16x16, 0x21C3 ampliados, 0x21C4 R1 actual
+L 0x21C5 sprites_on  R8 = 0x28 (sprites encendidos, color 0 opaco no)
+C 0x21C7 espera al VDP
+C 0x21CA R8
+L 0x21E0 nada2  ret
+B 0x21E1 Sin uso: R8 = 0x2A
+L 0x21FC pantalla_on  R1 bit 6 a 1
+C 0x21FE espera al VDP
+C 0x2201 R1
+C 0x2204 encendida
+L 0x221E pantalla_off  R1 bit 6 a 0
+C 0x2220 espera al VDP
+C 0x2223 R1
+C 0x2226 apagada
+L 0x2240 a_cache  RAM -> VRAM solo si hay 128 KB de VRAM (si no, acarreo)
+C 0x2241 MODE
+C 0x2244 128 KB
+L 0x224C sin_cache
+L 0x224F de_cache  VRAM -> RAM solo si hay 128 KB
+C 0x2250 MODE
+L 0x225B sin_cache2
+L 0x225E a_vram  BC bytes de HL a la VRAM DE (A = bit 16 de la direccion)
+C 0x225E la direccion
+C 0x2261 los bytes
+L 0x2265 de_vram  BC bytes de la VRAM HL a DE
+C 0x2266 para leer
+C 0x2268 la direccion
+C 0x226B los bytes
+L 0x226F escribe_vram  BC bytes por el puerto 0x98
+C 0x2271 puerto 0x98
+L 0x2276 escribe_vram_bucle
+L 0x227E lee_vram  BC bytes del puerto 0x98
+C 0x2280 puerto 0x98
+L 0x2285 lee_vram_bucle
+L 0x228D direccion_vram  La direccion DE (bits 14-16 a R14) y la parte baja; A bit 7 = leer
+C 0x2291 bits 14 y 15
+C 0x2294 a A
+C 0x229F R14
+C 0x22A5 parte baja
+C 0x22A7 sin el bit 7
+C 0x22AA leer o escribir
+C 0x22AE escribir
+L 0x22B2 para_leer
+L 0x22B4 direccion_alta
+C 0x22B4 parte alta
+B 0x22BA Sin uso: pintaba un texto letra a letra
+L 0x2450 a_tres_tercios  0xC05F bytes de 0xC069 a 0xC061 y 0x800 y 0x1000 mas alla (los tres tercios)
+C 0x2451 la VRAM
+C 0x2455 de donde
+C 0x2458 cuantos
+C 0x245C tercio 1
+C 0x2465 + 0x800
+C 0x2471 tercio 2
+C 0x247A + 0x1000
+C 0x2486 tercio 3
+L 0x248B a_tres_tercios_di  Igual, sin interrupciones
+C 0x2497 tercio 1
+C 0x24AB tercio 2
+C 0x24BF tercio 3
+L 0x24C3 a_tercio1  Solo el primer tercio
+C 0x24CF a la VRAM
+L 0x24D4 a_tercio2  Solo el segundo
+C 0x24D9 + 0x800
+C 0x24E5 a la VRAM
+L 0x24EA a_tercio3  Solo el tercero
+C 0x24EF + 0x1000
+C 0x24FB a la VRAM
+L 0x2500 animador  Prepara el animador de patrones (HL): 0..3, cuadros de espera, cuantos cuadros, patron y origen
+C 0x2500 cual
+C 0x2503 el 0
+C 0x2507 el 1
+C 0x250B el 2
+C 0x250F el 3
+L 0x2512 animador0  Espera (y su cuenta), cuantos cuadros, patron x 8, origen y cuadro 0
+C 0x2513 espera
+C 0x251B cuantos cuadros
+C 0x2520 el patron
+C 0x2525 x8
+C 0x252D el origen
+C 0x2534 cuadro 0
+L 0x253A animador1
+C 0x253B espera
+C 0x2543 cuantos
+C 0x2548 el patron
+C 0x2555 el origen
+L 0x2562 animador2
+C 0x2563 espera
+C 0x256B cuantos
+C 0x2570 el patron
+C 0x257D el origen
+L 0x258A animador3
+C 0x258B espera
+C 0x2593 cuantos
+C 0x2598 el patron
+C 0x25A5 el origen
+L 0x25B2 para_animador  Para el animador A (0xFF)
+C 0x25B4 el 0
+C 0x25B8 el 1
+C 0x25BC el 2
+C 0x25C0 el 3
+L 0x25C3 para0
+L 0x25C9 para1
+L 0x25CF para2
+L 0x25D5 para3
+B 0x25DB Los cuatro animadores (8 bytes: espera, cuantos, patron x 8, origen, cuadro, cuenta; 0xFF = parado)
+L 0x25FB animadores  Gancho: cada animador, al acabar su espera, copia su cuadro (8 bytes) al patron en los tres tercios y pasa al siguiente
+C 0x25FB el 0
+C 0x25FE parado
+C 0x2601 la cuenta
+C 0x2607 de nuevo la espera
+C 0x2609 el cuadro
+C 0x260C x16
+L 0x2652 animador0_cuadro
+L 0x2655 animador_1  El animador 1
+C 0x2655 parado
+C 0x265B la cuenta
+C 0x2663 el cuadro
+C 0x2666 x16
+C 0x266D el origen
+C 0x2671 el patron
+C 0x2676 8 bytes
+C 0x267A tercio 1
+C 0x267D + 0x800
+C 0x268C tercio 2
+C 0x268F + 0x1000
+C 0x269D tercio 3
+C 0x26A0 cuantos
+C 0x26A4 el siguiente
+C 0x26AB vuelta al 0
+L 0x26AC animador1_cuadro
+L 0x26AF animador_2  El animador 2
+C 0x26AF parado
+C 0x26B5 la cuenta
+C 0x26BD el cuadro
+C 0x26C7 el origen
+C 0x26CB el patron
+C 0x26D4 tercio 1
+C 0x26E6 tercio 2
+C 0x26F7 tercio 3
+C 0x26FA cuantos
+C 0x2705 vuelta al 0
+L 0x2706 animador2_cuadro
+L 0x2709 animador_3  El animador 3
+C 0x2709 parado
+C 0x270F la cuenta
+C 0x2717 el cuadro
+C 0x2721 el origen
+C 0x2725 el patron
+C 0x272E tercio 1
+C 0x2740 tercio 2
+C 0x2751 tercio 3
+C 0x2754 cuantos
+C 0x275F vuelta al 0
+L 0x2760 animador3_cuadro
+B 0x2764 Datos de los guiones y de los objetos (tablas)
+L 0x2B9B color_sprite  Los 16 colores del sprite B a 0x1C00 + B x 16
+C 0x2B9C el sprite
+C 0x2B9F x16
+C 0x2BA3 colores de sprite
+C 0x2BA9 16
+L 0x2BB1 sprite_libre  Busca un sprite libre en la SAT (Y = 0xFF) desde el 4; acarreo si no hay
+C 0x2BB1 desde el 4
+C 0x2BB3 la SAT
+C 0x2BBA de 4 en 4
+L 0x2BBD sprite_libre_bucle
+C 0x2BBE 0xFF: libre
+C 0x2BC2 hasta el 31
+C 0x2BC7 no hay
+L 0x2BC9 sprites_fuera_desde  Los sprites desde A hasta el 31 fuera
+C 0x2BCA uno
+C 0x2BCE el siguiente
+L 0x2BD4 sprite_fuera  El sprite A: Y y X 0xD9, patron 0xFF, color 0
+C 0x2BD4 en la SAT
+C 0x2BD7 0xD9: fuera
+C 0x2BDD patron libre
+L 0x2BE3 sat_de  HL = la entrada A de la SAT
+C 0x2BE7 x4
+C 0x2BE9 la SAT
+L 0x2BEF sat_color  HL = el byte 3 de la entrada A
+C 0x2BF0 x4 + 3
+C 0x2BF7 la SAT
+B 0x2BFD Sin uso: copiaba a la SAT
+L 0x2C0C sat_a_cero  La SAT con todo fuera (0xD9 y patron 0xFF), y la nave: patrones 8 y 0x0C con colores 1 y 0x0E
+C 0x2C0C la SAT
+C 0x2C12 todo 0xD9
+C 0x2C19 los patrones
+C 0x2C1F 32 sprites
+L 0x2C21 sat_patron
+C 0x2C21 0xFF
+C 0x2C26 sprite 2: patron 8
+C 0x2C2B color 1
+C 0x2C30 sprite 3: patron 0x0C
+C 0x2C35 color 0x0E
+L 0x2C3B colores_a_cero  0x6BC0..0x6FFF a cero
+C 0x2C3E cero
+C 0x2C43 0x43F bytes
+L 0x2C49 paleta_a_vdp  Los 16 colores de HL (32 bytes) al VDP (R16 = 0 y el puerto 0x9A)
+C 0x2C4A color 0
+C 0x2C52 R16
+C 0x2C59 32 bytes
+C 0x2C5B puerto 0x9A
+L 0x2C5F paleta_bucle
+C 0x2C5F un byte
+L 0x2C66 paleta_poco_a_poco  La paleta de HL (32 bytes a 0x648D) se alcanza poco a poco, un paso cada A cuadros (con A = 0, de golpe); la interrupcion llama a 0x010C
+C 0x2C66 cada cuantos cuadros
+C 0x2C69 la cuenta
+C 0x2C6C la paleta a la que ir
+C 0x2C74 la interrupcion: 0x010C
+B 0x2C7A Cada cuantos cuadros y la cuenta
+L 0x2C7C paleta_paso  Desde la interrupcion: un paso de la paleta actual (0x64AD) hacia la pedida (0x648D); cuando son iguales, se acaba
+C 0x2C7C de golpe
+C 0x2C82 la cuenta
+C 0x2C87 de nuevo
+C 0x2C88 un paso
+C 0x2C8B la actual al VDP
+C 0x2C91 I = 1: ya iguales
+C 0x2C94 se acabo
+L 0x2C99 paleta_acerca  Cada color de 0x64AD un paso hacia 0x648D (rojo, azul y verde por separado); I = 0 si algo cambio
+C 0x2C99 I = 1: nada cambio
+C 0x2C9D la actual
+C 0x2CA0 la pedida
+C 0x2CA3 16 colores
+L 0x2CA5 paleta_color
+C 0x2CA5 rojo y azul
+C 0x2CA7 iguales
+C 0x2CA9 rojo
+C 0x2CAF igual
+C 0x2CB2 mas bajo
+C 0x2CB4 un paso abajo
+L 0x2CB8 rojo_arriba  Un paso arriba
+L 0x2CBA rojo_pon
+C 0x2CBB el azul se queda
+C 0x2CC0 cambio
+L 0x2CC3 azul
+C 0x2CC3 azul
+C 0x2CCB igual
+C 0x2CCF un paso abajo
+L 0x2CD2 azul_arriba  Un paso arriba
+L 0x2CD3 azul_pon
+C 0x2CD4 el rojo se queda
+C 0x2CD9 cambio
+L 0x2CDC verde
+C 0x2CDC el segundo byte: verde
+C 0x2CDF igual
+C 0x2CE4 abajo
+L 0x2CE7 verde_arriba  Un paso arriba
+L 0x2CEA verde_cambio
+C 0x2CEA cambio
+L 0x2CED color_siguiente
+C 0x2CEF 16 colores
+L 0x2CF2 paleta_golpe  De golpe: la pedida al VDP y a la actual
+C 0x2CF2 la pedida
+C 0x2CF5 al VDP
+C 0x2CF8 tambien la actual
+C 0x2D04 se acabo
+L 0x2D08 paleta_ya  La paleta de HL de golpe
+L 0x2D0D azar  A = numero al azar menor que A (R, una cuenta y los bytes de SF)
+C 0x2D0F el tope
+C 0x2D10 R
+C 0x2D13 la semilla
+C 0x2D18 el puntero por SF
+C 0x2D21 un byte de SF
+C 0x2D24 la semilla nueva
+C 0x2D28 8 bits
+L 0x2D2A azar_bucle  Division de D entre E, resto en A
+C 0x2D2A un bit
+C 0x2D2D menos el tope
+L 0x2D3C multiplica  HL = D x E
+C 0x2D3F HL = 0
+C 0x2D43 BC = E
+L 0x2D46 multiplica_bucle
+C 0x2D46 un bit de D
+C 0x2D4B BC x 2
+C 0x2D4F D acabado
+L 0x2D55 suma  HL + BC
+L 0x2D57 multiplica_fin
+L 0x2D68 multiplica16  HL = DE x BC
+L 0x2D6B multiplica16_bucle
+C 0x2D6B acabado
+C 0x2D6E un bit de BC
+C 0x2D74 suma
+L 0x2D75 multiplica16_doble
+C 0x2D75 DE x 2
+L 0x2D89 divide  DE = DE / BC, resto en HL
+C 0x2D8C 16 bits
+L 0x2D8E divide_bucle
+C 0x2D8E un bit
+C 0x2D94 cabe
+C 0x2D98 bit a 1
+L 0x2D9B divide_no
+C 0x2D9B no cabe
+L 0x2D9C divide_sigue
+B 0x2DA0 Sin uso: cuentas de 0xCFFF y ganchos viejos de 0x0038
+L 0x2DD4 salta_tabla  Salta a la palabra A de la tabla DE
+C 0x2DD7 x2
+C 0x2DD8 la tabla
+C 0x2DDC salta
+L 0x2DE3 llama_bios  CALSLT al slot 0x2DE4 y la direccion 0x2DE5
+C 0x2DE3 CALSLT
+L 0x2DFB fila_teclado  A = la fila A del teclado (PPI: 0xAA y 0xA9)
+C 0x2DFC el puerto C
+C 0x2E01 la fila
+C 0x2E03 las teclas
+L 0x2E06 palanca  0x010F: la palanca 1 por la BIOS: A = direccion (GTSTCK) + 0x80 gatillo A + 0x40 gatillo B; acarreo si hay algo
+C 0x2E07 el resultado
+C 0x2E0C palanca 1
+C 0x2E0E GTSTCK
+C 0x2E13 gatillo A de la 1
+C 0x2E15 GTTRIG
+C 0x2E1C bit 7
+L 0x2E1E gatillo_b
+C 0x2E1E gatillo B de la 1
+C 0x2E27 bit 6
+L 0x2E29 palanca_fin
+C 0x2E2B nada
+C 0x2E2D algo
+L 0x2E30 gtstck  GTSTCK (0x00D5)
+L 0x2E3C gttrig  GTTRIG (0x00D8)
+L 0x2E48 teclado  0x0112: el teclado: cursores (fila 8) a direccion 1..8, Z (fila 5) = 0x80, mayusculas (fila 6) = 0x40; BC = filas 0 y 5 (para la pausa y las teclas de prueba)
+C 0x2E49 fila 0 (las cifras)
+C 0x2E4F fila 5
+C 0x2E59 Z
+C 0x2E5D 0x80
+L 0x2E5F mayusculas
+C 0x2E5F fila 6
+C 0x2E67 mayusculas
+C 0x2E6B 0x40
+L 0x2E6D cursores
+C 0x2E6D fila 8
+C 0x2E78 los cuatro cursores
+C 0x2E7A los cuatro a la vez: nada
+C 0x2E7C solo izquierda
+C 0x2E81 solo arriba
+L 0x2EA4 sin_cursor  Sin direccion
+C 0x2EA7 las dos filas
+L 0x2EB1 dir_7  Izquierda: 7
+L 0x2EB9 dir_1  Arriba: 1
+L 0x2EC1 dir_5  Abajo: 5
+L 0x2EC9 dir_3  Derecha: 3
+L 0x2ED1 dir_4  Abajo y derecha: 4
+L 0x2ED9 dir_2  Arriba y derecha: 2
+L 0x2EE1 dir_8  Arriba e izquierda: 8
+L 0x2EE9 dir_6  Abajo e izquierda: 6
+L 0x2EF1 nave  Gancho: los companeros (0x6A44, 2) con su guion y la nave: con guion (0x6992 bit 4) el guion; si no, cada 0x6985 cuadros se mueve con la palanca
+C 0x2EF1 los companeros
+C 0x2EF5 dos
+C 0x2EFA sus guiones
+C 0x2EFD la nave
+C 0x2F01 con guion
+C 0x2F08 uno
+C 0x2F0D su guion
+L 0x2F10 nave_mano  La nave con la palanca
+C 0x2F10 la SAT
+C 0x2F14 la cuenta
+C 0x2F17 cada cuantos cuadros
+C 0x2F1B de nuevo
+C 0x2F1F se mueve
+L 0x2F23 mueve_nave  Mueve, mira el borde y los choques con el fondo, y la pone en la SAT
+C 0x2F23 con la palanca
+C 0x2F26 dentro de la pantalla
+C 0x2F2C choques con el fondo
+C 0x2F2F a la SAT
+L 0x2F33 nave_borde  Fuera de la pantalla: se deshace el paso
+C 0x2F33 vuelve atras
+C 0x2F36 choques
+C 0x2F39 a la SAT
+L 0x2F3D nave_atras  Segun el borde (tabla 0x2F44)
+B 0x2F44 Tabla: 0 nada, 1 vuelve X, 2 vuelve Y, 3 las dos
+L 0x2F68 palanca_nave  La direccion (0..8) de la entrada y el paso de la tabla 0x64DD (x2): Y en +4 y X en +3; guarda las de antes en +6 y +5
+C 0x2F68 la entrada
+C 0x2F6B direccion
+C 0x2F6D 0..8
+C 0x2F71 otra: 0
+L 0x2F72 palanca_paso
+C 0x2F72 la direccion
+C 0x2F79 la tabla de pasos
+C 0x2F7D paso Y
+C 0x2F7F paso X
+C 0x2F80 x2
+C 0x2F84 Y
+C 0x2F87 la de antes
+C 0x2F8A + paso
+C 0x2F8F X
+C 0x2F92 la de antes
+C 0x2F95 + paso
+L 0x2F9A nave_sat  La nave a la SAT (sprites 2 y 3): con +0 bit 5 parpadea; su posicion mas el desplazamiento de su cuadro, y el patron segun la palanca (tabla 0x2FEB)
+C 0x2F9A parpadea
+C 0x2FA0 la cuenta
+C 0x2FA7 un cuadro si, otro no
+C 0x2FAB fuera
+L 0x2FB5 nave_x  X
+C 0x2FB5 el cuadro
+C 0x2FB8 +6: desplazamiento
+C 0x2FBF X
+C 0x2FC3 sprite 2
+C 0x2FC6 sprite 3
+L 0x2FC9 nave_y  Y
+C 0x2FC9 Y
+C 0x2FCD sprite 2
+C 0x2FD0 sprite 3
+C 0x2FD3 la direccion
+C 0x2FDC la tabla de patrones
+C 0x2FE0 patron de arriba
+C 0x2FE5 patron de abajo
+B 0x2FEA Cuenta del parpadeo; patrones de la nave por direccion (0x2FEB)
+L 0x3018 vars_partida  La partida: la nave (17 bytes de 0x59FD), arma 0, direccion 0, velocidad 5, 0x6538 = 6, contadores y los companeros fuera
+C 0x3018 la plantilla de la nave
+C 0x301B la nave
+C 0x3023 0x6995 = 2
+C 0x3028 0x699B = 2
+C 0x302D 0x699C = 3
+C 0x3032 arma 0
+C 0x303C direccion 0
+C 0x303F sin guion
+C 0x3045 0x6999 = 8
+C 0x304A velocidad 5
+C 0x304F su tabla de pasos
+C 0x3055 0x6537 = 3
+C 0x305A barra 6
+C 0x305F 0x6536 = 3
+C 0x3064 0x6539 = 255
+C 0x3069 90 segundos
+C 0x306E companeros fuera
+L 0x3072 nave_inicio  La nave en (0x78, 0x64) sin guion
+C 0x3073 sin guion
+C 0x307C Y 0x78
+C 0x307E X 0x64
+C 0x3080 posicion
+C 0x3083 y la de antes
+L 0x3087 guiones_fase  Gancho: los 10 objetos de 0x66D4 con su guion
+C 0x3087 la tabla
+C 0x308B 10
+C 0x308D de 40 bytes
+C 0x3090 los guiones
+L 0x3093 objetos_cero  Los 10 objetos de 0x66D4 a cero
+C 0x3093 10 x 40
+C 0x30A0 a cero
+L 0x30AB cronologia  La cronologia de la fase (0x6542): entradas de 8 bytes (Y, X del mapa, plantilla, cuantos, posicion); cuando el scroll llega a su Y y X, nace el objeto. Y = 0xFFFF acaba
+C 0x30AC la entrada
+C 0x30AF Y del mapa
+C 0x30B3 X del mapa
+C 0x30B7 el resto
+C 0x30BA 0xFFFF: se acabo
+C 0x30C1 el scroll en Y
+C 0x30C7 aun no
+C 0x30C8 en X
+C 0x30CE aun no
+C 0x30CF la plantilla
+C 0x30D5 x2
+C 0x30D9 tabla de plantillas del STG
+C 0x30E1 cuantos
+C 0x30E3 0xFF: uno suelto
+C 0x30E6 la posicion
+C 0x30EA la entrada siguiente
+C 0x30ED la plantilla
+C 0x30EE nace
+L 0x30F4 cronologia_espera  Una espera y la entrada siguiente
+L 0x30FE cronologia_grupo  Un grupo: A objetos ligados (0x3972), posicion, y si es de tipo 2 su forma
+C 0x3100 cuantos
+C 0x3101 los liga
+C 0x3105 la posicion
+C 0x3109 la entrada siguiente
+C 0x310D el tipo
+C 0x3110 tipo 2
+C 0x3118 el objeto
+C 0x311A su forma
+L 0x3120 cronologia_nace
+C 0x3120 nace
+C 0x3123 la entrada siguiente
+B 0x3125 La entrada que se lee
+L 0x3128 nace_libre  Busca un hueco en 0x66D4 y nace alli
+C 0x312A hueco
+C 0x312D no hay
+L 0x3132 nace  Copia la plantilla (17 bytes) al objeto DE, pone X = C e Y = B, cuentas a 0 y +1D = 0x80; si es de tipo 2 su forma. IY = el objeto
+C 0x3135 el objeto
+C 0x3138 17 bytes
+C 0x313E Y
+C 0x3141 X
+C 0x3144 +15 = 0
+C 0x3148 +10 = 0
+C 0x314C +17 = 0
+C 0x3150 +16 = 0
+C 0x3154 +1A = 0
+C 0x3158 +1D = 0x80
+C 0x315C el tipo
+C 0x3161 tipo 2: su forma
+C 0x3164 IY = el objeto
+L 0x316C nace_no  No hay hueco: acarreo
+L 0x3170 hueco_guion  HL = un objeto libre de los 10 de 0x66D4; acarreo si no hay
+C 0x3170 la tabla
+C 0x3176 10
+L 0x3178 hueco_guion_bucle
+C 0x3178 libre
+C 0x317B el siguiente
+C 0x317E no hay
+L 0x3180 balas_guion  Gancho: las 4 balas de 0x69A4
+C 0x3180 las balas
+C 0x3184 4
+C 0x3189 sus guiones
+L 0x318C enemigos_guion  Gancho: los 10 objetos de 0x6544
+C 0x318C la tabla
+C 0x3190 10
+C 0x3195 sus guiones
+L 0x3198 disparo  Gancho: cada 0x64D4 cuadros, el disparo del arma 0x699A: las tres primeras disparan al pulsar el boton B; la 3 y la 4 son otras
+C 0x3198 la cuenta
+C 0x319B la cadencia
+C 0x319F aun no
+C 0x31A0 de nuevo
+C 0x31A4 la fuerza del disparo
+C 0x31A7 el arma
+C 0x31AB arma 0
+C 0x31B0 arma 1
+C 0x31B5 arma 2
+C 0x31B8 fuerza 2
+C 0x31BA arma 3
+C 0x31C1 arma 4
+L 0x31C8 disparo_boton  Al pulsar el boton B (bit 6): la casilla de la nave y el disparo del arma
+C 0x31C8 la entrada
+C 0x31CB boton B
+C 0x31CD lo de antes
+C 0x31D1 sin cambio
+C 0x31D5 soltado
+C 0x31D8 la nave
+C 0x31DC en casillas de 8
+C 0x31E8 la casilla
+C 0x31EC el arma
+L 0x31FB arma0  Arma 0, fuerza 1: segun la direccion de disparo
+C 0x31FB fuerza 1
+C 0x3200 la direccion
+L 0x3217 arma1  Arma 1, fuerza 1
+C 0x3217 fuerza 1
+C 0x321C la direccion
+L 0x3233 arma2  Arma 2, fuerza 2
+C 0x3233 fuerza 2
+C 0x3238 la direccion
+L 0x3250 disparo_d0_0  Arma 0, direccion 0: una bala (direccion 2) en la primera o la segunda bala libre
+C 0x3250 la plantilla de la bala
+C 0x3253 la bala 0
+C 0x3258 libre
+C 0x325A la 1
+L 0x3261 bala_d2
+C 0x3261 direccion 2
+L 0x3266 disparo_fin
+L 0x3267 disparo_d0_1  Arma 0, direccion 1: una bala (6)
+C 0x326A la bala 0
+C 0x3271 la 1
+L 0x3278 bala_d6
+L 0x327D disparo_fin2
+L 0x327E disparo_d0_2  Arma 0, direccion 2: dos balas (0 y 4)
+C 0x3282 la bala 1
+C 0x3289 direccion 0
+C 0x328E la otra
+C 0x3296 la bala 3
+C 0x329C direccion 4
+L 0x32A2 disparo_d0_3  Arma 0, direccion 3: cuatro balas (7, 1, 3 y 5)
+C 0x32A2 la plantilla
+C 0x32A7 la bala 0
+C 0x32AC direccion 7
+L 0x32B1 bala_d1
+C 0x32B9 la bala 1
+C 0x32C0 direccion 1
+L 0x32C5 bala_d3
+C 0x32CE la bala 2
+C 0x32D5 direccion 3
+L 0x32DA bala_d5
+C 0x32E2 la bala 3
+C 0x32E8 direccion 5
+L 0x32EE disparo_d1_0  Armas 1 y 2, direccion 0: dos balas (2)
+C 0x32F2 la bala 0
+C 0x32F9 o la 1
+L 0x3300 bala_d2b
+C 0x3300 direccion 2
+L 0x3305 bala_d2c
+C 0x330D la bala 2
+C 0x3314 o la 3
+L 0x331A bala_d2d
+C 0x331A direccion 2
+L 0x3320 disparo_d1_1  Armas 1 y 2, direccion 1: dos balas (6)
+C 0x3324 la bala 0
+C 0x332B o la 1
+L 0x3332 bala_d6b
+C 0x3332 direccion 6
+L 0x3337 bala_d6c
+C 0x333F la bala 2
+C 0x3346 o la 3
+L 0x334C bala_d6d
+C 0x334C direccion 6
+L 0x3352 disparo_d1_2  Armas 1 y 2, direccion 2: cuatro balas (0, 0, 4, 4)
+C 0x3355 la bala 0
+C 0x335C direccion 0
+L 0x3361 bala_d0b
+C 0x3369 la bala 1
+C 0x3370 direccion 0
+L 0x3375 bala_d4
+C 0x337E la bala 2
+C 0x3385 direccion 4
+L 0x338A bala_d4b
+C 0x3392 la bala 3
+C 0x3398 direccion 4
+L 0x339E disparo_d1_3  Armas 1 y 2, direccion 3: cuatro balas (7, 1, 3, 5)
+C 0x33A1 la bala 0
+C 0x33A8 direccion 7
+L 0x33AD bala_d1b
+C 0x33B5 la bala 1
+C 0x33BC direccion 1
+L 0x33C1 bala_d3b
+C 0x33CA la bala 2
+C 0x33D1 direccion 3
+L 0x33D6 bala_d5b
+C 0x33DE la bala 3
+C 0x33E4 direccion 5
+L 0x33EA bala  La bala IY va en la direccion A: su guion de la tabla 0x5BB2, fuerza, efecto 0x0C y el reloj del arma
+C 0x33ED x2
+C 0x33EE la tabla de guiones de bala
+C 0x33F2 el guion
+C 0x33F5 a la bala
+C 0x33FB +1D = 0
+C 0x33FF la fuerza
+C 0x3402 en +0E
+C 0x3405 efecto 0x0C
+C 0x340A el reloj del arma
+L 0x340E disparo_rayo  Armas 3 y 4: con el boton B mantenido, rayos desde la nave y los companeros (con el arma 3 sin el segundo companero), uno cada vez
+C 0x340E ya hay uno
+C 0x3413 la entrada
+C 0x3416 boton B
+C 0x341B a cero
+C 0x341F la nave
+C 0x3422 en casillas
+C 0x342E guardada
+C 0x3434 la direccion
+C 0x3439 direccion 1
+C 0x343E direccion 2
+C 0x3443 direccion 3
+C 0x3446 direccion 0: el rayo 2 de la nave
+C 0x344B el del companero 1
+C 0x3450 el arma
+C 0x3453 arma 3: solo dos
+C 0x3456 el del companero 2
+L 0x345C rayo_d1  Direccion 1: los rayos 6
+C 0x3461 companero 1
+C 0x3469 arma 3
+C 0x346C companero 2
+L 0x3472 rayo_d2  Direccion 2: 6 la nave, 2 los companeros
+C 0x3477 companero 1
+C 0x347F arma 3
+C 0x3482 companero 2
+L 0x3488 rayo_d3  Direccion 3: 2 la nave, 6 los companeros
+C 0x348D companero 1
+C 0x3495 arma 3
+C 0x3498 companero 2
+B 0x349E La direccion del rayo y de quien es (0 nave, 1 y 2 companeros)
+L 0x34A0 rayo_nave  El rayo A desde la nave
+C 0x34A0 la direccion
+C 0x34A3 de la nave
+C 0x34A7 la plantilla
+C 0x34AA la posicion de la nave
+C 0x34AE nace
+C 0x34B1 sigue a la nave
+L 0x34BB rayo_comp1  El rayo A desde el companero 1 (0x6A47)
+C 0x34BB la direccion
+C 0x34BE del companero 1
+C 0x34C3 la plantilla
+C 0x34C6 su posicion
+C 0x34CA nace
+C 0x34CD lo sigue
+L 0x34D7 rayo_comp2  Desde el companero 2 (0x6A6F)
+C 0x34D7 la direccion
+C 0x34DA del companero 2
+C 0x34DF la plantilla
+C 0x34E2 su posicion
+C 0x34E6 nace
+C 0x34E9 lo sigue
+L 0x34F3 rayo  En la casilla de BC menos 1: la bala de su dueno, guion de la tabla 0x5C3A por direccion, su forma, fuerza, efecto 5 y el reloj del arma
+C 0x34F3 en casillas
+C 0x34FF una menos
+C 0x3501 la casilla
+C 0x3505 la bala de su dueno
+C 0x3508 nace
+C 0x350B ocupada
+C 0x350C la casilla
+C 0x3515 la tabla de guiones de rayo
+C 0x3518 la direccion
+C 0x351B en +23
+C 0x3523 el guion
+C 0x3526 al rayo
+C 0x352C el dueno
+C 0x3530 su forma
+C 0x3535 +1D = 1
+C 0x3539 la fuerza
+C 0x353F efecto 5
+C 0x3544 el reloj del arma
+C 0x3547 hay un rayo
+L 0x354C forma_rayo  La forma del rayo B (0, 1 o 2) en 0x64EE, 0x6506 o 0x651E: un cuadro de 1 x 1 que crece
+C 0x354C el dueno
+C 0x354E la nave
+C 0x3551 el companero 1
+C 0x3554 el companero 2
+L 0x3557 forma_rayo0  Forma 0x64EE: cuadro 1 x 1, 0x70 y los patrones (A) en 0x64F3
+C 0x3557 16 patrones
+C 0x355D todos A
+C 0x3563 la forma
+C 0x3566 1 fila
+C 0x3569 1 columna
+C 0x356C dy 0
+C 0x356F dx 0
+C 0x3571 0x70
+C 0x3574 al rayo
+L 0x357E forma_rayo1  Forma 0x6506
+C 0x357E 16 patrones
+C 0x3587 todos A
+C 0x358A la forma
+C 0x358F 1 x 1
+C 0x3598 0x70
+C 0x359B al rayo
+L 0x35A5 forma_rayo2  Forma 0x651E
+C 0x35A5 16 patrones
+C 0x35AE todos A
+C 0x35B1 la forma
+C 0x35B6 1 x 1
+C 0x35BF 0x70
+C 0x35C2 al rayo
+B 0x35CC El crecer del rayo (lo llama su guion por JUMP)
+L 0x36AA nace_en  Copia la plantilla HL (17 bytes) al objeto IX en la posicion DE (y la de antes) y su forma
+C 0x36AB el objeto
+C 0x36AE 17 bytes
+C 0x36B4 Y
+C 0x36B7 X
+C 0x36BA la de antes
+C 0x36C0 su forma
+L 0x36C4 nace_en2  Copia la plantilla al objeto DE en BC, +1D = 0x40, la espera 0x64E6 en +9 y el guion de la direccion 0x64E5 (tablas 0x5F36 o 0x5BDA)
+C 0x36C6 IX = el objeto
+C 0x36C8 17 bytes
+C 0x36CE Y
+C 0x36D1 X
+C 0x36D4 las de antes
+C 0x36DA +1A = 0
+C 0x36DE +1D = 0x40
+C 0x36E2 tipo 2: su forma
+C 0x36EA la espera
+C 0x36EF ninguna
+C 0x36F1 en +9
+C 0x36F4 el tipo
+C 0x36FB tabla para los que no son de tipo 2
+L 0x3700 tabla_5bda  La otra tabla
+L 0x3703 guion_por_direccion
+C 0x3703 la direccion
+C 0x3708 ninguna
+C 0x3709 en +23
+C 0x370C x2
+C 0x3711 el guion
+C 0x3714 al objeto
+L 0x371B bala_nace  La bala A (0..3) libre: copia la plantilla HL y la pone en la casilla BC (+0x20 x 8 pixeles... BC + 0x2020); IY = la bala; acarreo si esta ocupada
+C 0x371B la plantilla
+C 0x371C la bala A
+C 0x371F ocupada
+C 0x3721 IX = la bala
+C 0x3727 17 bytes
+C 0x372D + 0x2020
+C 0x3731 Y
+C 0x3734 X
+C 0x3737 cuentas a 0
+C 0x3747 IY = la bala
+L 0x374F bala_de  HL = la bala A (0x69A4 + A x 40); acarreo si esta ocupada o no existe
+C 0x374F la 0
+C 0x3752 la 1
+C 0x3756 la 2
+C 0x375A la 3
+C 0x375E no existe
+L 0x3760 bala0
+L 0x3765 bala1
+L 0x376A bala2
+L 0x376F bala3
+L 0x3772 bala_libre
+C 0x3772 libre
+C 0x3775 ocupada
+L 0x3777 companero_de  HL = el companero A (0x6A44 + A x 40); acarreo si esta ocupado
+C 0x3777 el 0
+C 0x377A el 1
+C 0x377E el 2
+L 0x3784 comp0
+L 0x3789 comp1
+L 0x378E comp2
+L 0x3791 comp_libre
+C 0x3791 libre
+C 0x3794 ocupado
+L 0x3796 hueco_enemigo  HL = un objeto libre de los 10 de 0x6544; acarreo si no hay
+C 0x3796 la tabla
+C 0x379C 10
+L 0x379E hueco_enemigo_bucle
+C 0x379E libre
+C 0x37A1 el siguiente
+L 0x37A6 companero1  Si se pidio (0x64E1 = 0): el companero 1 nace en la nave con el guion 0x5D8D
+C 0x37A6 ya esta
+C 0x37AB el 0
+C 0x37AF ocupado
+C 0x37B3 su guion
+C 0x37B6 en la plantilla 0x5A3D
+C 0x37B9 la plantilla
+C 0x37BC en la nave
+C 0x37C0 nace
+C 0x37C3 +16 bit 2
+C 0x37C7 +1D = 4
+C 0x37CB +1A = 0
+C 0x37CF uno mas
+C 0x37D3 hecho
+L 0x37DB companero2  El companero 2 con el guion 0x5D5A y la forma 0x5BA3
+C 0x37DB ya esta
+C 0x37E0 el 1
+C 0x37E5 ocupado
+C 0x37E9 su guion
+C 0x37EC en la plantilla
+C 0x37F2 en la nave
+C 0x37F6 nace
+C 0x37F9 su forma
+C 0x3802 +16 bit 2
+C 0x3806 +1D = 4
+C 0x380A +1A = 0
+C 0x380E uno mas
+C 0x3812 hecho
+B 0x381A Sin uso: los companeros a cero
+L 0x3828 balas_cero  Las 4 balas a cero
+C 0x3828 4 x 40
+C 0x3835 a cero
+C 0x383F sin rayo
+C 0x3843 sin companeros
+L 0x3847 companeros_cero  Los companeros a cero y sin pedir
+C 0x3847 2 x 40
+C 0x3854 a cero
+C 0x385E sin pedir
+L 0x386C enemigos_cero  Los 10 objetos de 0x6544 a cero
+C 0x386C 10 x 40
+C 0x3879 a cero
+B 0x3884 La tabla de ordenes del guion: una palabra por codigo (0x00..0x5F)
+L 0x3936 guiones  Corre el guion de A objetos desde IX, de DE en DE bytes: cada objeto vivo lee su orden (+1/+2) y salta a ella
+C 0x3936 cuantos
+C 0x3939 de cuanto en cuanto
+L 0x393D guiones_bucle
+C 0x393D vivo
+C 0x3940 libre: el siguiente
+C 0x3943 repeticion en marcha
+C 0x3947 una vuelta de la repeticion
+C 0x394B el puntero del guion
+C 0x3951 la orden
+L 0x3953 ejecuta_orden  Salta a la orden A (tabla 0x3884)
+C 0x3953 la tabla de ordenes
+L 0x3959 guion_siguiente
+C 0x3959 el siguiente objeto
+C 0x395F cuantos quedan
+L 0x3966 sigue_guion  Guarda el puntero HL' y hace la orden siguiente en el mismo cuadro
+C 0x3966 la orden
+C 0x3967 el puntero
+C 0x396D vuelve a los registros normales
+C 0x396E saca la vuelta
+L 0x3972 objeto_ligado  DE = el objeto ligado A (tabla 0x6A94)
+C 0x3972 x2
+C 0x3976 la tabla de ligados
+C 0x397A el objeto
+C 0x397F la direccion
+C 0x3983 salta
+C 0x3988 la direccion
+C 0x398C detras: la vuelta
+C 0x398D el puntero nuevo
+C 0x3993 la orden
+C 0x3994 la vuelta en +11/+12
+C 0x399A sigue alli
+C 0x39A0 el objeto se acaba
+C 0x39A6 la vuelta
+C 0x39AC sigue alli
+C 0x39B0 la orden siguiente
+C 0x39B1 queda para el cuadro siguiente
+C 0x39BA el objeto (0xFF = este)
+C 0x39BD el campo
+C 0x39BF el valor
+C 0x39C3 bit 7: mayor o igual
+C 0x39C7 otro objeto
+C 0x39CD el campo
+C 0x39D4 igual
+C 0x39D5 si: salta
+C 0x39D8 no: sigue
+L 0x39DB ifixi_mayor  Si el valor >= el campo
+C 0x39DB el campo
+C 0x39DD otro objeto
+C 0x39EA mayor o igual
+C 0x39EB si: salta
+C 0x39F3 el objeto
+C 0x39F5 el campo
+C 0x39F7 el valor
+C 0x39FB otro objeto
+C 0x3A03 + valor
+C 0x3A06 guardado
+C 0x3A10 el objeto
+C 0x3A12 el campo
+C 0x3A14 el valor
+C 0x3A18 otro objeto
+C 0x3A21 campo - valor
+C 0x3A25 guardado
+C 0x3A2F el objeto
+C 0x3A31 el campo
+C 0x3A33 el valor
+C 0x3A37 otro objeto
+C 0x3A3F guardado
+L 0x3A47 ix_ligado  IX = el objeto ligado D - 1
+C 0x3A49 el numero
+C 0x3A4B de la tabla
+C 0x3A56 el objeto
+C 0x3A58 el campo
+C 0x3A5A la palabra
+C 0x3A60 0xFF: este
+L 0x3A63 ld_ixw_pon
+C 0x3A65 el campo
+C 0x3A67 la palabra
+C 0x3A6F sigue
+L 0x3A72 ld_ixw_otro  Otro objeto
+C 0x3A74 de la tabla
+C 0x3A7D tabla de SET
+C 0x3A85 tabla de RES
+L 0x3A8F bit_ixb  SET/RES del bit A del campo E del objeto D
+C 0x3A91 el objeto
+C 0x3A93 el campo
+C 0x3A95 el bit
+C 0x3A98 0xFF: este
+L 0x3A9E bit_ixb_pon
+C 0x3AA1 el byte
+C 0x3AA3 SET o RES
+C 0x3AA7 el bit A
+C 0x3AAB guardado
+L 0x3AB0 bit_ixb_otro  Otro objeto (tabla 0x6A94)
+C 0x3AB5 la tabla de ligados
+C 0x3AC0 vuelve aqui
+C 0x3AC6 la rutina Z80
+C 0x3ACA el guion sigue detras
+C 0x3AD3 a la rutina
+L 0x3AD4 jump_vuelta  Vuelta de la rutina: la orden siguiente en el mismo cuadro
+C 0x3AD5 el puntero
+C 0x3ADB la orden
+C 0x3ADE sigue
+C 0x3AE3 la direccion
+C 0x3AE8 - 1
+C 0x3AED tabla de SET
+C 0x3AF5 tabla de RES
+L 0x3AFD bit_w  SET/RES del bit A de la direccion
+C 0x3AFF el bit
+C 0x3B01 la direccion
+C 0x3B07 el byte
+C 0x3B09 SET o RES
+C 0x3B11 guardado
+B 0x3B16 Tablas SET 0..7 y RES 0..7 (8 rutinas de 2 bytes cada una)
+C 0x3B68 el objeto (0xFF = este)
+C 0x3B6A desplazamiento Y X
+C 0x3B6F la distancia
+C 0x3B72 a donde saltar
+C 0x3B77 este
+C 0x3B7B su tipo
+C 0x3B7E su posicion
+L 0x3B86 hrds_otro  Otro objeto: su tipo y posicion
+C 0x3B86 el ligado
+C 0x3B8E su posicion
+L 0x3B91 hrds_mide  Distancia (en casillas, X + Y) entre la nave y el objeto mas su desplazamiento; si es menor que la pedida, salta
+C 0x3B91 la nave
+C 0x3B94 en casillas
+C 0x3BA0 el tipo
+C 0x3BA2 tipo 1: en casillas ya
+C 0x3BA6 en casillas
+L 0x3BB4 hrds_tipo1  Tipo 1: menos 0x20 (fuera por arriba o la izquierda: no)
+C 0x3BB5 Y - 0x20
+C 0x3BBB X - 0x20
+L 0x3BC0 hrds_y
+C 0x3BC2 + desplazamiento
+C 0x3BC4 - la nave
+C 0x3BC7 absoluto
+L 0x3BC9 hrds_x
+C 0x3BCC + desplazamiento
+C 0x3BCE - la nave
+C 0x3BD1 absoluto
+L 0x3BD3 hrds_suma
+C 0x3BD3 X + Y
+C 0x3BD6 la pedida
+C 0x3BD8 menor
+C 0x3BDB no: sigue
+L 0x3BDE hrds_salta  Si: salta
+L 0x3BE2 hrds_fuera  Fuera: sigue
+C 0x3BE8 el objeto
+C 0x3BEA a donde
+C 0x3BEF el ligado
+C 0x3BF2 vivo
+C 0x3BF4 si: salta
+C 0x3BF6 no: sigue
+L 0x3BFA bufnc_salta
+C 0x3C01 la direccion
+C 0x3C04 el byte
+C 0x3C06 el valor
+C 0x3C08 igual
+C 0x3C09 si: salta
+C 0x3C0C no: sigue
+L 0x3C0F salta_si  El IF se cumple: salta a la palabra
+C 0x3C0F la direccion
+C 0x3C12 alli
+L 0x3C16 sigue_no  No se cumple: salta la palabra
+C 0x3C18 la orden siguiente
+B 0x3C1B Lo que guarda LDWC
+C 0x3C21 la direccion del indice
+C 0x3C24 el indice
+C 0x3C26 la tabla
+C 0x3C2C x2
+C 0x3C2E la entrada
+C 0x3C31 alli
+C 0x3C35 lo mismo que FETCH
+C 0x3C3A el indice
+C 0x3C3F la tabla
+C 0x3C43 la vuelta
+C 0x3C49 x2
+C 0x3C4E la entrada
+C 0x3C51 alli
+C 0x3C55 vuelve a 0x3C62
+C 0x3C5B la rutina Z80
+C 0x3C61 a ella
+B 0x3C62 Vuelta de ON_CALC: segun A, la entrada de la tabla, guardando la vuelta
+C 0x3C7A vuelve a 0x3C90
+C 0x3C80 donde guardar
+C 0x3C88 la rutina Z80
+C 0x3C8F a ella
+B 0x3C90 Vuelta de LDWC: guarda A
+C 0x3C9B el destino
+C 0x3C9F el origen
+C 0x3CA3 copia
+C 0x3CAA el destino
+C 0x3CAE el valor
+C 0x3CAF guardado
+C 0x3CB6 ahora es sprite
+C 0x3CBA no fondo
+C 0x3CBE Y en casillas
+C 0x3CC1 - 0x20
+C 0x3CC3 x8: pixeles
+C 0x3CC6 Y
+C 0x3CCC X
+C 0x3CCF - 0x20
+C 0x3CD1 x8
+C 0x3CD4 X
+C 0x3CDF ahora es fondo
+C 0x3CE3 no sprite
+C 0x3CE7 Y en pixeles
+C 0x3CEA /8: casillas
+C 0x3CF0 + 0x20
+C 0x3CF2 Y
+C 0x3CF8 X
+C 0x3CFB /8
+C 0x3D01 + 0x20
+C 0x3D03 X
+C 0x3D0F borra el sprite
+C 0x3D16 sin hacer
+C 0x3D19 el juego de enemigos
+C 0x3D1A a cargar
+C 0x3D1E pedido
+C 0x3D23 la interrupcion solo musica
+C 0x3D2B la forma
+C 0x3D2D 0: 1
+C 0x3D2F otra: 3
+C 0x3D32 pedido
+C 0x3D36 la parte
+C 0x3D3B de donde
+C 0x3D43 la interrupcion solo musica
+C 0x3D4E 6 bytes de parametros
+C 0x3D54 el animador
+C 0x3D5D cual
+C 0x3D5F lo para
+C 0x3D68 el cuadro
+C 0x3D6C al objeto
+C 0x3D72 de fondo
+C 0x3D77 lo redibuja
+L 0x3D7D redibuja  Redibuja el cuadro del objeto de fondo
+C 0x3D7E redibuja
+C 0x3D85 el cuadro
+C 0x3D89 al objeto
+C 0x3D90 lo redibuja
+C 0x3D97 vuelve a 0x3DA4
+C 0x3D9D la rutina Z80
+C 0x3DA3 a ella
+L 0x3DA4 fetch_vuelta  Vuelta: A elige la entrada de la tabla que sigue a la orden
+C 0x3DA6 la tabla
+C 0x3DAC x2
+C 0x3DAE la entrada
+C 0x3DB1 alli
+C 0x3DB5 sin hacer
+C 0x3DB8 la direccion
+C 0x3DBC el valor
+C 0x3DBE guardado
+C 0x3DC4 el efecto
+C 0x3DCA lo toca
+C 0x3DD4 musica bloqueada
+C 0x3DD7 0xFB18
+C 0x3DDA sin fundido
+C 0x3DE0 volumen general 0
+C 0x3DE5 la pieza
+C 0x3DEB la toca
+L 0x3DF5 bm_no  Bloqueada: salta el parametro
+C 0x3DFB bloqueada
+C 0x3E07 PSG: calla
+L 0x3E15 stop_bm_no
+C 0x3E1A sin hacer
+C 0x3E1B bloqueada
+C 0x3E23 el paso del fundido
+C 0x3E27 al PSG
+L 0x3E2E fdout_no
+C 0x3E33 PSG: han acabado
+C 0x3E36 aun no: espera
+C 0x3E38 si: sigue
+C 0x3E3E el paso
+C 0x3E42 la pieza
+C 0x3E47 fundido de entrada
+B 0x3E4E Sin uso: ld (ix+0),2; ret
+C 0x3E53 la cuenta
+C 0x3E57 0: empieza
+C 0x3E5A se acaba
+C 0x3E5C uno menos
+L 0x3E60 wait_fin  Se acabo: sigue
+L 0x3E69 wait_empieza  Empieza la espera
+C 0x3E6B los cuadros
+C 0x3E73 la cuenta A
+C 0x3E7D la cuenta B
+C 0x3E87 una menos
+C 0x3E8A acabada
+C 0x3E8C vuelve
+L 0x3E93 nexta_fin
+C 0x3E9A una menos
+C 0x3E9D acabada
+C 0x3E9F vuelve
+L 0x3EA6 nextb_fin
+C 0x3EAC la cuenta
+C 0x3EB0 0: empieza
+C 0x3EB3 la ultima
+C 0x3EB5 una menos
+C 0x3EB8 vuelve al principio
+C 0x3EC4 la orden
+L 0x3EC7 rep_ultima  La ultima vuelta: desde el principio, sin repetir
+L 0x3ED9 rep_empieza  Empieza: las veces (+1) y el principio
+C 0x3EDF las veces
+C 0x3EE2 + 1
+C 0x3EE6 el principio
+C 0x3EEF la cuenta
+C 0x3EF2 cada cuantos cuadros
+C 0x3EF6 de nuevo
+C 0x3EFC sigue en el cuadro siguiente
+C 0x3F03 estado
+C 0x3F06 choca o algo
+C 0x3F0A mira los choques
+L 0x3F0F cc_normal  Choques con la nave y las balas, y a la pantalla
+C 0x3F0F choques
+C 0x3F12 a la pantalla
+L 0x3F16 cc_muere  Si murio: libre
+C 0x3F18 libre
+C 0x3F29 la cuenta
+C 0x3F2C cada cuantos cuadros
+C 0x3F30 de nuevo
+C 0x3F35 la direccion
+C 0x3F37 sigue en el cuadro siguiente
+C 0x3F3E paso en esa direccion
+C 0x3F41 estado
+C 0x3F48 choques especiales
+C 0x3F4B a la pantalla
+L 0x3F4F uu_normal
+C 0x3F4F choques
+C 0x3F52 a la pantalla
+C 0x3F58 la plantilla
+C 0x3F5C la posicion
+C 0x3F62 de fondo
+C 0x3F69 en casillas
+L 0x3F75 iborn_nace
+C 0x3F76 nace
+C 0x3F7F la probabilidad
+C 0x3F80 0xFF: siempre
+C 0x3F85 0: nunca
+C 0x3F88 al azar de 100
+C 0x3F8E no toca
+L 0x3F90 app_nace  Nace la plantilla: relativa al objeto (en casillas o pixeles segun su tipo) o en el sitio dado
+C 0x3F91 relativa o no
+C 0x3F96 el sitio
+C 0x3F9A la plantilla
+C 0x3FA1 fijo
+C 0x3FA4 el tipo
+C 0x3FA9 tipo 2
+C 0x3FAD Y x 8
+C 0x3FB3 + desplazamiento
+C 0x3FB5 X x 8
+L 0x3FBF app_pixeles  Tipo 2: ya en pixeles
+L 0x3FC9 app_pon
+C 0x3FCA nace
+L 0x3FD3 app_no  No toca: salta los 6 bytes
+C 0x3FDB fuera
+C 0x3FDE jefe de la fase
+C 0x3FE3 si
+C 0x3FE6 estado 4
+C 0x3FEB un companero
+L 0x3FEF jefe_muerto  El jefe de la fase: la fase siguiente (0x653F) o, tras la 5, el final (0x6540)
+C 0x3FEF la fase
+C 0x3FF2 la siguiente
+C 0x3FF3 tras la 5
+C 0x3FF7 la nueva
+C 0x3FFC fase acabada
+L 0x4000 juego_acabado  El final
+C 0x4002 al final
+C 0x4006 la cuenta
+C 0x4009 cada cuantos cuadros
+C 0x400D de nuevo
+C 0x4013 el objeto (0xFF = este)
+C 0x4015 el campo
+C 0x4017 la tabla de pasos
+C 0x401B el giro
+C 0x401E sigue en el cuadro siguiente
+C 0x4025 este
+C 0x4029 otro
+L 0x402F mvt_este
+L 0x4032 mvt_paso  El paso de la tabla segun el campo, girado
+C 0x4034 el campo
+C 0x4036 x2
+C 0x403B el paso
+C 0x403F el giro
+C 0x4041 0: tal cual
+C 0x4045 1: Y al reves
+C 0x4048 2: X al reves
+C 0x404B 3: los dos
+L 0x404E mvt_y  Y al reves
+L 0x4055 mvt_x  X al reves
+L 0x405C mvt_xy  Los dos
+C 0x4067 la cuenta
+C 0x406A cada cuantos cuadros
+C 0x406E de nuevo
+C 0x4074 el paso
+C 0x4078 sigue en el cuadro siguiente
+L 0x407E mueve  Y + D y X + E (guarda las de antes) y despues los choques y la pantalla; los de fondo (tipo 2) miran el mapa
+C 0x407E Y
+C 0x4081 la de antes
+C 0x4084 + D
+C 0x4088 X
+C 0x408B la de antes
+C 0x408E + E
+C 0x4093 el tipo
+C 0x4098 de fondo
+C 0x409C a la pantalla
+C 0x409F estado
+C 0x40A4 normal
+L 0x40AA mueve_fondo  De fondo: dentro de la pantalla y los choques con el mapa (0x422A = 1 si choca)
+C 0x40AA no choca
+C 0x40AE estado
+C 0x40B5 ya dentro
+C 0x40BC dentro de la pantalla
+C 0x40C0 fuera: borrado
+L 0x40CD fondo_mira  La casilla que pisa
+C 0x40CD el mapa
+C 0x40D0 fuera
+C 0x40D2 el tipo
+C 0x40D5 choca con el fondo duro
+C 0x40D9 el limite duro
+C 0x40DC no
+C 0x40DF choca
+L 0x40E6 fondo_otro
+C 0x40E6 ya chocaba
+C 0x40EC choca
+L 0x40F3 fondo_en
+C 0x40F3 choca con enemigos de fondo
+C 0x40FA la casilla
+C 0x4100 el patron
+C 0x4101 el limite de EN
+C 0x4105 es de EN
+C 0x4108 choca
+L 0x410D pinta_sprites  El cuadro de sprites del objeto (+7/+8: tras 6 bytes, ternas dy, dx, patron) en sus sprites de la SAT (+1F..+22, +19 cuantos), con el color de 0x6BC0 [patron / 4]; con 0x422A, Y = 0xC8 (escondido); +0 bit 5 parpadea
+C 0x410D cuantos sprites
+C 0x4113 el cuadro
+C 0x4119 tras la cabecera
+C 0x4120 parpadea
+C 0x4126 la cuenta
+C 0x412B un cuadro si, otro no
+C 0x4130 escondido
+L 0x4135 sprite1  El primer sprite
+C 0x4135 la terna
+C 0x4138 dy
+C 0x413A dx
+C 0x413C patron
+C 0x4141 + Y del objeto
+C 0x4146 + X
+C 0x414B su sprite
+C 0x414E en la SAT
+C 0x4151 escondido
+C 0x4157 Y fuera
+L 0x4159 sprite1_pon
+C 0x4159 Y
+C 0x415B X
+C 0x415D patron
+C 0x415F /4
+C 0x4167 colores de sprite
+C 0x416B su color
+C 0x416C en la SAT
+C 0x416D quedan
+C 0x4172 el segundo
+C 0x4188 su sprite
+C 0x4194 Y fuera
+L 0x4196 sprite2_pon
+C 0x4196 Y, X, patron
+C 0x419C /4
+C 0x41A4 colores de sprite
+C 0x41A9 su color
+C 0x41AA quedan
+C 0x41AF el tercero
+C 0x41C5 su sprite
+C 0x41D1 Y fuera
+L 0x41D3 sprite3_pon
+C 0x41D3 Y, X, patron
+C 0x41D9 /4
+C 0x41E1 colores de sprite
+C 0x41E6 su color
+C 0x41E7 quedan
+C 0x41EC el cuarto
+C 0x4202 su sprite
+C 0x420E Y fuera
+L 0x4210 sprite4_pon
+C 0x4210 Y, X, patron
+C 0x4216 /4
+C 0x421E colores de sprite
+C 0x4223 su color
+B 0x422A 0x422A escondido, 0x422B el puntero de la terna, 0x422D cuantos quedan
+C 0x422E la cuenta
+C 0x4231 cada cuantos cuadros
+C 0x4235 de nuevo
+C 0x423B el desplazamiento
+C 0x423F sigue en el cuadro siguiente
+C 0x4245 Y
+C 0x4248 la de antes
+C 0x424B Y de la nave
+C 0x424E + dy
+C 0x4252 X
+C 0x4255 la de antes
+C 0x4258 X de la nave
+C 0x425B + dx
+C 0x4260 escondido
+L 0x4268 fh_pinta
+C 0x4268 escondido o no
+C 0x426B a la SAT
+C 0x426E el tipo
+C 0x4273 de fondo
+C 0x4275 en la pantalla
+C 0x4279 fuera: no dispara
+L 0x427B shot_dispara  La probabilidad (de 128), la direccion (0x64E5), la espera (0x64E6), el sitio y la plantilla: nace un objeto en un hueco de 0x6544
+C 0x427D la probabilidad
+C 0x427E 0xFF: siempre
+C 0x4283 0: nunca
+C 0x4286 al azar
+C 0x428B no toca
+L 0x428D shot_nace
+C 0x428E la direccion
+C 0x4293 la espera
+C 0x4298 el sitio
+C 0x429C la plantilla
+C 0x42A0 su tipo
+C 0x42A3 tipo 1: en casillas
+C 0x42AA el tipo de este
+C 0x42AF de fondo
+C 0x42B3 Y x 8 + dy
+C 0x42BB X x 8 + dx
+L 0x42C5 shot_pixeles  Este en pixeles
+L 0x42CF shot_hueco
+C 0x42D1 un hueco
+C 0x42D4 no hay
+C 0x42D9 nace
+L 0x42E2 shot_no  No toca: salta los 7 bytes
+L 0x42E9 shot_lleno  Sin hueco
+L 0x42F1 shot_fuera  Fuera de la pantalla: salta la orden
+L 0x42F9 shot_casillas  Plantilla de tipo 1 (en casillas)
+C 0x42FC el tipo de este
+C 0x4303 tipo 1
+C 0x4305 Y / 8 + dy
+C 0x4310 X / 8 + dx
+L 0x431D shot_casillas2  Este tambien en casillas
+L 0x4327 shot_hueco2
+C 0x4329 un hueco
+C 0x4331 nace
+C 0x433A scroll en marcha (SCRSTR)
+C 0x4344 scroll parado
+C 0x4348 0x6377 = 0
+C 0x4350 0xFF: ni avanza ni se redibuja
+C 0x4362 todos los enemigos explotan
+L 0x436C paso_direccion  Un paso en la direccion A (tabla de la nave 0x6AB7): Y + dy, X + dx
+C 0x436C x2
+C 0x4370 la tabla
+C 0x4374 dy
+C 0x4376 dx
+C 0x4377 Y
+C 0x437A la de antes
+C 0x437D + dy
+C 0x4381 X
+C 0x4384 la de antes
+C 0x4387 + dx
+L 0x438C choques_especial  Choques del objeto con estado; si muere, borrado
+C 0x438C choca
+L 0x4393 choques  Choques con la nave y las balas; si muere, borrado
+C 0x4393 choca
+L 0x439A borra  El objeto se acaba
+C 0x439A libre
+C 0x439E sin repeticion
+C 0x43A2 sin espera
+C 0x43A6 sin cuenta
+C 0x43AA su estado
+C 0x43AD bala
+C 0x43B1 bala
+C 0x43B5 bala
+C 0x43B9 companero
+C 0x43BD rayo
+B 0x43C2 (cola de borra: rayo menos)
+L 0x43C7 rayo_menos  0x64D5 - 1
+C 0x43C7 rayos
+L 0x43D1 hacia_nave  0x0139: A = direccion (0..15) del objeto a la nave
+C 0x43D1 el objeto
+C 0x43D7 la nave
+L 0x4437 nada3  ret
+L 0x4438 direccion  A = direccion de DE a HL en 16 pasos (por cuadrantes y la proporcion entre X e Y)
+C 0x443A X
+C 0x443B - X destino
+C 0x443E absoluto
+L 0x4440 dir_y
+C 0x4440 dx
+C 0x4441 Y
+C 0x4442 - Y destino
+C 0x4445 absoluto
+L 0x444A dir_abajo  El destino por debajo
+C 0x444B dy / 4
+C 0x4450 dx mayor
+C 0x4453 a la izquierda o la derecha
+L 0x4459 dir_12  Casi horizontal: 12
+L 0x445C dir_arriba  El destino por encima
+C 0x445D dy / 4
+C 0x4461 dx mayor
+C 0x4464 a la izquierda o la derecha
+L 0x446A dir_4  Casi horizontal: 4
+L 0x446D dir_cuadrante1
+C 0x446E dx / 4
+C 0x4472 dy mayor: vertical
+C 0x4476 dx x 1,5
+C 0x447D dy x 1,5
+L 0x4486 dir_0  0
+L 0x4489 dir_13  13
+L 0x448C dir_15  15
+L 0x448F dir_cuadrante2
+C 0x4490 dx / 4
+C 0x4494 vertical
+C 0x4498 dx x 1,5
+C 0x449F dy x 1,5
+L 0x44A8 dir_8  8
+L 0x44AB dir_11  11
+L 0x44AE dir_9  9
+L 0x44B1 dir_cuadrante3
+C 0x44B2 dx / 4
+C 0x44B6 vertical
+C 0x44BA dx x 1,5
+C 0x44C1 dy x 1,5
+L 0x44CA dir_0b  0
+L 0x44CD dir_3  3
+L 0x44D0 dir_1  1
+L 0x44D3 dir_cuadrante4
+C 0x44D4 dx / 4
+C 0x44D8 vertical
+C 0x44DC dx x 1,5
+C 0x44E3 dy x 1,5
+L 0x44EC dir_8b  8
+L 0x44EF dir_5  5
+L 0x44F2 dir_7  7
+B 0x43DE Sin uso: direccion de los companeros a la nave
+L 0x44F5 borde  A = 0 dentro; 1 fuera por Y, 2 por X, 3 por los dos (la nave contra los bordes de la pantalla)
+C 0x44F5 X e Y
+C 0x44FB las de antes
+C 0x4503 tope 0xB0
+C 0x4506 A' = 0
+C 0x4508 Y
+C 0x4509 subiendo o bajando
+C 0x450C por arriba
+C 0x4510 fuera por Y
+L 0x4516 borde_abajo
+C 0x4516 por abajo
+C 0x451A fuera por Y
+L 0x451E borde_x
+C 0x451E por la izquierda
+C 0x4523 por la derecha
+L 0x4528 borde_fuera_x  Fuera por X
+L 0x452E borde_objeto  Lo mismo para un objeto de fondo (en casillas)
+C 0x452E X e Y
+C 0x4534 las de antes
+C 0x4541 Y de antes - Y
+C 0x4543 bajando
+C 0x4545 salto grande: fuera
+L 0x454F borde_objeto_sube
+C 0x454F Y - la de antes
+C 0x4551 salto grande: fuera
+L 0x4559 borde_objeto_x
+C 0x4559 por la derecha
+L 0x4564 borde_resultado  A = lo que se junto en A'
+L 0x4569 en_pantalla  A = 0 si el objeto de fondo esta dentro (Y 0x20..0x3E, X 0x20..0x35 en casillas); 1 fuera por Y, 2 por X
+C 0x4569 X e Y
+C 0x4572 Y
+C 0x4573 por abajo
+C 0x4577 por arriba
+L 0x457B en_pantalla_y  Fuera por Y
+L 0x457F en_pantalla_x
+C 0x457F X
+C 0x4580 por la derecha
+C 0x4584 por la izquierda
+L 0x4588 en_pantalla_fx  Fuera por X
+L 0x458C en_pantalla_fin
+L 0x4591 en_area  Lo mismo para un sprite con margen grande (Y < 0x60, X < 0x58)
+C 0x4591 X e Y
+C 0x459A Y
+C 0x459B fuera
+L 0x45A3 en_area_y
+L 0x45A7 en_area_x
+C 0x45A7 X
+C 0x45A8 fuera
+L 0x45B0 en_area_fx
+L 0x45B4 en_area_fin
+L 0x45B9 en_pantalla_spr  Un sprite (en pixeles / 4): Y 0x18..0x47, X 0x18..0x3F
+C 0x45B9 X e Y
+C 0x45C2 Y
+C 0x45C3 por abajo
+C 0x45C7 por arriba
+L 0x45CB en_pantalla_spr_y
+L 0x45CF en_pantalla_spr_x
+C 0x45CF X
+C 0x45D0 por la derecha
+C 0x45D4 por la izquierda
+L 0x45D8 en_pantalla_spr_fx
+L 0x45DC en_pantalla_spr_fin
+L 0x45E1 libera  El objeto queda libre; si era de sprites (tipo 2), sus sprites fuera
+C 0x45E1 el tipo
+C 0x45E4 libre
+C 0x45EA tipo 2
+L 0x45ED sprites_fuera  Los sprites del objeto (+19 cuantos, +1F..+22) fuera
+C 0x45ED cuantos
+C 0x45F3 el primero
+C 0x45F9 quedan
+C 0x45FE el segundo
+C 0x4609 el tercero
+C 0x4614 el cuarto
+B 0x4620 Cuantos quedan
+L 0x4621 da_sprites  Busca sprites libres para el objeto (+19 = cuantos de su cuadro, en +1F..+22) con su patron y sus colores (0x6C00 + patron x 4); sin sprites libres el objeto no nace
+C 0x4621 el cuadro
+C 0x4627 +5: cuantos
+C 0x462C en +19
+C 0x462F la cuenta
+C 0x4632 las ternas
+C 0x4636 uno libre
+C 0x4639 ninguno
+C 0x463D su numero
+C 0x4643 el patron de la terna
+C 0x464A en la SAT
+C 0x464B x4
+C 0x4650 sus colores
+C 0x4654 a 0x1C00
+C 0x4657 quedan
+C 0x465C otro libre
+C 0x4662 su numero
+C 0x466F en la SAT
+C 0x4675 sus colores
+C 0x4679 a 0x1C00
+C 0x467C quedan
+L 0x46CB no_nace  Sin sprites: el objeto se borra
+L 0x46D0 cambia_cuadro  El cuadro nuevo: los patrones y los colores de cada sprite
+C 0x46D0 el cuadro
+C 0x46D3 el primero
+C 0x46DA el segundo
+C 0x46E1 el tercero
+C 0x46E8 el cuarto
+L 0x46EF cambia_patrones  El cuadro nuevo: solo los patrones
+C 0x46EF el cuadro
+C 0x46F2 el primero
+C 0x46F8 quedan
+C 0x46FD el segundo
+C 0x4708 el tercero
+C 0x4713 el cuarto
+L 0x471E lee_cuadro  +19 y la cuenta = cuantos sprites del cuadro; 0x422B = sus ternas
+C 0x471E el cuadro
+C 0x4724 +5
+C 0x4729 cuantos
+C 0x472F las ternas
+L 0x4734 patron_y_color  El patron del sprite A y sus colores
+C 0x4734 el patron
+C 0x473A x4
+C 0x473C colores
+C 0x4740 a 0x1C00
+C 0x4743 quedan
+L 0x4748 patron_sprite  El patron de la terna siguiente al sprite A
+C 0x4749 su byte de patron
+C 0x474D la terna
+C 0x4757 el patron
+L 0x4759 objetos_guion  Gancho: los 7 objetos de 0x6864 (explosiones y objetos) con su guion
+C 0x4759 la tabla
+C 0x475D 7
+C 0x4762 sus guiones
+L 0x4765 coge_objeto  La nave coge un objeto (+1D): 0 velocidad, 1 arma, 2 energia, 3 bomba, 4 todo a como al empezar
+C 0x4765 el objeto se acaba
+C 0x4769 que es
+C 0x476E 0
+C 0x4771 1
+C 0x4775 2
+C 0x4779 3
+C 0x477E 4
+L 0x4784 coge_velocidad  Velocidad: cada tres, la nave una mas rapida (0x64DC - 1) y otros 90 segundos
+C 0x4784 efecto 0x30
+C 0x478A la velocidad
+C 0x478D ya la mas rapida
+C 0x4790 de tres en tres
+C 0x4795 otra vez tres
+C 0x4797 90 segundos
+C 0x479C mas rapida
+C 0x47A0 al marcador
+C 0x47A5 efecto 0x3E
+L 0x47AB coge_arma  Arma: la barra 0x6538 baja 2; a 0, el arma sube un nivel (hasta 4): con la 3 sale el primer companero y con la 4 el segundo
+C 0x47AB efecto 0x30
+C 0x47B1 el arma
+C 0x47B4 ya la 4
+C 0x47B7 al marcador
+C 0x47BC la barra
+C 0x47C0 llena
+C 0x47C2 - 2
+L 0x47C4 sube_arma  El arma siguiente
+C 0x47C4 la barra de nuevo
+C 0x47C6 255 disparos
+C 0x47CB el arma
+C 0x47CF cual
+C 0x47D0 la 3
+C 0x47D4 el primer companero
+L 0x47DB arma4
+C 0x47DB la 4
+C 0x47DF el segundo companero
+L 0x47E4 arma_marcador
+C 0x47E4 al marcador
+C 0x47E9 efecto 0x35
+L 0x47EF coge_energia  Energia: cada tres, la energia 0x6989 + 1 (hasta 5)
+C 0x47EF efecto 0x30
+C 0x47F5 la energia
+C 0x47F8 llena
+C 0x47FB de tres en tres
+C 0x4803 + 1
+C 0x4807 al marcador
+C 0x480C efecto 0x38
+L 0x4812 coge_bomba  Bomba: todos los enemigos explotan
+L 0x4816 explotan_todos  Los 20 objetos desde 0x6544 que no esten muriendo ni sean jefes mueren
+C 0x4816 los enemigos
+C 0x481A 20
+L 0x481F explotan_bucle
+C 0x4821 vivo
+C 0x4827 ya muriendo o especial
+C 0x482B jefe o duro
+C 0x4832 muere
+L 0x4835 explotan_siguiente
+L 0x483C coge_nada  Todo como al empezar: velocidad 5, arma 0, barras llenas, sin companeros
+C 0x483C la mas lenta
+C 0x4841 arma 0
+C 0x4845 cuenta de velocidad
+C 0x484A barra
+C 0x484F todo al marcador
+C 0x485A companeros fuera
+C 0x4860 efecto 2
+L 0x4866 suelta_objeto  Un objeto para coger nace en BC (plantilla 0x5A0D): el tipo A: 0-2 al azar, 3 (cuadro 0x0F) o 4 (0x14)
+C 0x4868 hueco
+C 0x486B no hay
+C 0x486D IY = el objeto
+C 0x4871 la plantilla
+C 0x4877 copiada
+C 0x487A la posicion
+C 0x487F 0, 1 o 2: al azar
+C 0x488A el 3
+C 0x4890 el 4
+L 0x4897 suelta_no  Sin hueco
+L 0x489B hueco_objeto  HL = un hueco de los 7 de 0x6864; acarreo si no hay
+C 0x489B la tabla
+C 0x48A1 7
+L 0x48A3 hueco_objeto_bucle
+C 0x48A3 libre
+L 0x48AB objeto_azar  Al azar de 100: 3 % bomba (0x0F), 3 % nada (0x14), 34 % velocidad (0), 30 % arma (5), 30 % energia (0x0A)
+C 0x48AB de 100
+C 0x48B0 bomba
+C 0x48B2 menos de 3
+C 0x48B6 todo como al empezar
+C 0x48B8 menos de 6
+C 0x48BC velocidad
+C 0x48BE menos de 40
+C 0x48C2 arma
+C 0x48C4 menos de 70
+C 0x48C8 energia
+L 0x48CC objeto_tipo  La entrada E de la tabla 0x48EC: cuadro, guion y tipo
+C 0x48CE la tabla
+C 0x48D2 el cuadro
+C 0x48DC el guion
+C 0x48E6 el tipo
+B 0x48EC Los cinco objetos: cuadro, guion y tipo (0..4)
+L 0x4905 pon_sitio  Posicion BC (y la de antes) y las cuentas a 0
+C 0x4905 Y
+C 0x4908 X
+C 0x490B las de antes
+C 0x4911 cuentas a 0
+L 0x4922 objetos_cero2  Los 7 objetos de 0x6864 a cero
+C 0x4922 7 x 40
+C 0x492F a cero
+L 0x493A dano  La bala IY toca al objeto IX: si no es invulnerable (+0 bit 6), la fuerza de la bala (+0E) menos su blindaje (+0F) se resta de su vida (+0D); a 0, muere
+C 0x493A invulnerable
+C 0x4940 la bala
+C 0x4945 (sin efecto)
+L 0x4947 dano_resta
+C 0x4947 la fuerza
+C 0x494A - blindaje
+C 0x494D nada
+C 0x4950 la vida
+C 0x4953 - dano
+C 0x4954 muerto
+L 0x495C dano_vive  Herido: parpadea y efecto 0x2D
+C 0x495C la vida
+C 0x495F la cuenta del parpadeo
+C 0x4963 parpadea
+C 0x4967 efecto 0x2D
+L 0x496E muere  El objeto muere: su guion de muerte (tabla 0x7002 del STG por +0A), estado de muerte y cuentas a 0
+C 0x496E su tipo de muerte
+C 0x4975 la tabla del STG
+C 0x4979 su guion
+C 0x497D al objeto
+C 0x4983 muriendo
+C 0x4987 sin parpadeo
+C 0x498B cuentas a 0
+C 0x4993 cada cuadro
+L 0x499C parpadeo_fin  Tras 10 cuadros deja de parpadear
+C 0x499C la cuenta
+C 0x49A2 se acabo
+L 0x49A7 nave_tocada  La nave IY tocada por el objeto IX: su energia (+0D) menos la fuerza del objeto (+0E); a 0, muere (nadie llama aqui por nombre: va por tabla)
+C 0x49A7 la energia
+C 0x49AA - la fuerza
+C 0x49AD muere
+C 0x49B1 la energia
+C 0x49B4 la cuenta del parpadeo
+C 0x49B8 parpadea
+C 0x49BC al marcador
+C 0x49C1 efecto 0x28
+L 0x49C8 nave_muere  La nave muere: energia 0, calla la musica, su guion de explosion (0x5CA8), y la partida acaba (0x6541; 8 segundos hasta continuar)
+C 0x49C8 energia 0
+C 0x49CC muriendo
+C 0x49D0 al marcador
+C 0x49D5 PSG: calla
+C 0x49D9 con guion
+C 0x49DD el guion de explosion
+C 0x49E4 se acabo la partida
+C 0x49E9 8 segundos
+C 0x49EE la cuenta
+C 0x49F2 el gancho 0x3198 (disparo) fuera
+B 0x49F8 Sin uso: call 0x3018; ret
+L 0x49FC fin_parpadeo_nave  Con la nave +18 >= 0x80, deja de parpadear
+C 0x49FC la cuenta
+C 0x4A02 la nave
+C 0x4A05 sin parpadeo
+L 0x4A08 choques_todos  Cada 3 cuadros: los objetos para coger contra la nave, y los 20 objetos de 0x6544 contra la nave y sus balas (de fondo o de sprites)
+C 0x4A08 la nave
+C 0x4A0B muriendo: nada
+C 0x4A0E fin del parpadeo
+C 0x4A11 los objetos para coger
+C 0x4A14 los enemigos
+C 0x4A18 20
+C 0x4A1D cuenta
+L 0x4A24 choques_bucle
+C 0x4A24 vivo
+C 0x4A27 libre
+C 0x4A2B muriendo
+C 0x4A2F vuelve a 0x4A46
+C 0x4A34 parpadeando
+C 0x4A39 el tipo
+C 0x4A3B de fondo
+C 0x4A40 de sprites
+L 0x4A46 choques_siguiente
+C 0x4A46 el siguiente
+C 0x4A4C cuantos quedan
+B 0x4A53 El paso y la cuenta
+L 0x4A56 choques_coger  Los 7 objetos de 0x6864 contra la nave
+C 0x4A56 la tabla
+C 0x4A5A 7
+C 0x4A66 vivo
+C 0x4A6C vuelve a 0x4A74
+C 0x4A70 contra la nave
+L 0x4A74 choques_coger_sig
+C 0x4A74 el siguiente
+C 0x4A7A cuantos quedan
+L 0x4A81 coger_nave  Contra la nave (IY)
+C 0x4A81 la nave
+C 0x4A85 una
+L 0x4A91 coger_nave_bucle
+C 0x4A92 viva
+C 0x4A98 vuelve a 0x4AA0
+C 0x4A9C la toca
+L 0x4AA0 coger_nave_sig
+C 0x4AA1 el siguiente
+C 0x4AA7 cuantos
+B 0x4A9F (pop de la vuelta)
+L 0x4AAE choques_fondo  Un objeto de fondo contra la nave y las 4 balas (si la nave parpadea, solo las balas)
+C 0x4AAF la nave
+C 0x4AB2 parpadeando
+C 0x4AB7 solo las balas
+C 0x4AB9 la nave
+C 0x4ABD y las 4 balas
+L 0x4AC1 choques_fondo_balas
+C 0x4AC1 las balas
+C 0x4AC5 4
+L 0x4AC7 choques_fondo_cuenta
+L 0x4AD1 choques_fondo_bucle
+C 0x4AD2 viva
+C 0x4AD8 vuelve a 0x4AE9
+C 0x4ADC su tipo
+C 0x4ADE de fondo
+C 0x4AE3 de sprites
+L 0x4AE9 choques_fondo_sig
+C 0x4AEA la siguiente
+C 0x4AF0 cuantas
+B 0x4AF7 El paso y la cuenta
+L 0x4AFA choques_sprite  Un objeto de sprites contra la nave y las balas
+C 0x4AFB la nave
+C 0x4AFE parpadeando
+C 0x4B03 solo las balas
+C 0x4B05 la nave
+C 0x4B09 y las 4 balas
+L 0x4B0D choques_sprite_balas
+C 0x4B0D las balas
+L 0x4B13 choques_sprite_cuenta
+L 0x4B1D choques_sprite_bucle
+C 0x4B1E viva
+C 0x4B24 vuelve a 0x4B35
+C 0x4B28 su tipo
+C 0x4B2A de fondo
+C 0x4B2F de sprites
+L 0x4B35 choques_sprite_sig
+C 0x4B36 la siguiente
+C 0x4B3C cuantas
+B 0x4B43 El paso y la cuenta
+L 0x4B47 caja  La caja de choque del cuadro HL (byte +4 -> tabla 0x61A0): DE = centro (dy, dx), BC = medio alto y ancho
+C 0x4B47 +4
+C 0x4B4B la caja
+C 0x4B50 tabla de cajas
+C 0x4B58 el centro
+C 0x4B5C la mitad
+L 0x4B60 choque_ss  Sprites contra sprites: las dos cajas en pixeles; si se tocan, el golpe y el dano
+C 0x4B60 la caja del objeto
+C 0x4B69 Y + dy - alto
+C 0x4B6F X + dx - ancho
+C 0x4B75 x2: el tamano entero
+C 0x4B7A la caja de la nave o la bala
+C 0x4B83 Y
+C 0x4B89 X
+C 0x4B8F tamano
+C 0x4B96 se tocan
+C 0x4B99 no
+C 0x4B9A el golpe segun quien
+C 0x4B9D el dano
+L 0x4BA1 choque_fs  Fondo (casillas x 8) contra sprite, en 16 bits
+C 0x4BA1 la caja del objeto
+C 0x4BAC Y
+C 0x4BAF + dy
+L 0x4BB3 choque_fs_y
+C 0x4BB3 - alto
+L 0x4BB7 choque_fs_y2
+C 0x4BBC X
+C 0x4BBF + dx
+L 0x4BC3 choque_fs_x
+C 0x4BC3 - ancho
+L 0x4BC7 choque_fs_x2
+C 0x4BCA tamano
+C 0x4BCF la caja de la bala
+C 0x4BDA Y en casillas
+C 0x4BDD x8
+C 0x4BE1 + dy
+L 0x4BE5 choque_fs_by
+C 0x4BE5 - alto
+L 0x4BE9 choque_fs_by2
+C 0x4BED X en casillas
+C 0x4BF0 x8
+C 0x4BF4 + dx
+L 0x4BF8 choque_fs_bx
+C 0x4BF8 - ancho
+L 0x4BFC choque_fs_bx2
+C 0x4BFE tamano
+C 0x4C08 se tocan
+C 0x4C0B no
+C 0x4C0C el golpe
+C 0x4C0F el dano
+L 0x4C13 choque_sf  Sprite (objeto) contra fondo (bala), en 16 bits
+C 0x4C13 la caja del objeto
+C 0x4C1E Y x 8
+C 0x4C25 + dy
+L 0x4C29 choque_sf_y
+C 0x4C29 - alto
+L 0x4C2D choque_sf_y2
+C 0x4C31 X x 8
+C 0x4C38 + dx
+L 0x4C3C choque_sf_x
+C 0x4C3C - ancho
+L 0x4C40 choque_sf_x2
+C 0x4C42 tamano
+C 0x4C47 la caja de la bala
+C 0x4C52 Y
+C 0x4C55 + dy
+L 0x4C59 choque_sf_by
+C 0x4C59 - alto
+L 0x4C5D choque_sf_by2
+C 0x4C62 X
+C 0x4C65 + dx
+L 0x4C69 choque_sf_bx
+C 0x4C69 - ancho
+L 0x4C6D choque_sf_bx2
+C 0x4C70 tamano
+C 0x4C7A se tocan
+C 0x4C7D no
+C 0x4C7E el golpe
+C 0x4C81 el dano
+L 0x4C85 choque_ff  Fondo contra fondo (los dos en casillas x 8)
+C 0x4C85 la caja del objeto
+C 0x4C90 Y x 8
+C 0x4C97 + dy
+L 0x4C9B choque_ff_y
+C 0x4C9B - alto
+L 0x4C9F choque_ff_y2
+C 0x4CA3 X x 8
+C 0x4CAA + dx
+L 0x4CAE choque_ff_x
+C 0x4CAE - ancho
+L 0x4CB2 choque_ff_x2
+C 0x4CB4 tamano
+C 0x4CB9 la otra caja
+C 0x4CC4 Y x 8
+C 0x4CCB + dy
+L 0x4CCF choque_ff_by
+C 0x4CCF - alto
+L 0x4CD3 choque_ff_by2
+C 0x4CD7 X x 8
+C 0x4CDE + dx
+L 0x4CE2 choque_ff_bx
+C 0x4CE2 - ancho
+L 0x4CE6 choque_ff_bx2
+C 0x4CE8 tamano
+C 0x4CF2 se tocan
+C 0x4CF5 no
+C 0x4CF6 el golpe
+C 0x4CF9 el dano
+L 0x4CFD choque_coger  Un objeto para coger (en casillas, dentro de la pantalla) contra la nave: si se tocan, lo coge
+C 0x4CFD su caja
+C 0x4D06 Y
+C 0x4D09 fuera por arriba
+C 0x4D0C fuera por abajo
+C 0x4D0F x8
+C 0x4D12 + dy - alto
+C 0x4D15 X
+C 0x4D18 fuera por la izquierda
+C 0x4D1B fuera por la derecha
+C 0x4D1E x8
+C 0x4D21 + dx - ancho
+C 0x4D24 tamano
+C 0x4D29 la caja de la nave
+C 0x4D32 Y
+C 0x4D38 X
+C 0x4D3E tamano
+C 0x4D45 se tocan
+C 0x4D48 no
+C 0x4D49 lo coge
+B 0x4D4D Sin uso
+L 0x4D51 golpe  Lo que pasa a quien golpea segun su estado (+1D, tabla 0x4D5B): la nave pierde energia, la bala se acaba...
+C 0x4D51 el estado
+C 0x4D54 la tabla
+B 0x4D5B Tabla del golpe y sus rutinas (la bala desaparece si no atraviesa: +1D bit 6)
+L 0x4D9E se_tocan  Acarreo si las cajas (H, L, B', C') y (D, E, B, C) se solapan, en 8 bits
+C 0x4D9E Y1 - Y2
+C 0x4DA0 Y2 mas abajo
+C 0x4DA3 - alto 2
+C 0x4DA5 lejos
+L 0x4DA9 se_tocan_y
+C 0x4DA9 Y2 - Y1
+C 0x4DAB - alto 1
+C 0x4DAC lejos
+L 0x4DB0 se_tocan_x
+C 0x4DB0 X1 - X2
+C 0x4DB2 X2 a la derecha
+C 0x4DB5 - ancho 2
+C 0x4DB7 lejos
+L 0x4DBB se_tocan_x2
+C 0x4DBB X2 - X1
+C 0x4DBD - ancho 1
+C 0x4DBE lejos
+L 0x4DC0 si_tocan  Acarreo: se tocan
+L 0x4DC2 no_tocan  Sin acarreo
+L 0x4DC4 se_tocan16  Lo mismo en 16 bits (HL/DE las Y, HL'/DE' las X)
+C 0x4DC5 Y1 - Y2
+C 0x4DC7 negativo
+C 0x4DC9 mas de 255: lejos
+C 0x4DCE alto 2
+C 0x4DD0 - distancia
+C 0x4DD1 lejos
+L 0x4DD5 se_tocan16_y
+C 0x4DD8 Y2 - Y1
+C 0x4DDA mas de 255: lejos
+C 0x4DDE alto 1
+C 0x4DE0 lejos
+L 0x4DE4 se_tocan16_x
+C 0x4DE6 X1 - X2
+C 0x4DE8 negativo
+C 0x4DEA mas de 255: lejos
+C 0x4DEE ancho 2
+C 0x4DF0 lejos
+L 0x4DF4 se_tocan16_x2
+C 0x4DF7 X2 - X1
+C 0x4DF9 mas de 255
+C 0x4DFE ancho 1
+C 0x4E01 lejos
+L 0x4E05 si_tocan16  Se tocan
+L 0x4E08 no_tocan16  No
+L 0x4E0B no_tocan16b  No
+L 0x4E0D choques_mapa  La nave contra el mapa: su casilla y, segun la direccion de la palanca (0x64DB, tabla 0x4FF8), las casillas de delante
+C 0x4E0D la nave
+C 0x4E11 en casillas
+C 0x4E1D la casilla
+C 0x4E21 la direccion
+C 0x4E24 la tabla por direccion
+B 0x4E2B Las comprobaciones por direccion
