@@ -8,6 +8,9 @@ primeras hacen el tic del motor: L_CC48 y L_CDF7. Escribe en el PSG por los puer
 BGMn va en 0xB000 (SF 0x1AB0, n por fase con la tabla SF 0x1AD0): 0xB000 tabla de piezas (palabra por pieza, 0xB000
 = ninguna; SF 0x0259 la toca con HL = [0xB000 + 2A]); 0xB080 la de efectos (SF 0x026E).
 
+A.COM (512 B, ningun fichero lo nombra) es una pieza suelta, sin tabla: tres palabras (desplazamientos de sus tres
+canales) y la partitura, en el formato de las de BGMn. Se pone en 0xA000 y la entrada 0 de la tabla apunta a ella.
+
 EL BUCLE: se guarda cada cuadro la memoria que escribe el motor (sus variables); cuando vuelve a un estado ya
 visto, la pieza se repite desde alli para siempre (sin las cuentas de 0xCFF0..0xCFFF). Una pieza acaba cuando el motor deja de escribir en el PSG.
 
@@ -32,8 +35,13 @@ SIN_CONTAR = {CANALES + PASO_CANAL * k + VUELTAS for k in range(6)}
 CONTADORES = 0xCFF0     # 0xCFF0..0xCFFF: 16 cuentas de cuadros que el tic sube para el juego (SF 0x02F5...), no musica
 
 
+SUELTA = 0xA000
+
+
 def tabla(nombre):
     """[(pieza, direccion)] de la tabla de 0xB000 (16 palabras), sin las vacias (0xB000)."""
+    if nombre == "A.COM":
+        return [(0, SUELTA)]
     x = D.ficheros()[nombre]
     w = lambda o: x[o] | x[o + 1] << 8   # noqa: E731
     return [(k, w(2 * k)) for k in range(16) if w(2 * k) != ORG_PIEZAS]
@@ -45,8 +53,14 @@ class Motor:
         self.m = m = Maquina()
         for i, b in enumerate(fs["PSG.COM"]):
             m._escribir(ORG_MOTOR + i, b)
-        for i, b in enumerate(fs[nombre]):
-            m._escribir(ORG_PIEZAS + i, b)
+        if nombre == "A.COM":                       # pieza suelta: en 0xA000, la entrada 0 de la tabla a ella
+            for i, b in enumerate(fs[nombre]):
+                m._escribir(SUELTA + i, b)
+            m._escribir(ORG_PIEZAS, SUELTA & 0xFF)
+            m._escribir(ORG_PIEZAS + 1, SUELTA >> 8)
+        else:
+            for i, b in enumerate(fs[nombre]):
+                m._escribir(ORG_PIEZAS + i, b)
         m._vista_todo()
         self.escritas = set()
         orig = m._escribir

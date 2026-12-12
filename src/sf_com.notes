@@ -2393,44 +2393,44 @@ L 0x444A dir_abajo  El destino por debajo
 C 0x444B dy / 4
 C 0x4450 dx mayor
 C 0x4453 a la izquierda o la derecha
-L 0x4459 dir_12  Casi horizontal: 12
+L 0x4459 angulo_12  Casi horizontal: 12
 L 0x445C dir_arriba  El destino por encima
 C 0x445D dy / 4
 C 0x4461 dx mayor
 C 0x4464 a la izquierda o la derecha
-L 0x446A dir_4  Casi horizontal: 4
+L 0x446A angulo_horizontal  Casi horizontal: 4
 L 0x446D dir_cuadrante1
 C 0x446E dx / 4
 C 0x4472 dy mayor: vertical
 C 0x4476 dx x 1,5
 C 0x447D dy x 1,5
-L 0x4486 dir_0  0
-L 0x4489 dir_13  13
-L 0x448C dir_15  15
+L 0x4486 angulo_0  0
+L 0x4489 angulo_13  13
+L 0x448C angulo_15  15
 L 0x448F dir_cuadrante2
 C 0x4490 dx / 4
 C 0x4494 vertical
 C 0x4498 dx x 1,5
 C 0x449F dy x 1,5
-L 0x44A8 dir_8  8
-L 0x44AB dir_11  11
-L 0x44AE dir_9  9
+L 0x44A8 angulo_8  8
+L 0x44AB angulo_11  11
+L 0x44AE angulo_9  9
 L 0x44B1 dir_cuadrante3
 C 0x44B2 dx / 4
 C 0x44B6 vertical
 C 0x44BA dx x 1,5
 C 0x44C1 dy x 1,5
-L 0x44CA dir_0b  0
-L 0x44CD dir_3  3
-L 0x44D0 dir_1  1
+L 0x44CA angulo_0_b  0
+L 0x44CD angulo_3  3
+L 0x44D0 angulo_1  1
 L 0x44D3 dir_cuadrante4
 C 0x44D4 dx / 4
 C 0x44D8 vertical
 C 0x44DC dx x 1,5
 C 0x44E3 dy x 1,5
-L 0x44EC dir_8b  8
-L 0x44EF dir_5  5
-L 0x44F2 dir_7  7
+L 0x44EC angulo_8_b  8
+L 0x44EF angulo_5  5
+L 0x44F2 angulo_7  7
 B 0x43DE Sin uso: direccion de los companeros a la nave
 L 0x44F5 borde  A = 0 dentro; 1 fuera por Y, 2 por X, 3 por los dos (la nave contra los bordes de la pantalla)
 C 0x44F5 X e Y
@@ -2596,7 +2596,7 @@ C 0x47D4 el primer companero
 L 0x47DB arma4
 C 0x47DB la 4
 C 0x47DF el segundo companero
-L 0x47E4 arma_marcador
+L 0x47E4 arma_pide_marcador
 C 0x47E4 al marcador
 C 0x47E9 efecto 0x35
 L 0x47EF coge_energia  Energia: cada tres, la energia 0x6989 + 1 (hasta 5)
@@ -2985,3 +2985,1077 @@ C 0x4E1D la casilla
 C 0x4E21 la direccion
 C 0x4E24 la tabla por direccion
 B 0x4E2B Las comprobaciones por direccion
+L 0x4E60 choque_arriba  La casilla de encima de la nave: si es dura (no 0 y menor que 0xFB12), la nave vuelve a donde estaba
+C 0x4E60 la casilla de la nave
+C 0x4E64 la de encima
+C 0x4E65 del mapa
+C 0x4E68 vacia
+C 0x4E6B el limite duro
+C 0x4E6F blanda
+C 0x4E71 sin moverse
+L 0x4E77 choque_no  ret
+B 0x4E78 Las otras direcciones (casillas de delante segun la palanca)
+L 0x500A nave_vuelve  La nave en su posicion de antes + DE; si queda fuera, el borde
+C 0x500A X de antes
+C 0x500D + paso
+C 0x5011 Y de antes
+C 0x5014 + paso
+C 0x5018 dentro
+L 0x5020 aplastada  El scroll empuja a la nave: si esta metida en el fondo, el scroll la arrastra; si con eso sale de la pantalla, muere aplastada (y el scroll se para)
+C 0x5020 la nave
+C 0x5023 no esta
+C 0x5025 muriendo
+C 0x5028 metida en el fondo
+C 0x502B no
+C 0x502C arrastrada por el scroll
+C 0x5031 la nave
+C 0x5035 dentro
+C 0x503B si: nada
+C 0x503C la direccion del scroll
+C 0x5043 la tabla de empujes
+C 0x504A Y de antes
+C 0x504D + empuje
+C 0x5051 X de antes
+C 0x5054 + empuje
+C 0x505E scroll parado
+C 0x5062 musica libre
+C 0x5065 muere
+B 0x506B Empuje por direccion del scroll (dy, dx)
+L 0x507D arrastra  La nave se mueve con el scroll (tabla 0x6B11 por la direccion 0x6377)
+C 0x507D la direccion del scroll
+C 0x5084 la tabla
+C 0x5088 dy
+C 0x508A dx
+C 0x508B X
+C 0x508E + dx
+C 0x5092 Y
+C 0x5095 + dy
+L 0x509A metida  Acarreo si alguna de las cuatro casillas de la nave es dura
+C 0x509A la nave
+C 0x509E en casillas
+C 0x50AA la casilla
+C 0x50AE arriba a la izquierda
+C 0x50B0 del mapa
+C 0x50B3 vacia
+C 0x50B6 el limite duro
+C 0x50BA dura
+L 0x50BB metida2
+C 0x50BF arriba
+C 0x50C0 del mapa
+C 0x50C6 el limite
+C 0x50CA dura
+L 0x50CB metida3
+C 0x50CF a la izquierda
+C 0x50D0 del mapa
+C 0x50D6 el limite
+C 0x50DA dura
+L 0x50DB metida4
+C 0x50DF la suya
+C 0x50E5 el limite
+C 0x50E9 dura
+L 0x50EA libre_fondo  Sin acarreo
+B 0x50EC La casilla de la nave
+L 0x50EE choque_fondo  El objeto contra el mapa segun su tipo
+C 0x50EE no choca
+C 0x50F2 el tipo
+C 0x50F7 de fondo
+C 0x50FC de sprites
+L 0x5102 bala_fondo  Bala de fondo segun su estado (+1D): 0 la bala rompe, 1 nada, 2 mira, 3 nada
+C 0x5102 el estado
+C 0x5105 2
+C 0x5109 3
+C 0x510C 1
+C 0x5110 0
+L 0x5115 bala_mira  La casilla de delante: A = la casilla si es dura
+C 0x5115 X + 1
+C 0x5119 Y + 1
+C 0x511D del mapa
+C 0x5120 vacia
+C 0x5122 el limite duro
+L 0x5128 bala_rompe  La bala en el mapa: si da en una casilla dura, la bala se acaba; si la casilla es rompible (menor que 0xFB13), se borra del mapa
+C 0x5128 X - 0x1F
+C 0x512E Y - 0x1F
+C 0x5134 del mapa
+C 0x5137 vacia
+C 0x5139 el limite duro
+C 0x513D blanda
+C 0x513E el de rompibles
+C 0x5142 no se rompe
+C 0x5144 la casilla
+C 0x5145 a 0: rota
+L 0x5147 bala_acaba  La bala se acaba
+C 0x5148 libre
+C 0x514B sin rayo
+L 0x514F nada4  ret
+L 0x5150 sprite_fondo  Un objeto de sprites contra el mapa: acarreo si toca una casilla dura (si es una bala, +1D 0x40, se acaba)
+C 0x5150 la posicion
+C 0x5156 la casilla
+C 0x5159 del mapa
+C 0x515A vacia
+C 0x515C el limite duro
+C 0x5160 blanda
+C 0x5162 el estado
+C 0x5165 bala
+C 0x5169 se acaba
+C 0x516D choca
+L 0x516F sprite_fondo_no
+B 0x5172 Tabla de rutinas del scroll por direccion
+L 0x51B0 scroll_paso  Con A distinto de 0, avanza el scroll (0xFB1E), la nave aplastada o no; y siempre lo redibuja
+C 0x51B1 sin avanzar
+C 0x51B3 cuanto
+C 0x51B6 avanza
+C 0x51B9 la nave
+L 0x51BC scroll_dibuja
+C 0x51BC el mapa a la pantalla
+C 0x51BF los objetos de fondo
+L 0x51C3 objetos_fondo  Salta a 0x51E3 (lo de 0x51C5 no se usa)
+B 0x51C5 Sin uso: copiaba la pantalla por filas
+L 0x51E3 objetos_fondo2  Copia el mapa visible (0xA400) a la pantalla de trabajo (0xA000) y encima pinta los objetos de fondo (los 32 desde 0x6544)
+C 0x51E3 de 0xA400
+C 0x51E6 a 0xA000
+C 0x51EA 0x2C0 bytes
+C 0x51F0 los objetos
+C 0x51F4 32
+L 0x51F9 objetos_fondo_bucle
+C 0x51F9 el tipo
+C 0x51FE de fondo
+C 0x5202 siempre se ve
+C 0x5208 parpadea
+C 0x520E un cuadro si, otro no
+C 0x5214 la posicion en casillas
+C 0x5215 Y - 0x20
+C 0x521B X - 0x20
+C 0x5221 el cuadro
+C 0x5228 el tipo
+C 0x522B por detras del fondo
+C 0x522F pinta encima
+L 0x5234 pinta_detras  Pinta detras (solo donde el fondo esta vacio o es blando)
+L 0x5237 objetos_fondo_sig  El siguiente; al acabar, la pantalla de trabajo a la VRAM (nombres en 0x1800)
+C 0x5237 el siguiente
+C 0x523C cuantos
+C 0x5242 la pantalla de trabajo
+C 0x5245 a los nombres
+C 0x5248 0x2C0 bytes
+B 0x5252 Cuantos quedan
+L 0x5253 paso_scroll  BC, DE = el paso de la direccion A (tabla 0x5264: X e Y, -1, 0 o 1)
+C 0x5253 la tabla
+C 0x5256 x4
+C 0x525C dx
+C 0x5260 dy
+B 0x5264 Pasos del scroll por direccion (0 parado, luego las ocho)
+L 0x5288 mueve_scroll  La posicion del scroll en el mapa: 0xFB1A + BC (X) y 0xFB1C + DE (Y)
+C 0x5288 X
+C 0x528B + dx
+C 0x528F Y
+C 0x5292 + dy
+L 0x5297 avanza_scroll  Un paso del scroll: lee la orden del guion de scroll (0x6364; repeticiones con 0x6366), mueve la ventana, redibuja lo que entra, arrastra los objetos pegados al mapa y mira la cronologia
+C 0x5297 repitiendo
+C 0x529A la repeticion
+L 0x529E scroll_orden
+C 0x529E el guion de scroll
+C 0x52A1 la orden
+C 0x52A2 tabla de ordenes de scroll
+C 0x52A8 la direccion que devuelve
+C 0x52AB su paso
+C 0x52AE la posicion
+C 0x52B1 la direccion
+C 0x52B4 corre la ventana y pinta lo nuevo
+C 0x52B7 la cronologia
+C 0x52BB orden de salto: la direccion nueva del guion
+C 0x52C2 alli
+C 0x52C7 la orden de alli
+L 0x52CA scroll_repite  Repeticion del guion de scroll: 0x6366 vueltas desde 0x5301
+C 0x52CA cuantas quedan
+C 0x52CD empieza
+C 0x52D0 la ultima
+C 0x52D3 una menos
+C 0x52D6 vuelve al principio
+L 0x52E0 scroll_repite_fin  La ultima: sigue detras
+C 0x52E3 el principio
+C 0x52E6 + 1
+L 0x52EE scroll_repite_empieza  Empieza: las veces y el principio
+C 0x52EE la orden
+C 0x52F2 las veces
+C 0x52F7 sigue
+C 0x52FA el principio
+B 0x5301 El principio de la repeticion. Detras, las ordenes de scroll (direcciones, salto, repeticion, nacer, animar)
+L 0x5365 scroll_siguiente  0x6364 + 1
+L 0x536D corre_ventana  La ventana visible (0xA400, 32 x 22) se corre segun la direccion (tabla 0x5377) y se pinta la fila o columna que entra; los objetos pegados se mueven
+C 0x536D la tabla por direccion
+C 0x5370 corre y pinta
+C 0x5373 los objetos pegados
+B 0x5377 Tabla por direccion y sus rutinas: corre 0xA400 con ldir/lddr y pinta la fila de abajo (0x5496), de arriba (0x54E9), la columna de la izquierda (0x5530) o de la derecha (0x5582)
+L 0x544C pegados  Los objetos con +0 bit 7 (pegados al mapa, 27 desde 0x6544) se mueven al reves que el scroll
+C 0x544C los objetos
+C 0x5450 27
+L 0x545C pegados_bucle
+C 0x545C pegado al mapa
+C 0x5461 se mueve
+C 0x5464 el siguiente
+C 0x546D cuantos
+L 0x5474 pegado  El paso contrario al scroll: en casillas (tabla 0x6AFF) o en pixeles (0x6B11)
+C 0x5474 el tipo
+C 0x5479 de fondo
+C 0x547D pixeles
+L 0x5482 pegado_casillas  En casillas
+L 0x5485 pegado_paso
+C 0x5485 la direccion del scroll
+C 0x548C el paso
+C 0x548D dy
+C 0x548F dx
+C 0x5491 se mueve
+B 0x5471 El paso y la cuenta
+L 0x5496 fila_abajo  Pinta en la ventana la fila de abajo, leyendo el mapa en la posicion del scroll
+C 0x5497 la ventana
+C 0x549A + 0x2A0: la fila 21
+C 0x549E 32 casillas
+C 0x54A1 la posicion del scroll
+C 0x54A9 22 filas
+C 0x54AE - 1
+C 0x54AF + Y
+C 0x54B1 tamano del bloque
+C 0x54B4 en bloques y dentro del bloque
+C 0x54B7 el bloque
+C 0x54BB y dentro
+L 0x54BF fila_abajo_bloque
+C 0x54BF el bloque del mapa
+C 0x54C2 su numero
+C 0x54C5 dentro
+C 0x54C9 la casilla del bloque
+C 0x54D0 ancho del bloque
+C 0x54D3 - columna
+L 0x54D5 fila_abajo_casilla
+C 0x54D5 la casilla
+C 0x54D8 a la ventana
+C 0x54DA cuantas faltan
+C 0x54DC hecha
+C 0x54DD hasta el final del bloque
+C 0x54DF el bloque siguiente
+C 0x54E3 columna 0
+L 0x54E9 fila_arriba  La fila de arriba
+C 0x54EA la ventana
+C 0x54ED 32 casillas
+C 0x54F0 la posicion del scroll
+C 0x54F8 tamano del bloque
+C 0x54FB en bloques
+L 0x5506 fila_arriba_bloque
+C 0x5506 el bloque
+C 0x5509 su numero
+C 0x550C dentro
+C 0x5513 ancho
+L 0x551C fila_arriba_casilla
+C 0x551C la casilla
+C 0x551F a la ventana
+C 0x5523 hecha
+C 0x5524 hasta el final del bloque
+C 0x5526 el siguiente
+L 0x5530 columna_izquierda  La columna de la izquierda
+C 0x5531 la ventana
+C 0x5534 32 de paso
+C 0x553C la posicion
+C 0x5544 tamano del bloque
+C 0x5547 en bloques
+L 0x5552 columna_izq_bloque
+C 0x5552 el bloque
+C 0x5555 su numero
+C 0x5558 dentro
+C 0x5563 alto
+L 0x5568 columna_izq_casilla
+C 0x5568 la casilla
+C 0x5569 la de abajo en el bloque
+C 0x5570 a la ventana
+C 0x5572 la de abajo
+C 0x5575 hecha
+C 0x5576 hasta el final del bloque
+C 0x5578 el siguiente hacia abajo
+L 0x5582 columna_derecha  La columna de la derecha
+C 0x5583 la ventana
+C 0x558C - 1: la ultima columna
+C 0x558E 32 de paso
+C 0x5596 la posicion
+C 0x559A 32 columnas
+C 0x55A0 + X
+C 0x55A7 tamano del bloque
+C 0x55AA en bloques
+L 0x55B5 columna_der_bloque
+C 0x55B5 el bloque
+C 0x55B8 su numero
+C 0x55BB dentro
+C 0x55C6 alto
+L 0x55CB columna_der_casilla
+C 0x55CB la casilla
+C 0x55CC la de abajo
+C 0x55D4 a la ventana
+C 0x55D8 hecha
+C 0x55D9 hasta el final del bloque
+C 0x55DB el siguiente
+B 0x55E5 El bloque (0x55E5) y la casilla dentro (0x55E7)
+L 0x55E9 mapa_fase  0x0121: lee la cabecera del STG (0x7000), el tamano de un bloque y pinta la ventana entera
+C 0x55E9 la cabecera
+C 0x55EC ancho x alto del bloque
+C 0x55F0 = bytes por bloque
+C 0x55F3 0x565A
+C 0x55F7 sin repeticion de scroll
+C 0x55FA la ventana entera
+L 0x55FE cabecera  La cabecera del STG ([0x7000]): 0x5656, cronologia (0x6542), guion de scroll (0x6364), disposicion del mapa (0x5660), bloques (0x5658), posicion de salida en bloques (0x5662), alto y ancho del mapa (0x565E), tamano del bloque (0x565C); la posicion del scroll y el scroll en marcha
+C 0x55FE el puntero a la cabecera
+C 0x5605 1: 0x5656
+C 0x560D 2: la cronologia
+C 0x5615 3: el guion de scroll
+C 0x561D 4: la disposicion del mapa
+C 0x5625 5: los bloques (MAPn)
+C 0x562D 6: el bloque de salida
+C 0x5635 7: alto y ancho en bloques
+C 0x563D 8: alto y ancho de un bloque
+C 0x5645 la posicion en casillas
+C 0x5648 X
+C 0x564C Y
+B 0x5656 Lo que se lee de la cabecera, y el recorrido de la ventana
+L 0x566B salida  BC = X y DE = Y de salida en casillas (bloque x tamano)
+C 0x566D columna del bloque
+C 0x566E x ancho
+C 0x5676 fila del bloque
+C 0x5677 x alto
+L 0x5680 en_bloques  La posicion BC, DE (casillas) partida en bloque (D, E) y dentro del bloque (B, C)
+C 0x5684 X
+C 0x5686 / ancho del bloque
+C 0x568A bloque
+C 0x568E dentro
+C 0x5694 Y
+C 0x5697 / alto
+C 0x569A dentro
+L 0x56A4 ventana_entera  Pinta la ventana 32 x 22 entera desde el bloque de salida
+C 0x56A4 casilla de la ventana
+C 0x56AF el bloque
+C 0x56B5 hasta 31, 21
+C 0x56BD sin cambio de bloque
+L 0x56C1 ventana_bloque
+C 0x56C1 el bloque
+C 0x56C4 su numero
+C 0x56C7 desde 0, 0
+C 0x56CA su casilla
+C 0x56CD ancho y alto
+L 0x56D1 ventana_fila
+C 0x56D5 en la ventana
+L 0x56D8 ventana_casilla
+C 0x56D8 copia
+C 0x56DC la ultima
+C 0x56E2 hecho
+C 0x56E3 la columna siguiente
+C 0x56E4 32
+C 0x56EB salta de bloque
+L 0x56F2 ventana_columna
+C 0x56F2 hasta el final del bloque
+L 0x56F5 ventana_bajar
+C 0x56FA la fila siguiente
+C 0x56FB 22
+C 0x5700 acabado
+C 0x5702 ancho del bloque
+C 0x5706 filas del bloque
+L 0x5709 ventana_otro_bloque
+C 0x5709 bloque a la derecha
+C 0x570F el de abajo
+L 0x5730 ventana_derecha  El bloque de la derecha
+L 0x5745 bloque_en  A = el bloque de la fila L, columna H de la disposicion (fila x ancho + columna + 0x5660)
+C 0x5746 fila
+C 0x5749 ancho del mapa
+C 0x574F x fila
+C 0x5753 + columna
+C 0x5757 la disposicion
+C 0x575C el bloque
+L 0x575E casilla_en  HL = la casilla de la fila B, columna C del bloque A (bloques en 0x5658, 0x565A bytes cada uno)
+C 0x575F el bloque
+C 0x5762 x bytes por bloque
+C 0x5769 los bloques
+C 0x576F + columna
+C 0x5774 ancho del bloque
+C 0x577C x fila
+L 0x5782 scroll_vram  0x6371 = posicion del scroll en la VRAM (Y x ancho + X + base)
+C 0x5782 Y
+C 0x5786 ancho
+C 0x578D + X
+C 0x5792 + base
+B 0x579B Sin uso: otras conversiones casilla -> direccion
+L 0x57CB casilla_pixeles  DE = la casilla de la ventana (0xA400) en los pixeles E (Y) y D (X)
+C 0x57CB Y / 8 x 32
+C 0x57D3 X / 8
+C 0x57DD la ventana
+L 0x57E3 vram_de  DE = 0x1800 (nombres) + fila E x 32 + columna D (tabla 0x6378)
+C 0x57E8 x2
+C 0x57E9 tabla de filas
+C 0x57ED la fila
+C 0x57F3 + columna
+L 0x57F7 trabajo_de  DE = la casilla de la pantalla de trabajo 0xA000 (tabla 0x63A8)
+C 0x57FC x2
+C 0x57FD tabla de filas
+C 0x5807 + columna
+L 0x580B ventana_de  DE = la casilla de la ventana 0xA400 (tabla 0x63D8)
+C 0x5810 x2
+C 0x5811 tabla de filas
+C 0x581B + columna
+B 0x581F Sin uso: copiaba un cuadro a la ventana
+L 0x585D casilla  A = la casilla de la ventana en la columna D, fila E (fuera: 1, dura)
+C 0x585D columna
+C 0x585E fuera por la derecha
+C 0x5862 fila
+C 0x5863 fuera por abajo
+C 0x5867 la direccion
+C 0x586A la casilla
+L 0x586C casilla_fuera  Fuera: 1
+L 0x5873 pinta_cuadro  Pinta un cuadro de patrones (filas, columnas, dy, dx, -, patrones; 0 transparente) en la pantalla de trabajo, en la casilla E, D; recorta por debajo de la fila 24 y la columna 32
+C 0x5873 filas y columnas
+C 0x5877 guardadas
+C 0x587B dy
+C 0x587D + fila
+C 0x5881 dx
+C 0x5883 + columna
+C 0x5887 los patrones
+C 0x588B primera casilla por calcular
+C 0x588E la casilla
+L 0x5893 pinta_fila
+C 0x5893 los patrones
+C 0x5896 filas y columnas
+C 0x589A columnas
+C 0x589E la fila
+C 0x58A1 fuera por abajo
+C 0x58A5 se salta la fila
+L 0x58AB pinta_columna
+C 0x58AC la columna
+C 0x58AE fuera por la derecha
+C 0x58B2 ya calculada
+C 0x58B7 la direccion en la pantalla de trabajo
+C 0x58C1 calculada
+L 0x58C3 pinta_patron
+C 0x58C4 el patron
+C 0x58C5 0: transparente
+C 0x58C8 (ld i,a / ld a,i: resto)
+C 0x58CC pintado
+L 0x58CD pinta_siguiente
+C 0x58CD la siguiente
+C 0x58D0 columna + 1
+C 0x58D2 columnas
+L 0x58D4 pinta_fila_fin
+C 0x58D7 guardado
+C 0x58DA filas
+C 0x58E0 la columna de nuevo
+C 0x58E4 la fila siguiente
+L 0x58E8 pinta_detras_cuadro  Igual, pero por detras: solo pinta donde la ventana tiene 0 o una casilla por encima de 0xFB11 (las de delante quedan)
+C 0x58E8 filas y columnas
+C 0x58F0 dy
+C 0x58F6 dx
+C 0x58FC los patrones
+L 0x5908 detras_fila
+C 0x590F el limite de delante
+C 0x5914 la fila
+C 0x5917 fuera por abajo
+L 0x5921 detras_columna
+C 0x5922 la columna
+C 0x5925 fuera
+C 0x592A ya calculada
+C 0x5931 la direccion
+L 0x593A detras_patron
+C 0x593B el patron
+C 0x593C transparente
+C 0x5941 la ventana (0x400 mas alla)
+C 0x5943 lo que hay
+C 0x5946 vacio: se pinta
+C 0x5949 delante: no
+L 0x594C detras_pinta
+L 0x594F detras_siguiente
+L 0x5953 detras_fila_fin
+B 0x5966 Fila y columna de pintado
+L 0x596C limites_fase  Los limites de la fase: 0xFB11 (delante), 0xFB12 (duro) y 0xFB13 (rompible) de las tablas 0x59AF/0x59B4/0x59B9; y las tres tablas de filas (nombres, trabajo y ventana)
+C 0x596C la fase
+C 0x5973 delante
+C 0x597B duro
+C 0x5983 rompible (0 en las cinco: nada se rompe)
+C 0x598B 24 filas
+C 0x598D los nombres
+C 0x5990 tabla 0x6378
+C 0x5996 24 filas
+C 0x5998 la pantalla de trabajo
+C 0x599C tabla 0x63A8
+C 0x59A2 24 filas
+C 0x59A4 la ventana
+C 0x59A8 tabla 0x63D8
+B 0x59AF Limites por fase: delante (0xE9, 0xEC, 0xEC, 0xF6, 0xF7), duro (lo mismo) y rompible (todo 0)
+L 0x59BE pantalla_limpia  0x011B: la pantalla de trabajo (0x300 bytes) a 0 y a los nombres
+C 0x59BE la pantalla de trabajo
+C 0x59C3 0x300 bytes
+C 0x59CB y a la VRAM
+C 0x59CE los nombres
+L 0x59DA tabla_filas  B direcciones de fila (cada 32) desde DE en la tabla HL
+C 0x59DA la base
+C 0x59DE la tabla
+C 0x59E1 fila 0
+L 0x59E4 tabla_filas_bucle
+C 0x59E5 + base
+C 0x59EE guardada
+C 0x59F6 32 mas
+B 0x59FD Plantillas de objetos (17 bytes: tipo, guion, X, Y, ..., cuadro, espera...) y guiones de SF (la nave, balas, companeros, explosiones, objetos)
+C 0x0100 a prepara
+C 0x0103 a variables_int
+C 0x0106 al juego
+C 0x0109 a prepara
+C 0x010C paso de paleta
+C 0x010F la palanca
+C 0x0112 el teclado
+C 0x0115 vuelve a empezar
+C 0x0118 la nave
+C 0x011B pantalla limpia
+C 0x011E la ventana entera
+C 0x0121 mapa y scroll
+C 0x0124 paleta poco a poco
+C 0x0127 libre
+C 0x012A libre
+C 0x012D libre
+C 0x0130 libre
+C 0x0133 libre
+C 0x0136 libre
+C 0x0139 direccion a la nave
+C 0x013C libre
+C 0x0144 nada
+C 0x0166 la fase
+C 0x01AF SCREEN 2
+C 0x0326 (salto inutil)
+C 0x033A pinta el arma
+C 0x052E pedido
+C 0x0533 la barra
+C 0x0536 hecho
+C 0x053B pedido
+C 0x0540 la energia
+C 0x0543 hecho
+C 0x054B pedido
+C 0x054D lo que da la velocidad
+C 0x0550 al marcador
+C 0x0553 hecho
+C 0x0576 pedido
+C 0x0578 dos letras
+C 0x057B el nombre
+C 0x057E la cadencia
+C 0x0581 hecho
+C 0x06A7 pide el companero 1
+C 0x06AD pide el companero 2
+C 0x0784 25
+C 0x141A fase 1
+C 0x141F continua
+C 0x1432 aun no
+C 0x1436 fase 3
+C 0x143B continua
+C 0x1440 aun no
+C 0x1444 fase 4
+C 0x1449 continua
+C 0x144E aun no
+C 0x1452 fase 5
+C 0x1457 continua
+C 0x1534 48 vueltas
+C 0x1537 una menos
+C 0x153A hasta 0
+C 0x1753 si
+C 0x1755 no
+C 0x1764 cargar del disco
+C 0x1AC3 la misma fase
+C 0x1AC8 (igual)
+C 0x1B08 la SAT de SCREEN 4
+C 0x1B3F energia
+C 0x1B42 arma
+C 0x1B45 barra
+C 0x1B48 velocidad
+C 0x1B4C sin muerte pendiente
+C 0x1B50 sin fundido
+C 0x1B7C la SAT de SCREEN 4
+C 0x1B7F la SAT
+C 0x1E06 0x200 vueltas
+C 0x1E0A espera
+C 0x1E0D una menos
+C 0x1E10 hasta 0
+C 0x20E3 guarda A
+C 0x21E0 nada
+C 0x224C sin cache
+C 0x224D acarreo
+C 0x225B sin cache
+C 0x225C acarreo
+C 0x2276 un byte
+C 0x2278 uno menos
+C 0x227B quedan
+C 0x2285 un byte
+C 0x2287 uno menos
+C 0x228A quedan
+C 0x22B2 leer
+C 0x25C3 parado
+C 0x25C9 parado
+C 0x25CF parado
+C 0x25D5 parado
+C 0x2652 el cuadro
+C 0x26AC el cuadro
+C 0x2706 el cuadro
+C 0x2760 el cuadro
+C 0x2763 hecho
+C 0x2CB8 un paso arriba
+C 0x2CD2 un paso arriba
+C 0x2CE7 un paso arriba
+C 0x2D08 de golpe
+C 0x2D09 la paleta
+C 0x2D55 suma
+C 0x2D57 devuelve los registros
+C 0x2D68 HL = 0
+C 0x2D9C 16 bits
+C 0x2E30 guarda HL
+C 0x2E31 GTSTCK
+C 0x2E34 la direccion de la BIOS
+C 0x2E37 llamada
+C 0x2E3C guarda HL
+C 0x2E3D GTTRIG
+C 0x2E40 la direccion de la BIOS
+C 0x2E43 llamada
+C 0x2EB1 izquierda
+C 0x2EB3 con los botones
+C 0x2EB4 las filas
+C 0x2EB9 arriba
+C 0x2EBB con los botones
+C 0x2EBC las filas
+C 0x2EC1 abajo
+C 0x2EC3 con los botones
+C 0x2EC4 las filas
+C 0x2EC9 derecha
+C 0x2ECB con los botones
+C 0x2ECC las filas
+C 0x2ED1 abajo y derecha
+C 0x2ED3 con los botones
+C 0x2ED4 las filas
+C 0x2ED9 arriba y derecha
+C 0x2EDB con los botones
+C 0x2EDC las filas
+C 0x2EE1 arriba e izquierda
+C 0x2EE3 con los botones
+C 0x2EE4 las filas
+C 0x2EE9 abajo e izquierda
+C 0x2EEB con los botones
+C 0x2EEC las filas
+C 0x2F3D la tabla
+C 0x2F40 segun el borde
+C 0x2F54 X de antes
+C 0x2F57 a X
+C 0x30F4 espera
+C 0x30F9 256 vueltas
+C 0x30FC la entrada siguiente
+C 0x316C acarreo
+C 0x3266 nada
+C 0x3278 direccion 6
+C 0x327D nada
+C 0x3700 tabla de los de sprites
+C 0x3760 la 0
+C 0x3765 la 1
+C 0x376A la 2
+C 0x376F la 3
+C 0x3784 el 0
+C 0x3789 el 1
+C 0x378E el 2
+C 0x3AB0 el numero
+C 0x3AB4 x2
+C 0x3AB9 el objeto
+C 0x3ABE pone el bit
+C 0x3B2F SET 3
+C 0x3B38 SET 6
+C 0x3B3B SET 7
+C 0x3B5A RES 4
+C 0x3B5D RES 5
+C 0x3B60 RES 6
+C 0x3B63 RES 7
+C 0x3BDE a donde
+C 0x3BDF salta
+C 0x3BE3 sigue
+C 0x3BFB a donde
+C 0x3BFC salta
+C 0x3DF6 salta el parametro
+C 0x3E16 la orden siguiente
+C 0x3E2F salta el parametro
+C 0x3E32 espera
+C 0x3E61 cuenta a 0
+C 0x3E64 salta el parametro
+C 0x3E93 salta la direccion
+C 0x3EA6 salta la direccion
+C 0x3EC7 cuenta 0
+C 0x3ECA el principio
+C 0x3ED0 al puntero
+C 0x3ED6 sigue
+C 0x3FBF Y + dy
+C 0x3FC4 X + dx
+C 0x3FD3 6 bytes
+C 0x3FD7 sigue
+C 0x402F este objeto
+C 0x404E dy al reves
+C 0x4052 se mueve
+C 0x4055 dx al reves
+C 0x4059 se mueve
+C 0x405C dy al reves
+C 0x4060 dx al reves
+C 0x4064 se mueve
+C 0x42C5 Y + dy
+C 0x42CA X + dx
+C 0x42E2 7 bytes
+C 0x42E6 sigue
+C 0x42E9 deshace la pila
+C 0x42EE sigue
+C 0x42F2 8 bytes
+C 0x42F6 sigue
+C 0x431D Y + dy
+C 0x4322 X + dx
+C 0x4437 nada
+C 0x4459 12
+C 0x446A 4
+C 0x4486 0
+C 0x4489 13
+C 0x448C 15
+C 0x44A8 8
+C 0x44AB 11
+C 0x44AE 9
+C 0x44CA 0
+C 0x44CD 3
+C 0x44D0 1
+C 0x44EC 8
+C 0x44EF 5
+C 0x44F2 7
+C 0x4529 fuera por X
+C 0x4565 lo juntado
+C 0x457C fuera por Y
+C 0x4589 fuera por X
+C 0x458D lo juntado
+C 0x45A4 fuera por Y
+C 0x45B1 fuera por X
+C 0x45B5 lo juntado
+C 0x45CC fuera por Y
+C 0x45D9 fuera por X
+C 0x45DD lo juntado
+C 0x46CB borrado
+C 0x4812 todos
+C 0x4835 el siguiente
+C 0x4839 20
+C 0x4899 acarreo
+C 0x4AC7 de 40 en 40
+C 0x4ACA cuantos
+C 0x4B13 de 40 en 40
+C 0x4B16 cuantos
+C 0x4DC0 se tocan
+C 0x4DC2 no
+C 0x4E06 se tocan
+C 0x4E09 no
+C 0x4E0B no
+C 0x4E48 la casilla de la nave
+C 0x4E4C arriba a la izquierda
+C 0x4E4E del mapa
+C 0x4E52 vacia
+C 0x4E54 el limite duro
+C 0x4E5A sin moverse
+C 0x4E77 nada
+C 0x50EA no
+C 0x514F nada
+C 0x516F no choca
+C 0x51C3 a 0x51E3
+C 0x5234 por detras
+C 0x5303 la siguiente orden
+C 0x5341 la orden de animar
+C 0x5346 6 bytes
+C 0x534E el animador
+C 0x5352 la siguiente orden
+C 0x5365 el guion de scroll
+C 0x5368 + 1
+C 0x5389 parado
+C 0x538A arriba: la ventana sube
+C 0x539A la fila de abajo
+C 0x539E arriba e izquierda
+C 0x53AF la fila de abajo
+C 0x53B2 la columna de la izquierda
+C 0x53B6 a la izquierda: la ventana se corre
+C 0x53CA hacia atras
+C 0x53CC la columna de la izquierda
+C 0x53ED abajo: la ventana baja
+C 0x5401 hacia atras
+C 0x5403 la fila de arriba
+C 0x5407 abajo y derecha
+C 0x541D la fila de arriba
+C 0x5420 la columna de la derecha
+C 0x5424 a la derecha
+C 0x542F corre
+C 0x5431 la columna de la derecha
+C 0x5435 arriba y derecha
+C 0x5445 la fila de abajo
+C 0x5448 la columna de la derecha
+C 0x5482 la tabla en casillas
+C 0x5730 el bloque siguiente
+C 0x5734 la columna
+C 0x573D de nuevo
+C 0x5742 sigue
+C 0x586C un 1
+C 0x586F dura
+C 0x594C el patron
+C 0x594E pintado
+C 0x594F el siguiente
+C 0x5951 columnas
+C 0x5953 primera casilla por calcular
+C 0x5956 guardado
+C 0x5959 filas
+C 0x595F la columna de nuevo
+C 0x5964 la fila siguiente
+C 0x5CD6 el guion de los companeros
+C 0x5CD9 companero 1
+C 0x5CDC companero 2
+C 0x5CDF estado 2
+C 0x5CE7 cuentas a 0
+C 0x1869 desde VRAM 0x04000
+C 0x186C 0x2000 bytes
+C 0x186F HL = origen, DE = destino
+C 0x1870 pagina baja de la VRAM
+C 0x1874 a 0x9000
+C 0x1877 desde VRAM 0x06000
+C 0x187A 0x1000 bytes
+C 0x187D HL = origen, DE = destino
+C 0x187E pagina baja de la VRAM
+C 0x1882 a 0xA000
+C 0x1885 desde VRAM 0x07000
+C 0x1888 0x1000 bytes
+C 0x188B HL = origen, DE = destino
+C 0x188C pagina baja de la VRAM
+C 0x18E8 desde VRAM 0x08000
+C 0x18EB 0x2000 bytes
+C 0x18EE HL = origen, DE = destino
+C 0x18EF pagina baja de la VRAM
+C 0x18F3 a 0x9000
+C 0x18F6 desde VRAM 0x0A000
+C 0x18F9 0x1000 bytes
+C 0x18FC HL = origen, DE = destino
+C 0x18FD pagina baja de la VRAM
+C 0x1901 a 0xA000
+C 0x1904 desde VRAM 0x0B000
+C 0x1907 0x1000 bytes
+C 0x190A HL = origen, DE = destino
+C 0x190B pagina baja de la VRAM
+C 0x1967 desde VRAM 0x0C000
+C 0x196A 0x2000 bytes
+C 0x196D HL = origen, DE = destino
+C 0x196E pagina baja de la VRAM
+C 0x1972 a 0x9000
+C 0x1975 desde VRAM 0x0E000
+C 0x1978 0x1000 bytes
+C 0x197B HL = origen, DE = destino
+C 0x197C pagina baja de la VRAM
+C 0x1980 a 0xA000
+C 0x1983 desde VRAM 0x0F000
+C 0x1986 0x1000 bytes
+C 0x1989 HL = origen, DE = destino
+C 0x198A pagina baja de la VRAM
+C 0x19A3 nombre en 0x2057
+C 0x19A9 desde el bufer
+C 0x19AF 0x800 bytes
+C 0x19B2 VRAM 0x1xxxx
+C 0x19BA nombre en 0x205D
+C 0x19C0 desde el bufer
+C 0x19C6 0x800 bytes
+C 0x19C9 VRAM 0x1xxxx
+C 0x19D1 nombre en 0x2063
+C 0x19D7 desde el bufer
+C 0x19DD 0x800 bytes
+C 0x19E0 VRAM 0x1xxxx
+C 0x19E8 nombre en 0x2069
+C 0x19EE desde el bufer
+C 0x19F4 0x800 bytes
+C 0x19F7 VRAM 0x1xxxx
+C 0x19FF nombre en 0x206F
+C 0x1A05 desde el bufer
+C 0x1A0B 0x800 bytes
+C 0x1A0E VRAM 0x1xxxx
+C 0x1A16 nombre en 0x2075
+C 0x1A1C desde el bufer
+C 0x1A22 0x800 bytes
+C 0x1A25 VRAM 0x1xxxx
+C 0x1A2D nombre en 0x207B
+C 0x1A33 desde el bufer
+C 0x1A39 0x800 bytes
+C 0x1A3C VRAM 0x1xxxx
+C 0x1A44 nombre en 0x2081
+C 0x1A4A desde el bufer
+C 0x1A50 0x800 bytes
+C 0x1A53 VRAM 0x1xxxx
+C 0x1A5B nombre en 0x204B
+C 0x1A61 desde el bufer
+C 0x1A67 0x800 bytes
+C 0x1A6A VRAM 0x1xxxx
+C 0x1A72 nombre en 0x2051
+C 0x1A78 desde el bufer
+C 0x1A7E 0x800 bytes
+C 0x1A81 VRAM 0x1xxxx
+C 0x1A86 el MAP de la cache
+C 0x1A89 VRAM 0xA000 -> RAM 0x9000
+C 0x1A94 y el PAT
+C 0x1A97 VRAM 0xB000 -> RAM 0xA000
+C 0x253A sin interrupciones
+C 0x253C en 0x25E3
+C 0x253F y la cuenta 0x25EA
+C 0x2542 siguiente byte
+C 0x2544 en 0x25E4
+C 0x2547 siguiente byte
+C 0x2549 guarda el puntero
+C 0x254A patron en HL
+C 0x254B parte alta 0
+C 0x254D x2
+C 0x254E x4
+C 0x254F x8
+C 0x2550 direccion en VRAM, 0x25E5
+C 0x2553 el puntero
+C 0x2554 siguiente
+C 0x2556 siguiente
+C 0x2557 alta
+C 0x2558 guardado en 0x25E7
+C 0x255D en 0x25E9
+C 0x2560 interrupciones de nuevo
+C 0x2562 sin interrupciones
+C 0x2564 en 0x25EB
+C 0x2567 y la cuenta 0x25F2
+C 0x256A siguiente byte
+C 0x256C en 0x25EC
+C 0x256F siguiente byte
+C 0x2571 guarda el puntero
+C 0x2572 patron en HL
+C 0x2573 parte alta 0
+C 0x2575 x2
+C 0x2576 x4
+C 0x2577 x8
+C 0x2578 direccion en VRAM, 0x25ED
+C 0x257B el puntero
+C 0x257C siguiente
+C 0x257E siguiente
+C 0x257F alta
+C 0x2580 guardado en 0x25EF
+C 0x2585 en 0x25F1
+C 0x2588 interrupciones de nuevo
+C 0x258A sin interrupciones
+C 0x258C en 0x25F3
+C 0x258F y la cuenta 0x25FA
+C 0x2592 siguiente byte
+C 0x2594 en 0x25F4
+C 0x2597 siguiente byte
+C 0x2599 guarda el puntero
+C 0x259A patron en HL
+C 0x259B parte alta 0
+C 0x259D x2
+C 0x259E x4
+C 0x259F x8
+C 0x25A0 direccion en VRAM, 0x25F5
+C 0x25A3 el puntero
+C 0x25A4 siguiente
+C 0x25A6 siguiente
+C 0x25A7 alta
+C 0x25A8 guardado en 0x25F7
+C 0x25AD en 0x25F9
+C 0x25B0 interrupciones de nuevo
+C 0x1C03 desde 0
+C 0x1C04 x2
+C 0x1C0B la entrada
+C 0x1C0C el nombre de la fase
+C 0x1C17 la fase otra vez
+C 0x1C1B x2
+C 0x1C23 la lista de 5 textos
+C 0x1C26 HL a la lista
+C 0x1C27 primer texto
+C 0x1C2B guarda la lista
+C 0x1C2F 4 letras
+C 0x1C35 segundo texto
+C 0x1C43 tercero
+C 0x1C51 cuarto
+C 0x1C5F quinto
+C 0x1C6E desde 0
+C 0x1C72 interrupciones de nuevo
+C 0x1DB1 guarda el origen
+C 0x1DB6 0x800 bytes
+C 0x1DBC un cuadro
+C 0x1DBF desde el bufer
+C 0x1DC2 origen de la copia
+C 0x1DCB 0x800 bytes
+C 0x1DCE la cuenta
+C 0x1DD7 el origen
+C 0x1DD9 la mitad siguiente
+C 0x1DDD al bufer
+C 0x1DE9 desde el bufer
+C 0x1DF5 0x800 bytes
+C 0x1DFE un cuadro
+C 0x20F7 guarda BC
+C 0x20F8 el registro de estado
+C 0x20F9 puerto del VDP
+C 0x20FF R15
+C 0x2105 BC de vuelta
+C 0x214D guarda HL
+C 0x2153 desde 0
+C 0x2154 x2
+C 0x215B la entrada
+C 0x215C R0 del modo
+C 0x215E sin interrupciones
+C 0x2161 puerto del VDP
+C 0x2167 escribir R0
+C 0x216E interrupciones de nuevo
+C 0x2176 encendida
+C 0x218C sin interrupciones
+C 0x218F puerto del VDP
+C 0x2195 escribir R1
+C 0x219C interrupciones de nuevo
+C 0x21CC sin interrupciones
+C 0x21CF puerto del VDP
+C 0x21D5 escribir R8
+C 0x21DC interrupciones de nuevo
+C 0x220A sin interrupciones
+C 0x220D puerto del VDP
+C 0x2213 escribir R1
+C 0x222C sin interrupciones
+C 0x222F puerto del VDP
+C 0x2235 escribir R1
+C 0x2250 hay 128 KB?
+C 0x2255 no: copia sin cache
+C 0x2258 si: de la VRAM
+C 0x226F DE = cuantos
+C 0x2275 sin interrupciones
+C 0x227E DE = cuantos
+C 0x2284 sin interrupciones
+C 0x248B pagina baja
+C 0x248C la VRAM
+C 0x2490 el bufer
+C 0x2493 cuantos
+C 0x249F + 0x800
+C 0x24B3 + 0x1000
+C 0x24C4 la VRAM
+C 0x24C8 el bufer
+C 0x24CB cuantos
+C 0x24D5 la VRAM
+C 0x24DE el bufer
+C 0x24E1 cuantos
+C 0x24EB la VRAM
+C 0x24F7 el bufer
+C 0x24FB cuantos
+C 0x25FE 0xFF = parado
+C 0x2609 x16
+C 0x2613 el origen
+C 0x2617 el patron
+C 0x261B guardado
+C 0x261C 8 bytes
+C 0x2620 tercio 1
+C 0x2627 + 0x800
+C 0x2632 tercio 2
+C 0x2639 + 0x1000
+C 0x2643 tercio 3
+C 0x2646 cuantos
+C 0x264A el cuadro
+C 0x264D el siguiente
+C 0x264E ultimo?
+C 0x26B2 0xFF?
+C 0x26CF guardado
+C 0x26D0 8 bytes
+C 0x26DB + 0x800
+C 0x26ED + 0x1000
+C 0x270C 0xFF?
+C 0x2729 guardado
+C 0x272A 8 bytes
+C 0x2735 + 0x800
+C 0x2747 + 0x1000
+C 0x2BE4 el sprite
+C 0x2BED HL = su entrada
+C 0x2BF2 el byte de color
+C 0x2BF4 en HL
+C 0x2BFA la entrada

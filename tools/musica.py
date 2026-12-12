@@ -110,7 +110,7 @@ def musicas():
     """[(fichero, pieza, None o (fichero, pieza) de la que es copia)]: las piezas de la tabla 0xB000 de cada BGMn;
     dos piezas son la misma si escriben lo mismo en el PSG."""
     out, vistas = [], {}
-    for nombre in sorted(f for f in D.ficheros() if f.startswith("BGM")):
+    for nombre in sorted(f for f in D.ficheros() if f.startswith("BGM") or f == "A.COM"):
         for k, _a in tabla(nombre):
             cuadros, bucle = Motor(nombre).corre(k, vueltas=1)
             firma = tuple(tuple(c) for c in cuadros)

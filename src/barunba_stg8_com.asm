@@ -13,7 +13,7 @@
 ; DATOS sin identificar  0x7000..0x7ff0  (4080 bytes)
 
 ; ----------------------------------------------------------------------
-; STG8.COM: el guion del final (va en 0x7000 como las demas fases). Es el unico STG con codigo Z80: siete rutinas que el guion llama con JUMP. Dos cambian la cabecera de la fase y vuelven a arrancar el scroll (SF 0x0121), tres cambian la paleta poco a poco (SF 0x0124) y dos llevan la cuenta 0x7C1A
+; STG8.COM: el guion del final (va en 0x7000 como las demas fases). Es el unico STG con codigo Z80: siete rutinas que el guion llama con JUMP. Dos cambian el guion del scroll y el bloque de salida y vuelven a arrancar el scroll (SF 0x0121), tres cambian la paleta poco a poco (SF 0x0124) y dos llevan la cuenta 0x7C1A
 ; ----------------------------------------------------------------------
 DATA_7000:
 	defb 057h,088h,023h,084h,028h,000h,028h,000h,028h,000h,028h,000h,028h,000h,028h,000h	; 7000  W.#.(.(.(.(.(.(.
@@ -330,7 +330,7 @@ DATA_7FFB:
 ; ======================================================================
 
 
-mapa_a:		; La cabecera de la fase (0x8857, la que lee SF 0x55FE) cambia: tercer campo (va a 0x6364) = 0x884C y sexto (va a 0x5662) = 3; y SF 0x0121 la vuelve a leer y arranca el scroll
+mapa_a:		; La cabecera de la fase (0x8857, la que lee SF 0x55FE) cambia: tercer campo (va a 0x6364: el guion del scroll) = 0x884C y sexto (va a 0x5662: el bloque de salida) = 3; y SF 0x0121 la vuelve a leer y arranca el scroll
 	ld hl,00003h		;8227   ; 3
 	ld (08861h),hl		;822a   ; sexto campo de la cabecera
 	ld hl,0884ch		;822d   ; tercer campo: 0x884C

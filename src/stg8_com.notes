@@ -1,11 +1,11 @@
-B 0x7000 STG8.COM: el guion del final (va en 0x7000 como las demas fases). Es el unico STG con codigo Z80: siete rutinas que el guion llama con JUMP. Dos cambian la cabecera de la fase y vuelven a arrancar el scroll (SF 0x0121), tres cambian la paleta poco a poco (SF 0x0124) y dos llevan la cuenta 0x7C1A
+B 0x7000 STG8.COM: el guion del final (va en 0x7000 como las demas fases). Es el unico STG con codigo Z80: siete rutinas que el guion llama con JUMP. Dos cambian el guion del scroll y el bloque de salida y vuelven a arrancar el scroll (SF 0x0121), tres cambian la paleta poco a poco (SF 0x0124) y dos llevan la cuenta 0x7C1A
 L 0x7FF0 cuenta_a_1  0x7C1A = 1
 C 0x7FF0 la cuenta del guion
 C 0x7FF3 a 1
 L 0x7FF6 cuenta_mas  0x7C1A + 1
 C 0x7FF6 la cuenta del guion
 C 0x7FF9 + 1
-L 0x8227 mapa_a  La cabecera de la fase (0x8857, la que lee SF 0x55FE) cambia: tercer campo (va a 0x6364) = 0x884C y sexto (va a 0x5662) = 3; y SF 0x0121 la vuelve a leer y arranca el scroll
+L 0x8227 mapa_a  La cabecera de la fase (0x8857, la que lee SF 0x55FE) cambia: tercer campo (va a 0x6364: el guion del scroll) = 0x884C y sexto (va a 0x5662: el bloque de salida) = 3; y SF 0x0121 la vuelve a leer y arranca el scroll
 C 0x8227 3
 C 0x822A sexto campo de la cabecera
 C 0x822D tercer campo: 0x884C

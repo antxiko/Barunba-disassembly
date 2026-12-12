@@ -5,9 +5,13 @@ partidas con el mando movido a ciegas (arriba/abajo/izquierda/derecha y disparo)
 La fase se fuerza al cargarla (fuerza_fase): 0x6362 (la fase: MAP, PAT, EN, SP, BGM) y 0x6363 (el guion, STG),
 puestas al entrar en SF 0x1276, 0x1B96 y 0x1AAD (la carga del BGM, que va antes), que es donde se leen.
 
-Con INMORTAL=1 en el entorno, los corazones (0x64DC, 5 al empezar: SF 0x304A) se mantienen a 5 y la muerte
+Con INMORTAL=1 en el entorno, la velocidad (0x64DC: 1 rapida .. 5 lenta, SF 0x304A) se mantiene a 5 y la muerte
 (SF 0x49C8) vuelve sin hacer nada: si no, la del aplastamiento contra el terreno (SF 0x5020) deja el scroll parado
 (0x64E7 = 0) y la partida no sigue.
+
+FINAL=<cuadro>: en ese cuadro pone 0x6540 = 1 (la fase 5 acabada: SF 0x0478 lleva al final, STG8).
+MUERE=<cuadro>: pone 0x6541 = 1 (la nave murio: 8 s y la pantalla de continuar, SF 0x13B9); sin INMORTAL.
+SIN_MANDO=1: no toca nada (el titulo y su demo).
 
 Tambien guarda work/guion_vivo_<g>.txt: las ordenes de guion ejecutadas (SF 0x3966) con STGg cargado.
 
@@ -79,8 +83,17 @@ def main():
     if os.environ.get("INMORTAL"):
         inmortal(m)
     pulsado = 0
+    final = int(os.environ.get("FINAL", 0))
+    muere = int(os.environ.get("MUERE", 0))
+    sin_mando = os.environ.get("SIN_MANDO")
     while m.cuadros < n:
-        if m.cuadros % 8 == 0:
+        if final and m.cuadros == final:
+            m._escribir(0x6540, 1)
+        if muere and m.cuadros == muere:
+            m._escribir(0x6541, 1)
+        if sin_mando:
+            pass
+        elif m.cuadros % 8 == 0:
             pulsado = 0
             if m.cuadros > 1300:
                 pulsado |= 1 << ESPACIO if rnd.random() < 0.7 else 0
