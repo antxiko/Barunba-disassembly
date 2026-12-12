@@ -40,13 +40,15 @@ def fondo(vram, r):
 
 
 def sprites(vram, r, out):
+    """Sprites de modo 2 por prioridad: el de numero menor manda. Un sprite con CC (bit 6 del color de la linea)
+    se junta (O logico) con el CC = 0 que le precede en la linea; sin uno delante no se ve. Ocho por linea."""
     sat = (r[11] << 15 | r[5] << 7) & 0x1FC00
     sct = sat - 0x200
     spg = r[6] << 11
     grande = r[1] & 2
     amp = 2 if r[1] & 1 else 1
     talla = 16 if grande else 8
-    por_linea = [0] * 256
+    lineas = [[] for _ in range(256)]       # por linea: (x, color de la linea, fila de bits)
     for i in range(32):
         y = vram[sat + 4 * i]
         if y == 216:
@@ -55,23 +57,40 @@ def sprites(vram, r, out):
         n = vram[sat + 4 * i + 2] & (0xFC if grande else 0xFF)
         for ly in range(talla * amp):
             sy = (y + 1 + ly) & 255
-            if sy >= 192:
-                continue
-            por_linea[sy] += 1
-            if por_linea[sy] > 8:
+            if sy >= 192 or len(lineas[sy]) >= 8:
                 continue
             fy = ly // amp
             c = vram[sct + 16 * i + fy]
-            if c & 0x40:                     # CC: se mezcla con el de arriba; aqui se pinta igual (O logico)
-                pass
-            dx = x - (32 if c & 0x80 else 0)
             fila = vram[spg + n * 8 + fy] << 8 | (vram[spg + n * 8 + 16 + fy] if grande else 0)
-            for k in range(talla * amp):
-                if fila & (0x8000 >> (k // amp)):
-                    px = dx + k
-                    if 0 <= px < 256 and c & 15:
-                        out[sy][px] = c & 15
+            lineas[sy].append((x - (32 if c & 0x80 else 0), c, fila))
+    for sy, lista in enumerate(lineas):
+        if lista:
+            pinta_linea(out[sy], lista, talla, amp)
     return out
+
+
+def pinta_linea(fila_out, lista, talla=16, amp=1):
+    """Pinta en fila_out los sprites de una linea [(x, color, bits)] en orden de prioridad."""
+    grupos = []
+    for x, c, bits in lista:
+        if c & 0x40:
+            if grupos:
+                grupos[-1].append((x, c, bits))
+        else:
+            grupos.append([(x, c, bits)])
+    hecho = set()
+    for g in grupos:
+        tapa = {}
+        for x, c, bits in g:
+            for k in range(talla * amp):
+                if bits & (0x8000 >> (k // amp)):
+                    px = x + k
+                    if 0 <= px < len(fila_out) and px not in hecho:
+                        tapa[px] = tapa.get(px, 0) | (c & 15)
+        for px, col in tapa.items():
+            if col:                         # el color 0 es transparente: deja ver al de detras
+                hecho.add(px)
+                fila_out[px] = col
 
 
 def imagen(vram, r, pal, con_sprites=True):

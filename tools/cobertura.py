@@ -56,6 +56,20 @@ def main():
             vistas.setdefault(stg[-1][3], set()).add(mq.hl)
         return False
     m.trampas[0x3966] = lee
+    juego = [(0, 0)]
+    pintados = set()
+
+    def cg(mq):                                     # SF 0x1D03: carga el juego EN A (tabla 0x1E87)
+        juego[0] = (mq.a, mq.ram[0xFB10])            # y hasta donde llega: 0xFB10 (0 = hasta 0xFF)
+        return False
+
+    def pinta(mq):                                  # SF 0x5873: cuadro de patrones en HL
+        stg = [c[0] for c in mq.cargas if c[0].startswith("STG")]
+        if stg and 0x7000 <= mq.hl < 0x9000:
+            pintados.add((stg[-1][3], mq.hl) + juego[0])
+        return False
+    m.trampas[0x1D03] = cg
+    m.trampas[0x5873] = pinta
     if os.environ.get("INMORTAL"):
         inmortal(m)
     pulsado = 0
@@ -78,6 +92,11 @@ def main():
         ruta = os.path.join(AQUI, "..", "work", "guion_vivo_%s.txt" % g)
         antes = set(int(x, 16) for x in open(ruta).read().split()) if os.path.exists(ruta) else set()
         open(ruta, "w").write(" ".join("%04X" % a for a in sorted(antes | dirs)) + "\n")
+    for g in {x[0] for x in pintados}:              # work/cuadros_vivo_<g>.txt: cuadro:juego:limite pintados con STGg
+        ruta = os.path.join(AQUI, "..", "work", "cuadros_vivo_%s.txt" % g)
+        antes = set(open(ruta).read().split()) if os.path.exists(ruta) else set()
+        todo = antes | {"%04X:%d:%d" % x[1:] for x in pintados if x[0] == g}
+        open(ruta, "w").write(" ".join(sorted(todo)) + "\n")
     for x in m.cargas:
         print("%-12s +%05X %5d B -> %04X  (desde %04X, cuadro %d)" % x)
 
