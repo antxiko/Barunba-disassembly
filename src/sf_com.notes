@@ -189,55 +189,55 @@ C 0x032B efecto
 C 0x0331 al marcador
 B 0x0335 Sin uso: call 0x033A; ret
 L 0x033A arma_marcador  El arma en el marcador
-L 0x033E pinta_arma  El arma 0x699A en el marcador: 4 letras de la tabla (0x0356) en la fila 0x28
+L 0x033E pinta_arma  El arma 0x699A en el marcador: 4 trozos de la tabla (0x0356) en los patrones 5..8
 C 0x033E el arma
 C 0x0345 la tabla de textos
 C 0x034A su texto
-C 0x034D 4 letras
+C 0x034D 4 trozos
 C 0x034F donde
 B 0x0356 La tabla de textos de las armas (se pone en marcha)
-L 0x0358 pinta_canon  La direccion de disparo 0x64DA en el marcador: 4 letras (tabla 0x0FE0) en 0x1008, y la cadencia
+L 0x0358 pinta_canon  La direccion de disparo 0x64DA en el marcador: 4 trozos (tabla 0x0FE0) en los patrones 1..4 del tercio 3, y la cadencia
 C 0x0358 la direccion
 C 0x035F la tabla
 C 0x0363 su texto
 C 0x0366 en la VRAM
 C 0x036B lo pinta
 C 0x036E la cadencia
-L 0x0372 letras_x3  Pinta B letras de la letra de SF (0x078B, 8 bytes por letra) en los tres tercios de la pantalla: patrones en HL y colores 0x2000 mas alla
+L 0x0372 trozos_x3  Pinta B trozos de SF (0x078B, 133 de 8x8: el marcador y los adornos de cada fase) en los tres tercios de la pantalla: patrones en HL y colores 0x2000 mas alla
 C 0x0372 la VRAM
-L 0x0376 letra_x3
-C 0x0378 la letra
+L 0x0376 trozo_x3
+C 0x0378 el trozo
 C 0x037C x8
-C 0x037F la letra de SF
+C 0x037F los trozos de SF
 C 0x0384 donde
 C 0x0388 tres tercios
 L 0x038A tercio_patron
 C 0x038D 8 bytes
 C 0x0391 a la VRAM
 C 0x0397 el tercio siguiente
-L 0x039F colores_x3  Los colores de la letra (0x428 mas alla), en los tres tercios
+L 0x039F colores_x3  Los colores del trozo (0x428 mas alla), en los tres tercios
 C 0x03A2 la tabla de colores
-C 0x03A8 los colores de la letra
+C 0x03A8 los colores del trozo
 L 0x03AE tercio_color
 C 0x03B5 a la VRAM
 C 0x03BB el tercio siguiente
-C 0x03C3 la siguiente letra
-C 0x03CF B letras
-B 0x03D3 La direccion de VRAM de letras_x3
-L 0x03D5 letras  Pinta B letras (patrones en HL y colores 0x2000 mas alla), solo un tercio
+C 0x03C3 el siguiente trozo
+C 0x03CF B trozos
+B 0x03D3 La direccion de VRAM de trozos_x3
+L 0x03D5 trozos  Pinta B trozos (patrones en HL y colores 0x2000 mas alla), solo un tercio
 C 0x03D5 la VRAM
-L 0x03D9 letra
-C 0x03DB la letra
+L 0x03D9 trozo
+C 0x03DB el trozo
 C 0x03DF x8
-C 0x03E2 la letra de SF
+C 0x03E2 los trozos de SF
 C 0x03EB 8 bytes
 C 0x03EF patron
 C 0x03F6 colores
-C 0x03FC los colores de la letra
+C 0x03FC los colores del trozo
 C 0x0404 color
 C 0x040B la siguiente
-C 0x0415 B letras
-B 0x0418 La direccion de VRAM de letras
+C 0x0415 B trozos
+B 0x0418 La direccion de VRAM de trozos
 L 0x041A sat_a_vram  Gancho: los atributos de sprite (128 bytes de 0x6409) a la VRAM (0x6360)
 C 0x041A la copia de la SAT
 C 0x041D donde va
@@ -328,7 +328,7 @@ C 0x058C la direccion
 C 0x0593 la tabla
 C 0x0598 la cadencia
 B 0x059C Cadencia de disparo por arma (filas) y direccion (4 columnas)
-L 0x05B4 pinta_barra  La barra 0x6538 (0..6) en la fila 22: 5 letras de arriba y 5 de abajo de la tabla 0x1070
+L 0x05B4 pinta_barra  La barra 0x6538 (0..6) en la fila 22: 5 nombres arriba y 5 abajo de la tabla 0x1070
 C 0x05B4 columna 3
 C 0x05B6 fila 22
 C 0x05B8 a la VRAM
@@ -336,7 +336,7 @@ C 0x05BB lo que queda
 C 0x05BF 6 - barra
 C 0x05C2 x10
 C 0x05CA la tabla
-C 0x05D0 5 letras
+C 0x05D0 5 nombres
 C 0x05D4 arriba
 C 0x05D9 la fila siguiente
 C 0x05E4 abajo
@@ -354,11 +354,11 @@ C 0x060F la velocidad
 C 0x0612 x5
 C 0x061A la tabla
 C 0x0622 a la VRAM
-L 0x0627 pinta_arma2  Dos letras del arma 0x699A (0x1064) en 0x1088
+L 0x0627 pinta_arma2  Dos trozos del arma 0x699A (pares de 0x1064) en los patrones 0x11-0x12 del tercio 3
 C 0x0627 el arma
 C 0x062E la tabla
 C 0x0633 en la VRAM
-C 0x0638 dos letras
+C 0x0638 dos trozos
 B 0x063C Sin uso: lee 0xC043 (teclas) y llamaba a subir escudo, bajar arma, etc.
 L 0x067B sube_velocidad  La velocidad 0x64DC + 1 (hasta 5) y al marcador
 C 0x067E la velocidad
@@ -415,7 +415,7 @@ C 0x0775 cada 5
 C 0x077C la espera
 C 0x0781 minimo 1
 L 0x0784 paso_normal  La espera del scroll a 25
-B 0x078A La cuenta de las teclas de prueba (5) y, desde 0x078B, la letra de SF (8 bytes por letra; colores 0x428 mas alla)
+B 0x078A La cuenta de las teclas de prueba (5) y, desde 0x078B, los trozos de SF (133 de 8x8; colores 0x428 mas alla)
 L 0x121B partida  Partida nueva: todo fuera, la fase que toca, el titulo (STG7), la preparacion y la fase
 C 0x121B pantalla y sonido fuera
 C 0x121E la misma fase o una nueva
@@ -855,7 +855,7 @@ C 0x1BBA 0x1D0 bytes
 C 0x1BC0 a 0x0000 (tres tercios)
 C 0x1BC9 los colores
 C 0x1BD5 a 0x2000
-C 0x1BDE el color de la letra (tabla 0x1010)
+C 0x1BDE el color del patron 0 por fase (tabla 0x1010)
 C 0x1BF1 a 0x2000
 C 0x1BF7 8 bytes
 L 0x1C00 textos_marcador  Los textos del marcador de la fase (tablas 0x0FE8 y 0x0FF2) y el primer juego de enemigos

@@ -409,7 +409,7 @@ DATA_0335:
 arma_marcador:		; El arma en el marcador
 	call pinta_arma		;033a   ; pinta el arma
 	ret			;033d
-pinta_arma:		; El arma 0x699A en el marcador: 4 letras de la tabla (0x0356) en la fila 0x28
+pinta_arma:		; El arma 0x699A en el marcador: 4 trozos de la tabla (0x0356) en los patrones 5..8
 	ld a,(0699ah)		;033e   ; el arma
 	add a,a			;0341
 	ld l,a			;0342
@@ -419,9 +419,9 @@ pinta_arma:		; El arma 0x699A en el marcador: 4 letras de la tabla (0x0356) en l
 	ld e,(hl)			;034a   ; su texto
 	inc hl			;034b
 	ld d,(hl)			;034c
-	ld b,004h		;034d   ; 4 letras
+	ld b,004h		;034d   ; 4 trozos
 	ld hl,00028h		;034f   ; donde
-	call letras_x3		;0352
+	call trozos_x3		;0352
 	ret			;0355
 
 ; ----------------------------------------------------------------------
@@ -438,7 +438,7 @@ DATA_0356:
 ; ======================================================================
 
 
-pinta_canon:		; La direccion de disparo 0x64DA en el marcador: 4 letras (tabla 0x0FE0) en 0x1008, y la cadencia
+pinta_canon:		; La direccion de disparo 0x64DA en el marcador: 4 trozos (tabla 0x0FE0) en los patrones 1..4 del tercio 3, y la cadencia
 	ld a,(064dah)		;0358   ; la direccion
 	add a,a			;035b
 	ld e,a			;035c
@@ -450,22 +450,22 @@ pinta_canon:		; La direccion de disparo 0x64DA en el marcador: 4 letras (tabla 0
 	ld d,(hl)			;0365
 	ld hl,01008h		;0366   ; en la VRAM
 	ld b,004h		;0369
-	call letras		;036b   ; lo pinta
+	call trozos		;036b   ; lo pinta
 	call cadencia		;036e   ; la cadencia
 	ret			;0371
-letras_x3:		; Pinta B letras de la letra de SF (0x078B, 8 bytes por letra) en los tres tercios de la pantalla: patrones en HL y colores 0x2000 mas alla
+trozos_x3:		; Pinta B trozos de SF (0x078B, 133 de 8x8: el marcador y los adornos de cada fase) en los tres tercios de la pantalla: patrones en HL y colores 0x2000 mas alla
 	ld (003d3h),hl		;0372   ; la VRAM
 	ex de,hl			;0375
-letra_x3:
+trozo_x3:
 	push hl			;0376
 	push bc			;0377
-	ld e,(hl)			;0378   ; la letra
+	ld e,(hl)			;0378   ; el trozo
 	ld d,000h		;0379
 	ex de,hl			;037b
 	add hl,hl			;037c   ; x8
 	add hl,hl			;037d
 	add hl,hl			;037e
-	ld de,0078bh		;037f   ; la letra de SF
+	ld de,0078bh		;037f   ; los trozos de SF
 	add hl,de			;0382
 	push hl			;0383
 	ld de,(003d3h)		;0384   ; donde
@@ -485,13 +485,13 @@ tercio_patron:
 	ex de,hl			;039b
 	pop hl			;039c
 	djnz tercio_patron		;039d
-colores_x3:		; Los colores de la letra (0x428 mas alla), en los tres tercios
+colores_x3:		; Los colores del trozo (0x428 mas alla), en los tres tercios
 	ld hl,(003d3h)		;039f
 	ld de,02000h		;03a2   ; la tabla de colores
 	add hl,de			;03a5
 	ex de,hl			;03a6
 	pop hl			;03a7
-	ld bc,00428h		;03a8   ; los colores de la letra
+	ld bc,00428h		;03a8   ; los colores del trozo
 	add hl,bc			;03ab
 	ld b,003h		;03ac
 tercio_color:
@@ -509,21 +509,21 @@ tercio_color:
 	ex de,hl			;03bf
 	pop hl			;03c0
 	djnz tercio_color		;03c1
-	ld hl,(003d3h)		;03c3   ; la siguiente letra
+	ld hl,(003d3h)		;03c3   ; el siguiente trozo
 	ld de,00008h		;03c6
 	add hl,de			;03c9
 	ld (003d3h),hl		;03ca
 	pop bc			;03cd
 	pop hl			;03ce
-	inc hl			;03cf   ; B letras
-	djnz letra_x3		;03d0
+	inc hl			;03cf   ; B trozos
+	djnz trozo_x3		;03d0
 	ret			;03d2
 
 ; ----------------------------------------------------------------------
 ; DATOS sin identificar  0x03d3..0x03d5  (2 bytes)
 
 ; ----------------------------------------------------------------------
-; La direccion de VRAM de letras_x3
+; La direccion de VRAM de trozos_x3
 ; ----------------------------------------------------------------------
 DATA_03D3:
 	defb 000h,000h	; 03d3
@@ -533,19 +533,19 @@ DATA_03D3:
 ; ======================================================================
 
 
-letras:		; Pinta B letras (patrones en HL y colores 0x2000 mas alla), solo un tercio
+trozos:		; Pinta B trozos (patrones en HL y colores 0x2000 mas alla), solo un tercio
 	ld (00418h),hl		;03d5   ; la VRAM
 	ex de,hl			;03d8
-letra:
+trozo:
 	push hl			;03d9
 	push bc			;03da
-	ld e,(hl)			;03db   ; la letra
+	ld e,(hl)			;03db   ; el trozo
 	ld d,000h		;03dc
 	ex de,hl			;03de
 	add hl,hl			;03df   ; x8
 	add hl,hl			;03e0
 	add hl,hl			;03e1
-	ld de,0078bh		;03e2   ; la letra de SF
+	ld de,0078bh		;03e2   ; los trozos de SF
 	add hl,de			;03e5
 	push hl			;03e6
 	ld de,(00418h)		;03e7
@@ -558,7 +558,7 @@ letra:
 	add hl,de			;03f9
 	ex de,hl			;03fa
 	pop hl			;03fb
-	ld bc,00428h		;03fc   ; los colores de la letra
+	ld bc,00428h		;03fc   ; los colores del trozo
 	add hl,bc			;03ff
 	ld bc,00008h		;0400
 	xor a			;0403
@@ -571,14 +571,14 @@ letra:
 	pop bc			;0412
 	pop hl			;0413
 	inc hl			;0414
-	djnz letra		;0415   ; B letras
+	djnz trozo		;0415   ; B trozos
 	ret			;0417
 
 ; ----------------------------------------------------------------------
 ; DATOS sin identificar  0x0418..0x041a  (2 bytes)
 
 ; ----------------------------------------------------------------------
-; La direccion de VRAM de letras
+; La direccion de VRAM de trozos
 ; ----------------------------------------------------------------------
 DATA_0418:
 	defb 000h,000h	; 0418
@@ -824,7 +824,7 @@ DATA_059C:
 ; ======================================================================
 
 
-pinta_barra:		; La barra 0x6538 (0..6) en la fila 22: 5 letras de arriba y 5 de abajo de la tabla 0x1070
+pinta_barra:		; La barra 0x6538 (0..6) en la fila 22: 5 nombres arriba y 5 abajo de la tabla 0x1070
 	ld d,003h		;05b4   ; columna 3
 	ld e,016h		;05b6   ; fila 22
 	call vram_de		;05b8   ; a la VRAM
@@ -843,7 +843,7 @@ pinta_barra:		; La barra 0x6538 (0..6) en la fila 22: 5 letras de arriba y 5 de 
 	add hl,bc			;05cd
 	push hl			;05ce
 	push de			;05cf
-	ld bc,00005h		;05d0   ; 5 letras
+	ld bc,00005h		;05d0   ; 5 nombres
 	xor a			;05d3
 	call a_vram		;05d4   ; arriba
 	ei			;05d7
@@ -896,7 +896,7 @@ pinta_velocidad:		; La velocidad 0x64DC en la fila 22, columna 24 (tabla 0x10DE)
 	call a_vram		;0622   ; a la VRAM
 	ei			;0625
 	ret			;0626
-pinta_arma2:		; Dos letras del arma 0x699A (0x1064) en 0x1088
+pinta_arma2:		; Dos trozos del arma 0x699A (pares de 0x1064) en los patrones 0x11-0x12 del tercio 3
 	ld a,(0699ah)		;0627   ; el arma
 	add a,a			;062a
 	ld e,a			;062b
@@ -906,7 +906,7 @@ pinta_arma2:		; Dos letras del arma 0x699A (0x1064) en 0x1088
 	ex de,hl			;0632
 	ld hl,01088h		;0633   ; en la VRAM
 	ld b,002h		;0636
-	call letras		;0638   ; dos letras
+	call trozos		;0638   ; dos trozos
 	ret			;063b
 
 ; ----------------------------------------------------------------------
@@ -1095,7 +1095,7 @@ paso_normal:		; La espera del scroll a 25
 ; DATOS sin identificar  0x078a..0x121b  (2705 bytes)
 
 ; ----------------------------------------------------------------------
-; La cuenta de las teclas de prueba (5) y, desde 0x078B, la letra de SF (8 bytes por letra; colores 0x428 mas alla)
+; La cuenta de las teclas de prueba (5) y, desde 0x078B, los trozos de SF (133 de 8x8; colores 0x428 mas alla)
 ; ----------------------------------------------------------------------
 DATA_078A:
 	defb 005h,000h,000h,000h,000h,000h,000h,000h,000h,0ffh,0ffh,01ch,03ch,03ch,03ch,01ch	; 078a  ............<<<.
@@ -2518,7 +2518,7 @@ carga_fase:		; MAP, PAT e IN de la fase: patrones y colores a la VRAM, la letra,
 	ld hl,02000h		;1bd5   ; a 0x2000
 	ld (0c061h),hl		;1bd8
 	call a_tres_tercios		;1bdb
-	ld a,(06362h)		;1bde   ; el color de la letra (tabla 0x1010)
+	ld a,(06362h)		;1bde   ; el color del patron 0 por fase (tabla 0x1010)
 	dec a			;1be1
 	add a,a			;1be2
 	ld e,a			;1be3
@@ -2547,7 +2547,7 @@ textos_marcador:		; Los textos del marcador de la fase (tablas 0x0FE8 y 0x0FF2) 
 	ld d,(hl)			;1c0e
 	ld hl,00190h		;1c0f   ; en 0x0190
 	ld b,008h		;1c12   ; 8 letras
-	call letras_x3		;1c14
+	call trozos_x3		;1c14
 	ld a,(06362h)		;1c17   ; la fase otra vez
 	dec a			;1c1a
 	add a,a			;1c1b   ; x2
@@ -2566,7 +2566,7 @@ textos_marcador:		; Los textos del marcador de la fase (tablas 0x0FE8 y 0x0FF2) 
 	push hl			;1c2b   ; guarda la lista
 	ld hl,00048h		;1c2c   ; en 0x0048
 	ld b,004h		;1c2f   ; 4 letras
-	call letras_x3		;1c31
+	call trozos_x3		;1c31
 	pop hl			;1c34
 	ld e,(hl)			;1c35   ; segundo texto
 	inc hl			;1c36
@@ -2575,7 +2575,7 @@ textos_marcador:		; Los textos del marcador de la fase (tablas 0x0FE8 y 0x0FF2) 
 	push hl			;1c39
 	ld hl,000d0h		;1c3a   ; en 0x00D0
 	ld b,004h		;1c3d
-	call letras_x3		;1c3f
+	call trozos_x3		;1c3f
 	pop hl			;1c42
 	ld e,(hl)			;1c43   ; tercero
 	inc hl			;1c44
@@ -2584,7 +2584,7 @@ textos_marcador:		; Los textos del marcador de la fase (tablas 0x0FE8 y 0x0FF2) 
 	push hl			;1c47
 	ld hl,00120h		;1c48   ; en 0x0120
 	ld b,004h		;1c4b
-	call letras_x3		;1c4d
+	call trozos_x3		;1c4d
 	pop hl			;1c50
 	ld e,(hl)			;1c51   ; cuarto
 	inc hl			;1c52
@@ -2593,7 +2593,7 @@ textos_marcador:		; Los textos del marcador de la fase (tablas 0x0FE8 y 0x0FF2) 
 	push hl			;1c55
 	ld hl,00150h		;1c56   ; en 0x0150
 	ld b,004h		;1c59
-	call letras_x3		;1c5b
+	call trozos_x3		;1c5b
 	pop hl			;1c5e
 	ld e,(hl)			;1c5f   ; quinto
 	inc hl			;1c60
@@ -2601,7 +2601,7 @@ textos_marcador:		; Los textos del marcador de la fase (tablas 0x0FE8 y 0x0FF2) 
 	inc hl			;1c62
 	ld hl,00170h		;1c63   ; en 0x0170
 	ld b,004h		;1c66
-	call letras_x3		;1c68
+	call trozos_x3		;1c68
 	ld a,(06362h)		;1c6b   ; la fase
 	dec a			;1c6e   ; desde 0
 	call carga_en		;1c6f   ; juego de enemigos
