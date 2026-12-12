@@ -42,7 +42,7 @@ def fondo(vram, r):
 def sprites(vram, r, out):
     """Sprites de modo 2 por prioridad: el de numero menor manda. Un sprite con CC (bit 6 del color de la linea)
     se junta (O logico) con el CC = 0 que le precede en la linea; sin uno delante no se ve. Ocho por linea."""
-    sat = (r[11] << 15 | r[5] << 7) & 0x1FC00
+    sat = (r[11] << 15 | r[5] << 7) & 0x1FE00     # modo 2: R#5 A14..A9; colores 0x200 antes
     sct = sat - 0x200
     spg = r[6] << 11
     grande = r[1] & 2
