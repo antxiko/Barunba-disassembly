@@ -410,8 +410,25 @@ def textos_final(fs=None):
     return out
 
 
+def logotipo(fs=None):
+    """El logotipo del titulo: los cuadros 0x72F7 (filas pares) y 0x73BC (impares) de STG7 uno encima del otro (0 =
+    transparente), con PAT7 (en el titulo no hay mas: medido, los 138 patrones de la VRAM son de PAT7)."""
+    from PIL import Image
+    fs = fs or D.ficheros()
+    stg, pat = fs["STG7.COM"], fs["PAT7.COM"]
+    bco = [(pat[8 * n:8 * n + 8], pat[2048 + 8 * n:2048 + 8 * n + 8]) for n in range(256)]
+    out = Image.new("RGBA", (192, 64), (0, 0, 0, 0))
+    for a in (0x72F7, 0x73BC):
+        im = dibuja_patrones(lee(stg, a), bco)
+        out.paste(im, (0, 0), im)
+    return out
+
+
 def main():
     fs = D.ficheros()
+    if len(sys.argv) > 1 and sys.argv[1] == "logotipo":
+        logotipo(fs).save(os.path.join(AQUI, "..", "work", "logotipo.png"))
+        return
     if len(sys.argv) > 1 and sys.argv[1] == "textos_final":
         textos_final(fs).save(os.path.join(AQUI, "..", "work", "final_textos.png"))
         return
