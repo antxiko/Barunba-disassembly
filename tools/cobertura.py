@@ -5,7 +5,9 @@ partidas con el mando movido a ciegas (arriba/abajo/izquierda/derecha y disparo)
 La fase se fuerza al cargarla: 0x6362 (la fase: MAP, PAT, EN, SP) y 0x6363 (el guion, STG), puestas al entrar en
 SF 0x1276 y 0x1B96, que es donde se leen.
 
-Con INMORTAL=1 en el entorno, los corazones (0x64DC, 5 al empezar: SF 0x304A) se mantienen a 5 y la cuenta atras de la muerte (0x6541, SF 0x04B6) a 0 cada cuadro.
+Con INMORTAL=1 en el entorno, los corazones (0x64DC, 5 al empezar: SF 0x304A) se mantienen a 5 y la muerte
+(SF 0x49C8) vuelve sin hacer nada: si no, la del aplastamiento contra el terreno (SF 0x5020) deja el scroll parado
+(0x64E7 = 0) y la partida no sigue.
 
 Tambien guarda work/guion_vivo_<g>.txt: las ordenes de guion ejecutadas (SF 0x3966) con STGg cargado.
 
@@ -21,6 +23,15 @@ from maquina import Maquina, guarda_vivo   # noqa: E402
 
 # la matriz del teclado: fila 8 = espacio (bit 0), cursores izquierda 4, arriba 5, abajo 6, derecha 7
 FILA, ESPACIO, IZQ, ARR, ABA, DER = 8, 0, 4, 5, 6, 7
+
+
+def inmortal(m):
+    """La muerte (SF 0x49C8) se salta: vuelve a quien la llama y el scroll (0x64E7) sigue a 1."""
+    def no_muere(mq):
+        mq._escribir(0x64E7, 1)
+        mq.pc = mq._pop()
+        return True
+    m.trampas[0x49C8] = no_muere
 
 
 def main():
@@ -45,6 +56,8 @@ def main():
             vistas.setdefault(stg[-1][3], set()).add(mq.hl)
         return False
     m.trampas[0x3966] = lee
+    if os.environ.get("INMORTAL"):
+        inmortal(m)
     pulsado = 0
     while m.cuadros < n:
         if m.cuadros % 8 == 0:
@@ -57,7 +70,6 @@ def main():
         m.maq.teclado[FILA] = 0xFF & ~pulsado
         if os.environ.get("INMORTAL") and m.cuadros > 1300:
             m._escribir(0x64DC, 5)
-            m._escribir(0x6541, 0)
         m.cuadro(1)
         if m.cuadros % 1000 == 0:
             print("cuadro", m.cuadros, "cargas", len(m.cargas), flush=True)
