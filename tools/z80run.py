@@ -171,18 +171,23 @@ class Z80:
     def _sz(self, v):
         self.f = (self.f & FC) | (FZ if v == 0 else 0) | (v & FS)
 
+    def _paridad(self):
+        return FPV if bin(self.a).count("1") % 2 == 0 else 0
+
     def _suma(self, v, acarreo=0):
         r = self.a + v + acarreo
         h = (self.a & 0x0F) + (v & 0x0F) + acarreo
         self.f = ((FZ if (r & 0xFF) == 0 else 0) | (r & FS)
-                  | (FC if r > 0xFF else 0) | (FH if h > 0x0F else 0))
+                  | (FC if r > 0xFF else 0) | (FH if h > 0x0F else 0)
+                  | (FPV if (self.a ^ r) & (v ^ r) & 0x80 else 0))
         self.a = r & 0xFF
 
     def _resta(self, v, acarreo=0, guarda=True):
         r = self.a - v - acarreo
         h = (self.a & 0x0F) - (v & 0x0F) - acarreo
         f = (FN | (FZ if (r & 0xFF) == 0 else 0) | (r & FS)
-             | (FC if r < 0 else 0) | (FH if h < 0 else 0))
+             | (FC if r < 0 else 0) | (FH if h < 0 else 0)
+             | (FPV if (self.a ^ v) & (self.a ^ r) & 0x80 else 0))
         if guarda:
             self.a = r & 0xFF
         self.f = f
@@ -190,13 +195,13 @@ class Z80:
     def _inc8(self, v):
         r = (v + 1) & 0xFF
         self.f = (self.f & FC) | (FZ if r == 0 else 0) | (r & FS) \
-            | (FH if (v & 0x0F) == 0x0F else 0)
+            | (FH if (v & 0x0F) == 0x0F else 0) | (FPV if v == 0x7F else 0)
         return r
 
     def _dec8(self, v):
         r = (v - 1) & 0xFF
         self.f = (self.f & FC) | FN | (FZ if r == 0 else 0) | (r & FS) \
-            | (FH if (v & 0x0F) == 0 else 0)
+            | (FH if (v & 0x0F) == 0 else 0) | (FPV if v == 0x80 else 0)
         return r
 
     def _add16(self, x, y):
@@ -514,11 +519,11 @@ class Z80:
         elif cual == 3:
             self._resta(v, 1 if self.f & FC else 0)
         elif cual == 4:
-            self.a &= v; self._sz(self.a); self.f = (self.f & ~FC) | FH
+            self.a &= v; self._sz(self.a); self.f = (self.f & ~FC) | FH | self._paridad()
         elif cual == 5:
-            self.a ^= v; self.f = 0; self._sz(self.a)
+            self.a ^= v; self.f = 0; self._sz(self.a); self.f |= self._paridad()
         elif cual == 6:
-            self.a |= v; self.f = 0; self._sz(self.a)
+            self.a |= v; self.f = 0; self._sz(self.a); self.f |= self._paridad()
         else:
             self._resta(v, 0, guarda=False)              # cp
 
@@ -569,7 +574,7 @@ class Z80:
                 self.bc = (self.bc - 1) & 0xFFFF
                 if not repite or self.bc == 0:
                     break
-            self.f &= ~(FN | FH | FPV)
+            self.f = (self.f & ~(FN | FH | FPV)) | (FPV if self.bc else 0)   # P/V: BC no ha llegado a 0
             return
         if op in (0xB1, 0xB9, 0xA1, 0xA9):               # cpir/cpdr/cpi/cpd
             paso = 1 if op in (0xB1, 0xA1) else -1
@@ -590,7 +595,8 @@ class Z80:
             c = 1 if self.f & FC else 0
             r = self.hl - otro - c
             self.f = (FN | (FZ if (r & 0xFFFF) == 0 else 0)
-                      | ((r >> 8) & FS) | (FC if r < 0 else 0))
+                      | ((r >> 8) & FS) | (FC if r < 0 else 0)
+                      | (FPV if (self.hl ^ otro) & (self.hl ^ r) & 0x8000 else 0))
             self.hl = r & 0xFFFF
             return
         if op in (0x4A, 0x5A, 0x6A, 0x7A):               # adc hl,rr
@@ -599,7 +605,8 @@ class Z80:
             c = 1 if self.f & FC else 0
             r = self.hl + otro + c
             self.f = ((FZ if (r & 0xFFFF) == 0 else 0) | ((r >> 8) & FS)
-                      | (FC if r > 0xFFFF else 0))
+                      | (FC if r > 0xFFFF else 0)
+                      | (FPV if (self.hl ^ r) & (otro ^ r) & 0x8000 else 0))
             self.hl = r & 0xFFFF
             return
         if op in (0x43, 0x53, 0x63, 0x73):               # ld (nn),rr
@@ -666,12 +673,14 @@ class Z80:
             self.f = (self.f & ~FZ) | (FZ if self.b == 0 else 0) | FN
             return
         if op in (0x47, 0x4F, 0x57, 0x5F):               # ld i,a / ld a,r ...
-            if op in (0x57, 0x5F):
-                # ld a,i da 0 (no hay modo 2). ld a,r da el refresco: uno por
+            if op == 0x47:
+                self.i = self.a          # ld i,a: Barunba usa I de variable (SF 0x58C8: ld i,a ; ld a,i)
+            elif op in (0x57, 0x5F):
+                # ld a,i da el I guardado. ld a,r da el refresco: uno por
                 # instruccion (el Z80 sube uno por M1, dos con prefijo), lo
                 # bastante para los que lo usan de azar (con R = 0, un bucle que
                 # busca un numero al azar distinto se queda para siempre).
-                self.a = self.refresco if op == 0x5F else 0
+                self.a = self.refresco if op == 0x5F else getattr(self, "i", 0)
                 self._sz(self.a)
             return
         raise ParadaZ80("opcode ED 0x%02X sin implementar, en 0x%04X"
@@ -696,6 +705,10 @@ class Z80:
             self._push(idx); return
         if op == 0xE1:                                   # pop ix
             setattr(self, nombre, self._pop()); return
+        if op == 0xE3:                                   # ex (sp),ix
+            tope = self._leer16(self.sp)
+            self._escribir16(self.sp, idx)
+            setattr(self, nombre, tope); return
         if op == 0xE9:                                   # jp (ix)
             self.pc = idx; return
         if op in (0x09, 0x19, 0x29, 0x39):               # add ix,rr

@@ -2,7 +2,10 @@
 """Lo que ejecuta el juego en nuestro emulador (tools/maquina.py), a src/<modulo>.vivo: el titulo y su demo, y
 partidas con el mando movido a ciegas (arriba/abajo/izquierda/derecha y disparo) desde la fase que se pida.
 
-Uso: cobertura.py <cuadros> [semilla]
+La fase se fuerza al cargarla: 0x6362 (la fase: MAP, PAT, EN, SP) y 0x6363 (el guion, STG), puestas al entrar en
+SF 0x1276 y 0x1B96, que es donde se leen.
+
+Uso: cobertura.py <cuadros> [semilla] [fase]
 """
 import os
 import random
@@ -22,6 +25,14 @@ def main():
     m = Maquina()
     m.vivo = {}
     m.arranca()
+    if len(sys.argv) > 3:
+        fase = int(sys.argv[3])
+
+        def fuerza(mq):
+            mq._escribir(0x6362, fase)
+            mq._escribir(0x6363, fase)
+            return False
+        m.trampas[0x1276] = m.trampas[0x1B96] = fuerza
     pulsado = 0
     while m.cuadros < n:
         if m.cuadros % 8 == 0:

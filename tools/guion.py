@@ -1,0 +1,114 @@
+#!/usr/bin/env python3
+"""Los guiones STGn.COM (en 0x7000): el lenguaje de ordenes del juego, con los nombres de la fuente original
+olvidada en el disco (EM.EXT, codigos 0x00-0x58) y el formato de cada orden de sus macros (EN.MAC).
+
+  0x7000  palabra: la cabecera de la fase (la lee SF 0x55FE)
+  0x7002  tabla de palabras: el guion de cada objeto, por su ix+0Ah (SF 0x496E)
+
+ARGS da lo que sigue al codigo de cada orden: 'b' byte, 'w' palabra, 'L' palabra que es direccion del guion
+(GOTO, GOSUB, NEXT, IF...), 'X' palabra que es direccion de codigo maquina (JUMP). Lo que no esta es desconocido.
+Se sigue el flujo desde la tabla y se comprueba que cada destino cae al principio de una orden.
+
+Uso: guion.py [n]      decodifica STGn (todas sin n) y dice los destinos que no casan
+"""
+import os
+import sys
+
+AQUI = os.path.dirname(os.path.abspath(__file__))
+sys.path.insert(0, AQUI)
+import disco as D  # noqa: E402
+
+NOMBRES = ("CC UU RU RR RD DD LD LL LU GOTO GOSUB CLR RETURN CGTRSF FETCH IFC IFZ ADD SET OFF_CGEN LDB SE BM "
+           "STOP_SE STOP_BM FDOUT_BM PUT_CGEN WAIT REP APP DEL MV CNG_CHR SHOT2 SHOT5 SHOT8 SHOT0 JUMP LD_IXB "
+           "LD_IXW NON FH INCW DECW ADDWW ADDWI SUBWW SUBWI SETW RESW IFWI IFCI IFCW IFWW IFCC ON_JMPW ON_JMPC "
+           "ON_CALW ON_CALC LDWC LDWW LDWI FORA FORB NEXTA NEXTB SHOT SCRSTR SCRSTP ESTOP SET_IXB RES_IXB ST_SPR "
+           "DL_SPR BG2SPR SPR2BG IBORN DSPSTP FDIN_BM W_FDOUT IF_BUFNC ALLCRASH IF_HRDS IFIXI ADD_IXB SUB_IXB MVT "
+           "CGTRSFV CNG_CHR2").split()
+assert len(NOMBRES) == 89
+
+# argumentos tras el codigo, de las macros de EN.MAC (work/EN_MAC.txt)
+ARGS = {
+    "CC": "", "UU": "", "RU": "", "RR": "", "RD": "", "DD": "", "LD": "", "LL": "", "LU": "",
+    "GOTO": "L", "GOSUB": "L", "RETURN": "", "NON": "", "CLR": "",
+    "LD_IXB": "bbb", "LD_IXW": "bbw", "SET_IXB": "bbb", "RES_IXB": "bbb", "JUMP": "X", "SETW": "w", "RESW": "w",
+    "IF_HRDS": "bbbbL", "IF_BUFNC": "bL", "IFWI": "wbL", "ON_JMPW": "ww", "ON_JMPC": "ww", "ON_CALW": "ww",
+    "ON_CALC": "ww", "LDWC": "ww", "LDWW": "ww", "LDWI": "wb", "BG2SPR": "", "SPR2BG": "", "DL_SPR": "",
+    "ST_SPR": "", "CGTRSF": "b", "CGTRSFV": "bw", "PUT_CGEN": "bbbbw", "OFF_CGEN": "b", "CNG_CHR": "w",
+    "CNG_CHR2": "w", "SE": "b", "BM": "b", "STOP_BM": "", "FDOUT_BM": "w", "W_FDOUT": "", "FDIN_BM": "wb",
+    "WAIT": "b", "FORA": "b", "FORB": "b", "NEXTA": "L", "NEXTB": "L", "REP": "b", "IBORN": "b",
+    "APP": "bbbbw", "ESTOP": "", "MV": "bb", "FH": "bb", "SHOT": "bbbbbw", "SCRSTR": "", "SCRSTP": "",
+    "DSPSTP": "", "ALLCRASH": "", "ADD_IXB": "bbb", "SUB_IXB": "bbb", "IFIXI": "bbbL", "MVT": "bbwb",
+    "DECW": "w", "INCW": "w",
+    # sin macro en EN.MAC, de su rutina en SF:
+    "SHOT2": "", "SHOT5": "", "SHOT8": "", "SHOT0": "",   # 0x433A..0x4350: solo el codigo
+    "LDB": "wb",          # 0x3DB6: (palabra) = byte; la macro $LDB se olvida de poner el codigo
+    "FETCH": "XT",        # 0x3D97: llama a la rutina X y salta a la entrada A de la tabla T
+}
+# lo que hace de verdad el motor, que no siempre es lo que dice EM.EXT (la tabla de SF 0x3884 manda):
+ARGS.update({
+    "IFCI": "wT", "IFCW": "wT", "IFWW": "wT", "IFCC": "wT", "ON_JMPW": "wT",   # 0x33-0x37 -> 0x3C1F: salta a T[(w)]
+    "ON_JMPC": "XT",      # 0x38 -> 0x3C35 = jp 0x3D97 (lo mismo que FETCH)
+    "ON_CALW": "wT",      # 0x39 -> 0x3C38: llama (como GOSUB) a T[(w)]
+    "ON_CALC": "XT",      # 0x3A -> 0x3C55: llama a la rutina X y luego a T[A]
+})
+FIN = {"GOTO", "RETURN", "CLR", "FETCH", "IFCI", "IFCW", "IFWW", "IFCC", "ON_JMPW", "ON_JMPC"}
+TALLA = {"b": 1, "w": 2, "L": 2, "X": 2, "T": 2}
+
+
+def decodifica(datos, org=0x7000):
+    """{direccion: (nombre, [args])} siguiendo el flujo desde la tabla; y los problemas encontrados."""
+    w = lambda a: datos[a - org] | datos[a - org + 1] << 8   # noqa: E731
+    pendientes = []
+    a = org + 2
+    dentro_f = [w(org + 2 * k) for k in range(1, 40) if org < w(org + 2 * k) < org + len(datos)]
+    fin_tabla = min(dentro_f) if dentro_f else org + 2
+    while a < fin_tabla:
+        p = w(a)
+        if org < p < org + len(datos):
+            pendientes.append(p)
+        a += 2
+    hechas, problemas = {}, []
+    dentro = set()
+    while pendientes:
+        a = pendientes.pop()
+        while org <= a < org + len(datos) and a not in hechas:
+            if a in dentro:
+                problemas.append("0x%04X cae dentro de una orden" % a)
+                break
+            op = datos[a - org]
+            if op >= len(NOMBRES) or NOMBRES[op] not in ARGS:
+                problemas.append("0x%04X codigo 0x%02X (%s) sin formato" % (
+                    a, op, NOMBRES[op] if op < len(NOMBRES) else "?"))
+                break
+            n = NOMBRES[op]
+            args, b = [], a + 1
+            for t in ARGS[n]:
+                v = datos[b - org] if t == "b" else w(b)
+                args.append((t, v))
+                if t == "L":
+                    pendientes.append(v)
+                b += TALLA[t]
+            hechas[a] = (n, args, b - a)
+            dentro.update(range(a + 1, b))
+            if n in FIN:
+                break
+            a = b
+    for a in hechas:
+        if a in dentro:
+            problemas.append("0x%04X empieza dentro de otra orden" % a)
+    return hechas, problemas
+
+
+def main():
+    fs = D.ficheros()
+    nums = [sys.argv[1]] if len(sys.argv) > 1 else "123456789"
+    for n in nums:
+        datos = fs["STG%s.COM" % n]
+        h, p = decodifica(datos)
+        print("STG%s: %d ordenes, %d bytes de guion, %d problemas" % (n, len(h), sum(x[2] for x in h.values()), len(p)))
+        for x in p[:6]:
+            print("   ", x)
+
+
+if __name__ == "__main__":
+    main()
