@@ -122,6 +122,40 @@ def _sigue(datos, org, pendientes, w):
     return hechas, problemas
 
 
+# las ordenes que entiende tambien el scroll (tabla SF 0x5172), con lo que lee cada rutina
+ARGS_SCROLL = {"CGTRSF": "b", "OFF_CGEN": "b", "PUT_CGEN": "bbbbw",      # 0x5331, 0x5355, 0x5341
+               "APP": "bww",                                            # 0x5308: a, de, bc -> nace un objeto
+               "DEL": "b"}                                              # 0x5321
+
+
+def recorrido(datos, org=0x7000):
+    """El guion del scroll (cabecera +4, a 0x6364; SF 0x529E con la tabla 0x5172): [(pasos, direccion)] hasta el
+    GOTO que vuelve a empezar. Mismos codigos que los guiones: $REP n + direccion (CC UU RU RR RD DD LD LL LU); las
+    ordenes de ARGS_SCROLL salen como (0, (nombre, argumentos))."""
+    w = lambda a: datos[a - org] | datos[a - org + 1] << 8   # noqa: E731
+    a = w(w(org) + 4)
+    out = []
+    while True:
+        op = datos[a - org]
+        if op == NOMBRES.index("REP"):
+            out.append((datos[a - org + 1], NOMBRES[datos[a - org + 2]]))
+            a += 3
+        elif op < 9:
+            out.append((1, NOMBRES[op]))
+            a += 1
+        elif op == NOMBRES.index("GOTO"):
+            return out
+        elif NOMBRES[op] in ARGS_SCROLL:
+            n, b, args = NOMBRES[op], a + 1, []
+            for t in ARGS_SCROLL[n]:
+                args.append(datos[b - org] if t == "b" else w(b))
+                b += TALLA[t]
+            out.append((0, (n, args)))
+            a = b
+        else:
+            raise ValueError("0x%04X: codigo 0x%02X en el recorrido" % (a, op))
+
+
 def listado(datos, org=0x7000):
     """El guion como lo escribirian con las macros de EN.MAC: una orden por linea, etiquetas en los destinos."""
     h, p = decodifica(datos, org)

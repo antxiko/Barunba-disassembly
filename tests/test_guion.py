@@ -33,5 +33,14 @@ class Guiones(unittest.TestCase):
         self.assertEqual((d[o], d[o + 1] | d[o + 2] << 8, d[o + 7] | d[o + 8] << 8), (2, 0x7CDC, 0x7B46))
 
 
+    def test_recorridos_del_scroll(self):
+        """El guion del scroll de cada fase: pasos totales hasta el GOTO, y el PUT_CGEN de la fase 5."""
+        fs = D.ficheros()
+        pasos = [sum(n for n, d in G.recorrido(fs["STG%d.COM" % f])) for f in range(1, 6)]
+        self.assertEqual(pasos, [632, 1152, 408, 752, 552])
+        self.assertEqual(G.recorrido(fs["STG1.COM"])[0], (48, "RR"))
+        self.assertIn((0, ("PUT_CGEN", [0, 8, 4, 0xE3, 0x8D2E])), G.recorrido(fs["STG5.COM"]))
+
+
 if __name__ == "__main__":
     unittest.main()
