@@ -358,8 +358,68 @@ def hoja_en(letra, fs=None):
     return dibuja_patrones(("patrones", 16, 16, 0, 0, list(range(256))), bco, con_cero=True)
 
 
+EN8_EN_VRAM = {0x0000: "A", 0x1000: "B", 0x2000: "C", 0x3000: "D", 0x4000: "E"}   # SF 0x199A: EN8xP en 0x1xxxx
+
+
+def figuras_final(fs=None):
+    """[(direccion, banco o None, imagen)] de los cuadros que pinta el guion del final (STG8), en orden de direccion
+    (una por cuadro y banco: el guion pinta el mismo cuadro con bancos distintos):
+    CGTRSFV b,1,w (SF 0x3D29 -> 0x0501) pasa EN8<w> de la VRAM alta a los tercios 1-2 (b = 0) o al 3; los CNG_CHR de
+    patrones que siguen se pintan con ese banco (los de los tercios 1-2 con el de alli). Los de sprites, con SPP5/SPC5
+    (el final no carga otros: los de la fase 5 siguen en la VRAM)."""
+    fs = fs or D.ficheros()
+    stg = fs["STG8.COM"]
+    spp, spc = fs["SPP5.COM"], fs["SPC5.COM"]
+    hechas, _ = G.decodifica(stg)
+    banco_actual, out, vistos = None, [], set()
+    for a in sorted(hechas):
+        n, args = hechas[a][0], hechas[a][1]
+        if n == "CGTRSFV" and args[0][1] == 0:
+            banco_actual = EN8_EN_VRAM[args[2][1]]
+        elif n in ("CNG_CHR", "CNG_CHR2") and (args[0][1], banco_actual) not in vistos:
+            c = lee(stg, args[0][1])
+            vistos.add((args[0][1], banco_actual))
+            if c[0] == "sprites":
+                out.append((args[0][1], None, dibuja_sprites(c, spp, spc)))
+            elif banco_actual:
+                p, col = fs["EN8%sP.COM" % banco_actual], fs["EN8%sC.COM" % banco_actual]
+                bco = [(p[8 * k:8 * k + 8], col[8 * k:8 * k + 8]) for k in range(256)]
+                out.append((args[0][1], banco_actual, dibuja_patrones(c, bco, con_cero=True)))
+    return out
+
+
+TEXTOS_FINAL = ("7B5C 7B77 7B92 7BAD 7BC8 7BE3 7BFE 7C19 7C34 7C4F 7C6A 7C85 7C9A 7CAF 7CC4 7CD9 7CEE 7D03 7D18 "
+                "7D2D 7D42 7D57 7D6C 7D81 7D96").split()
+
+
+def textos_final(fs=None):
+    """Los textos del final y los creditos: cuadros de una fila de STG8 con la letra EN8E (siempre en el tercio 3:
+    medido con tools/coteja_final.py), uno debajo de otro, sobre gris."""
+    from PIL import Image
+    fs = fs or D.ficheros()
+    stg = fs["STG8.COM"]
+    p, c = fs["EN8EP.COM"], fs["EN8EC.COM"]
+    bco = [(p[8 * k:8 * k + 8], c[8 * k:8 * k + 8]) for k in range(256)]
+    ims = [dibuja_patrones(lee(stg, int(a, 16)), bco, con_cero=True) for a in TEXTOS_FINAL
+           if lee(stg, int(a, 16))[0] == "patrones" and lee(stg, int(a, 16))[1] == 1]
+    out = Image.new("RGB", (max(i.width for i in ims), sum(i.height + 2 for i in ims)), (96, 96, 96))
+    y = 0
+    for i in ims:
+        out.paste(i.convert("RGB"), (0, y))
+        y += i.height + 2
+    return out
+
+
 def main():
     fs = D.ficheros()
+    if len(sys.argv) > 1 and sys.argv[1] == "textos_final":
+        textos_final(fs).save(os.path.join(AQUI, "..", "work", "final_textos.png"))
+        return
+    if len(sys.argv) > 1 and sys.argv[1] == "montaje_final":
+        for a, b, im in figuras_final(fs):
+            im.save(os.path.join(AQUI, "..", "work", "final_%04X%s.png" % (a, b or "")))
+            print("%04X %s %dx%d" % (a, b, im.width, im.height))
+        return
     if len(sys.argv) > 1 and sys.argv[1] == "final":
         for k in "ABCDE":
             hoja_en(k, fs).save(os.path.join(AQUI, "..", "work", "en8%s.png" % k.lower()))
