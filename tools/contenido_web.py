@@ -71,7 +71,7 @@ PORTADA = {
         ficha=["Namcot - <b>(c) 1990</b>", "<b>1 disco</b> de 720 KB (arranque propio)", "<b>MSX2</b> (V9938)",
                "Volcado <b>2a86772d</b>"],
         aviso="<b>Aqu&iacute; no hay capturas.</b> Los mapas, las figuras, el marcador, el logotipo y el final los "
-              "dibuja <b>c&oacute;digo nuestro</b> que lee los datos del disco (tools/mapas.py, figuras.py). Las "
+              "dibuja <b>c&oacute;digo nuestro</b> que lee los datos del disco (tools/mapas.py, titulo.py, figuras.py, bestiario.py). Las "
               "partidas de los GIF corren en nuestro emulador (tools/maquina.py), que tambi&eacute;n sirve para "
               "cotejar, cuadro a cuadro.",
     ),
@@ -83,7 +83,7 @@ PORTADA = {
         ficha=["Namcot - <b>(c) 1990</b>", "<b>1 disk</b> of 720 KB (own boot)", "<b>MSX2</b> (V9938)",
                "Dump <b>2a86772d</b>"],
         aviso="<b>There are no screenshots here.</b> The maps, the figures, the status bar, the logo and the ending "
-              "are drawn by <b>our own code</b>, which reads the data from the disk (tools/mapas.py, figuras.py). "
+              "are drawn by <b>our own code</b>, which reads the data from the disk (tools/mapas.py, titulo.py, figuras.py, bestiario.py). "
               "The games in the GIFs run in our own emulator (tools/maquina.py), which is also used to check "
               "everything, frame by frame.",
     ),

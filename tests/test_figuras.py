@@ -4,7 +4,7 @@ el cuadro son los del fichero del juego que dice figuras.py, y todos por debajo 
   fase 3: 7BC6 en el cuadro 7836, EN3AP = juego 2, FB10 169
   fase 5: 78B1 en el 4436 y 797B en el 13665, EN5AP = juego 4, FB10 185; 7A37 y 7A69 (el jefe final), EN5CP
           = juego 14 desde el cuadro 14052 (work/sonda_7a37b.py)
-y la ultima frase del final (STG8 7C19), que se escribe letra a letra hasta 22 de ancho."""
+y la ultima frase del final (STG8 7C19), que se escribe letra a letra hasta 22 de ancho; y la paleta de las fases."""
 import os
 import sys
 import unittest
@@ -43,6 +43,15 @@ class Figuras(unittest.TestCase):
         jpc = F.juegos_por_cuadro(fs["STG5.COM"], 5, fs)
         for cuadro in (0x7A37, 0x7A69):
             self.assertIn((14, 0), jpc[cuadro])
+
+    def test_paleta_de_las_fases(self):
+        """SF 0x6B55, la paleta de las fases: la que tenia el VDP de nuestro emulador en la fase 1 (cuadro 2000)
+        y en las 171 fotos del final de openMSX que no son fundidos. Solo el 7 y el 11 cambian de la BIOS."""
+        from maquina import Maquina
+        p = F.paleta_juego()
+        self.assertEqual((p[7], p[11]), ((3, 6, 7), (6, 6, 3)))
+        self.assertEqual([c for k, c in enumerate(p) if k not in (7, 11)],
+                         [tuple(c) for k, c in enumerate(Maquina.PALETA_BIOS) if k not in (7, 11)])
 
     def test_ultima_frase_del_final(self):
         fs = D.ficheros()

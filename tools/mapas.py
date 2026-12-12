@@ -16,7 +16,8 @@ sys.path.insert(0, AQUI)
 import disco as D   # noqa: E402
 from maquina import Maquina   # noqa: E402
 
-PALETA = [(r * 255 // 7, g * 255 // 7, b * 255 // 7) for (r, g, b) in Maquina.PALETA_BIOS]
+import figuras as F   # noqa: E402
+PALETA = F.PALETA            # la de las fases (SF 0x6B55); el mapa 7, el del titulo, con la de la BIOS
 
 
 def cabecera(stg, org=0x7000):
@@ -53,6 +54,7 @@ def imagen(fase, fs=None):
     alto, ancho = len(nums) * 8, len(nums[0]) * 8
     im = Image.new("RGB", (ancho, alto))
     px = im.load()
+    PALETA = F.PALETA_BIOS if fase == 7 else F.PALETA
     for fy, fila in enumerate(nums):
         for fx, n in enumerate(fila):
             for ly in range(8):

@@ -60,7 +60,7 @@ class Maquina(Msx):
     POR_CUADRO = 59736 // 4          # instrucciones por cuadro (unas 4 T por instruccion de media, 60 Hz)
     BIOS_BYTES = {0x0006: 0x98, 0x0007: 0x98, 0x002B: 0x11, 0x002C: 0x00, 0x002D: 1}
 
-    # la paleta que deja la BIOS del MSX2 al arrancar (INIPLT); el juego no la cambia
+    # la paleta que deja la BIOS del MSX2 al arrancar (INIPLT); la del titulo. Las fases ponen la de SF 0x6B55
     PALETA_BIOS = [(0, 0, 0), (0, 0, 0), (1, 6, 1), (3, 7, 3), (1, 1, 7), (2, 3, 7), (5, 1, 1), (2, 6, 7),
                    (7, 1, 1), (7, 3, 3), (6, 6, 1), (6, 6, 4), (1, 4, 1), (6, 2, 5), (5, 5, 5), (7, 7, 7)]
 

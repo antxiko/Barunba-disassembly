@@ -58,6 +58,11 @@ densidad:
 test:
 	@$(PY) -m unittest discover -s tests -v
 
+# las vidas de los objetos de cada fase en nuestro emulador (work/registro_N.json, unos minutos por fase) y con
+# ellas los enemigos animados y los jefes montados (work/bestiario), que tools/imagenes_web.py lleva a docs
+bestiario:
+	for f in 1 2 3 4 5; do $(PYIMG) tools/registro.py $$f && $(PYIMG) tools/bestiario.py $$f || exit 1; done
+
 web:
 	$(PYIMG) tools/jekyll.py docs
 	$(PYIMG) tools/make_web.py docs/imagenes docs/index.html en
@@ -66,4 +71,4 @@ web:
 	$(JEKYLL) build -s docs -d $(WORK)/_site
 	$(PYIMG) tools/check_enlaces.py $(WORK)/_site
 
-.PHONY: all comprueba trace listado verify densidad test web
+.PHONY: all comprueba trace listado verify densidad test web bestiario

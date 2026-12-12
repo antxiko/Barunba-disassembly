@@ -25,7 +25,23 @@ import guion as G   # noqa: E402
 import pantalla_g3 as P3   # noqa: E402
 from maquina import Maquina   # noqa: E402
 
-PALETA = [(r * 255 // 7, g * 255 // 7, b * 255 // 7) for (r, g, b) in Maquina.PALETA_BIOS]
+PALETA_SF = 0x6B55        # SF: la paleta que pone prepara_fase2 (0x128C) en cada fase y en continuar
+
+
+def paleta_juego(fs=None):
+    """La paleta de las fases, de SF 0x6B55 (32 bytes 0RRR0BBB, 00000GGG): la de la BIOS con el 7 y el 11
+    cambiados. El titulo se ve con la de la BIOS (nadie la cambia antes)."""
+    sf = (fs or D.ficheros())["SF.COM"]
+    b = sf[PALETA_SF - 0x100:PALETA_SF - 0x100 + 32]
+    return [((b[2 * i] >> 4) & 7, b[2 * i + 1] & 7, b[2 * i] & 7) for i in range(16)]
+
+
+def rgb(pal):
+    return [(r * 255 // 7, g * 255 // 7, b * 255 // 7) for (r, g, b) in pal]
+
+
+PALETA = rgb(paleta_juego())
+PALETA_BIOS = rgb(Maquina.PALETA_BIOS)
 TROZOS, TROZOS_COLOR = 0x078B, 0x078B + 0x428
 PRIMERO_EN = 0x3A
 

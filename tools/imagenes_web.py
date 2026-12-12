@@ -3,8 +3,9 @@
 disco o de las partidas en nuestro emulador: a 1:1 y, las grandes, ademas una reducida (_peq, Image.BOX) para la
 pagina, enlazada a la real. Lo pequeno (marcador, logotipo, trozos, textos) se amplia x2 con NEAREST.
 
-Lo dibuja: tools/mapas.py (fondos), figuras.py (cuadros de cada fase, sprites, marcador, logotipo, IN, trozos,
-EN8 y textos del final); los GIF, tools/graba_gif.py (work/gif); el audio, tools/musica.py (work/mp3).
+Lo dibuja: tools/mapas.py (fondos), titulo.py (el titulo y su logotipo), figuras.py (sprites, marcador, IN,
+trozos, EN8 y textos del final), bestiario.py (work/bestiario: cada enemigo animado, la hoja de cada fase y los
+jefes montados); los GIF jugados, tools/graba_gif.py (work/gif); el audio, tools/musica.py (work/mp3).
 Uso: imagenes_web.py
 """
 import os
@@ -16,6 +17,7 @@ sys.path.insert(0, AQUI)
 import disco as Dk    # noqa: E402
 import figuras as F   # noqa: E402
 import mapas as M     # noqa: E402
+import titulo as T    # noqa: E402
 
 W = os.path.join(AQUI, "..", "work")
 D = os.path.join(AQUI, "..", "docs", "imagenes")
@@ -42,21 +44,29 @@ def x2(im, nombre, fondo=(96, 96, 96)):
 
 def main():
     from PIL import Image
-    for d in (D, A):
+    for d in (D, A, os.path.join(D, "bestiario")):
         if os.path.isdir(d):
             shutil.rmtree(d)
-        os.makedirs(d)
+        os.makedirs(d, exist_ok=True)
     fs = Dk.ficheros()
     for f in (1, 2, 3, 4, 5, 6, 7):
         guarda(M.imagen(f, fs), "mapa%d.png" % f)
     for f in range(1, 6):
-        guarda(F.hoja(f, fs), "figuras%d.png" % f)
+        shutil.copy(os.path.join(W, "bestiario", "fase%d.png" % f), os.path.join(D, "bestiario%d.png" % f))
         x2(F.hoja_sprites(f, fs), "sprites%d.png" % f)
         x2(F.marcador(f, dict(barra=6, energia=5, velocidad=5, direccion=0, arma=0), fs), "marcador%d.png" % f)
     # los de sprites que nadie carga (medido: ninguna cobertura los pide): SPR1-4, sin color (SPP.COM esta a cero)
     for k in range(1, 5):
         x2(F.hoja_sprites(0, fs, spp=fs["SPR%d.COM" % k]), "sprites_spr%d.png" % k)
-    x2(F.logotipo(fs), "logotipo.png")
+    titulo = T.imagen(list(open(T.DATOS, "rb").read()[768:792]), fs)          # R#23 = 0 (medido)
+    x2(titulo, "titulo.png")
+    x0, y0, x1, y1 = T.LOGO_CAJA
+    x2(titulo.crop((x0 * 8, y0 * 8, x1 * 8, y1 * 8)), "logotipo.png")
+    for g in os.listdir(os.path.join(W, "bestiario")):
+        if g.startswith("jefe"):
+            shutil.copy(os.path.join(W, "bestiario", g), os.path.join(D, g.replace("jefe", "montado_jefe")))
+        elif g.endswith(".gif"):
+            shutil.copy(os.path.join(W, "bestiario", g), os.path.join(D, "bestiario", g))
     x2(F.comunes(fs), "in_com.png")
     x2(F.trozos_sf(fs), "trozos_sf.png")
     x2(F.textos_final(fs), "final_textos.png")
@@ -73,7 +83,7 @@ def main():
     for m in sorted(os.listdir(os.path.join(W, "mp3"))):
         if m.endswith(".mp3"):
             shutil.copy(os.path.join(W, "mp3", m), os.path.join(A, m))
-    print(len(os.listdir(D)), "imagenes,", len(os.listdir(A)), "musicas")
+    print(len(os.listdir(D)) + len(os.listdir(os.path.join(D, "bestiario"))) - 1, "imagenes,", len(os.listdir(A)), "musicas")
     del Image
 
 

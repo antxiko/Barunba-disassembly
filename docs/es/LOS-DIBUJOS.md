@@ -7,9 +7,13 @@ colores y la paleta que usa el juego. Las imágenes pequeñas enlazan a la enter
 
 <img src="../imagenes/logotipo.png" alt="El logotipo" width="384">
 
-El logotipo del título lo pinta STG7 con dos cuadros (0x72F7 para las filas pares, 0x73BC para las impares) con los
-patrones de PAT7. Medido en nuestro emulador: los 138 patrones del logotipo en la VRAM son los de PAT7, en las filas
-2 a 11 desde la columna 4 (tools/figuras.py logotipo; a 2:1).
+El título lo monta tools/titulo.py desde el disco, como SF (0x1473): el mapa 7 con el scroll parado en su fila
+122, encima los dos cuadros del logotipo de STG7 (0x72F7 y 0x73BC, que entran uno por cada lado y se quedan en la
+fila 2, columna 4) y los textos de STG7. Donde los cuadros tienen un 0 se ve el mapa: el cielo y las montañas que
+asoman por los huecos de las letras. La tabla de nombres montada es igual byte a byte a la de nuestro emulador en
+el cuadro 1000 (tests/test_titulo.py), y la imagen, punto a punto (tools/titulo.py captura). El título se ve con la paleta de la BIOS. A 2:1:
+
+<img src="../imagenes/titulo.png" alt="El título" width="512">
 
 ## Los mapas
 
@@ -27,6 +31,12 @@ enteros; tools/coteja_mapas.py comprueba que lo que enseña nuestro emulador cae
 
 [![Fase 5](../imagenes/mapa5_peq.png)](../imagenes/mapa5.png)
 
+Las fases no usan la paleta de la BIOS: al preparar cada fase SF pone la de 0x6B55 (0x128C), que cambia el
+color 7 (el cielo, más claro) y el 11. Medido con tools/coteja_mapas_color.py, que juega cada fase en nuestro
+emulador, sitúa 18 pantallas en el mapa y compara punto a punto cada casilla de mapa: 61.785 casillas, 0
+distintas en las fases 1 a 4 y 47 en la 5. Esas 47 son todas el patrón 0xE3, que en la fase 5 está animado: lo
+reescribe uno de los cuatro animadores de SF (0x25FB, un cuadro de 8 bytes al patrón en los tres tercios).
+
 El mapa 6 es el dibujo de la pantalla de continuar, y el 7 el cielo del título, de 21 bloques de alto. MAP9 (el paso
 antes de la fase 1) es negro: su disposición está toda a cero y su bloque 0 está vacío.
 
@@ -34,18 +44,57 @@ antes de la fase 1) es negro: su disposición está toda a cero y su bloque 0 es
 
 ## Los enemigos y los jefes
 
-Todos los cuadros que usan los guiones de cada fase (tools/figuras.py), hechos de patrones de fondo o de sprites de
-16 x 16, con el juego de enemigos que carga su guion.
+tools/registro.py juega cada fase en nuestro emulador hasta su jefe y apunta, cuadro a cuadro, qué cuadro enseña
+cada uno de los 20 objetos (0x6544), dónde está y con qué juego de patrones lo pinta SF (medido en la VRAM en el
+momento de pintarlo). Con eso tools/bestiario.py dibuja desde el disco cada clase de enemigo (los que nacen con el
+mismo cuadro) con su animación entera, de nacer a explotar, al ritmo del juego. Los de patrones se colocan como
+pinta_cuadro (SF 0x5873) y los que van por detrás del fondo como pinta_detras_cuadro (0x58E8), que suma una
+casilla más y cruza dy y dx; los de sprites como SF 0x410D, con sus colores de SPCn y la mezcla CC del VDP. Cada
+figura va sobre el color del fondo con que la pinta el juego (el cielo en la fase 1), a 2:1.
 
-[![Fase 1](../imagenes/figuras1_peq.png)](../imagenes/figuras1.png)
+### Los jefes, montados
 
-[![Fase 2](../imagenes/figuras2_peq.png)](../imagenes/figuras2.png)
+Un jefe es uno o varios objetos. Aquí van juntos, cada pieza en su sitio, durante 20 segundos desde que suena su
+música, a 2:1. Cotejado con la pantalla de nuestro emulador (tools/coteja_escena.py, cinco cuadros por jefe), puntos iguales:
+fase 1 el 99,5 % de los puntos iguales, fase 2 el 98,6 %, fase 3 el 99,2 % (va por detrás del fondo) y fase 5
+el 98,6 %. Lo que no casa no se ha mirado punto a punto.
 
-[![Fase 3](../imagenes/figuras3_peq.png)](../imagenes/figuras3.png)
+<img src="../imagenes/montado_jefe1.gif" alt="Jefe de la fase 1"> <img src="../imagenes/montado_jefe2.gif" alt="Jefe de la fase 2">
+<img src="../imagenes/montado_jefe3.gif" alt="Jefe de la fase 3"> <img src="../imagenes/montado_jefe5.gif" alt="Jefe de la fase 5">
 
-[![Fase 4](../imagenes/figuras4_peq.png)](../imagenes/figuras4.png)
+El jefe de la fase 4 son dos objetos de sprites en espejo delante de su mapa (ver El juego), y la torre del jefe
+final no es ningún objeto: ninguna casilla suya en pantalla es de MAP5 ni de los objetos vivos, y no se ha
+averiguado de dónde sale. Los dos se ven en los GIF jugados de El juego.
 
-[![Fase 5](../imagenes/figuras5_peq.png)](../imagenes/figuras5.png)
+### Fase 1
+
+<img src="../imagenes/bestiario1.png" alt="Los enemigos de la fase 1">
+
+<img src="../imagenes/bestiario/fase1_7B46.gif" alt="7B46"> <img src="../imagenes/bestiario/fase1_7B88.gif" alt="7B88"> <img src="../imagenes/bestiario/fase1_76FA.gif" alt="76FA"> <img src="../imagenes/bestiario/fase1_7B17.gif" alt="7B17"> <img src="../imagenes/bestiario/fase1_7724.gif" alt="7724"> <img src="../imagenes/bestiario/fase1_77AC.gif" alt="77AC"> <img src="../imagenes/bestiario/fase1_7BEB.gif" alt="7BEB"> <img src="../imagenes/bestiario/fase1_7BBE.gif" alt="7BBE"> <img src="../imagenes/bestiario/fase1_7B76.gif" alt="7B76"> <img src="../imagenes/bestiario/fase1_7B9A.gif" alt="7B9A"> <img src="../imagenes/bestiario/fase1_7902.gif" alt="7902"> <img src="../imagenes/bestiario/fase1_7BFD.gif" alt="7BFD"> <img src="../imagenes/bestiario/fase1_7BF4.gif" alt="7BF4">
+
+### Fase 2
+
+<img src="../imagenes/bestiario2.png" alt="Los enemigos de la fase 2">
+
+<img src="../imagenes/bestiario/fase2_7933.gif" alt="7933"> <img src="../imagenes/bestiario/fase2_799F.gif" alt="799F"> <img src="../imagenes/bestiario/fase2_762A.gif" alt="762A"> <img src="../imagenes/bestiario/fase2_7921.gif" alt="7921"> <img src="../imagenes/bestiario/fase2_7918.gif" alt="7918"> <img src="../imagenes/bestiario/fase2_768F.gif" alt="768F"> <img src="../imagenes/bestiario/fase2_79A8.gif" alt="79A8"> <img src="../imagenes/bestiario/fase2_7649.gif" alt="7649"> <img src="../imagenes/bestiario/fase2_797B.gif" alt="797B"> <img src="../imagenes/bestiario/fase2_763C.gif" alt="763C"> <img src="../imagenes/bestiario/fase2_7671.gif" alt="7671"> <img src="../imagenes/bestiario/fase2_79B1.gif" alt="79B1"> <img src="../imagenes/bestiario/fase2_79DE.gif" alt="79DE">
+
+### Fase 3
+
+<img src="../imagenes/bestiario3.png" alt="Los enemigos de la fase 3">
+
+<img src="../imagenes/bestiario/fase3_7A24.gif" alt="7A24"> <img src="../imagenes/bestiario/fase3_7C1B.gif" alt="7C1B"> <img src="../imagenes/bestiario/fase3_7A0A.gif" alt="7A0A"> <img src="../imagenes/bestiario/fase3_7A9B.gif" alt="7A9B"> <img src="../imagenes/bestiario/fase3_7C78.gif" alt="7C78"> <img src="../imagenes/bestiario/fase3_7A60.gif" alt="7A60"> <img src="../imagenes/bestiario/fase3_7C45.gif" alt="7C45"> <img src="../imagenes/bestiario/fase3_7C2D.gif" alt="7C2D"> <img src="../imagenes/bestiario/fase3_7A4B.gif" alt="7A4B"> <img src="../imagenes/bestiario/fase3_7C5D.gif" alt="7C5D"> <img src="../imagenes/bestiario/fase3_7A75.gif" alt="7A75"> <img src="../imagenes/bestiario/fase3_7A36.gif" alt="7A36"> <img src="../imagenes/bestiario/fase3_7C93.gif" alt="7C93">
+
+### Fase 4
+
+<img src="../imagenes/bestiario4.png" alt="Los enemigos de la fase 4">
+
+<img src="../imagenes/bestiario/fase4_7958.gif" alt="7958"> <img src="../imagenes/bestiario/fase4_79BF.gif" alt="79BF"> <img src="../imagenes/bestiario/fase4_7BC3.gif" alt="7BC3"> <img src="../imagenes/bestiario/fase4_7C14.gif" alt="7C14"> <img src="../imagenes/bestiario/fase4_79E8.gif" alt="79E8"> <img src="../imagenes/bestiario/fase4_794B.gif" alt="794B"> <img src="../imagenes/bestiario/fase4_793E.gif" alt="793E"> <img src="../imagenes/bestiario/fase4_7B9F.gif" alt="7B9F"> <img src="../imagenes/bestiario/fase4_7BB1.gif" alt="7BB1"> <img src="../imagenes/bestiario/fase4_790A.gif" alt="790A"> <img src="../imagenes/bestiario/fase4_7928.gif" alt="7928"> <img src="../imagenes/bestiario/fase4_791F.gif" alt="791F"> <img src="../imagenes/bestiario/fase4_7C0B.gif" alt="7C0B"> <img src="../imagenes/bestiario/fase4_7A3D.gif" alt="7A3D"> <img src="../imagenes/bestiario/fase4_7A52.gif" alt="7A52">
+
+### Fase 5
+
+<img src="../imagenes/bestiario5.png" alt="Los enemigos de la fase 5">
+
+<img src="../imagenes/bestiario/fase5_7AAD.gif" alt="7AAD"> <img src="../imagenes/bestiario/fase5_78F5.gif" alt="78F5"> <img src="../imagenes/bestiario/fase5_790A.gif" alt="790A"> <img src="../imagenes/bestiario/fase5_7BB2.gif" alt="7BB2"> <img src="../imagenes/bestiario/fase5_794C.gif" alt="794C"> <img src="../imagenes/bestiario/fase5_7BCD.gif" alt="7BCD"> <img src="../imagenes/bestiario/fase5_7AA4.gif" alt="7AA4"> <img src="../imagenes/bestiario/fase5_7AD1.gif" alt="7AD1"> <img src="../imagenes/bestiario/fase5_7A9B.gif" alt="7A9B"> <img src="../imagenes/bestiario/fase5_78B1.gif" alt="78B1"> <img src="../imagenes/bestiario/fase5_7BC4.gif" alt="7BC4"> <img src="../imagenes/bestiario/fase5_7B8E.gif" alt="7B8E"> <img src="../imagenes/bestiario/fase5_7BBB.gif" alt="7BBB"> <img src="../imagenes/bestiario/fase5_7B97.gif" alt="7B97"> <img src="../imagenes/bestiario/fase5_7894.gif" alt="7894"> <img src="../imagenes/bestiario/fase5_791F.gif" alt="791F"> <img src="../imagenes/bestiario/fase5_7877.gif" alt="7877">
 
 ## Los sprites
 

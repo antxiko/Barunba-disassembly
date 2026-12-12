@@ -7,9 +7,13 @@ palette that the game uses. The small pictures link to the full one at 1:1 (or 2
 
 <img src="imagenes/logotipo.png" alt="The logo" width="384">
 
-The title's logo is drawn by STG7 with two frames (0x72F7 for the even rows, 0x73BC for the odd ones) using the
-patterns of PAT7. Measured in our emulator: the 138 patterns of the logo in VRAM are those of PAT7, in rows 2 to
-11 from column 4 (tools/figuras.py logotipo; shown at 2:1).
+tools/titulo.py builds the title from the disk the way SF does (0x1473): map 7 with the scroll stopped at its row
+122, on top the two logo frames of STG7 (0x72F7 and 0x73BC, which slide in from each side and stop at row 2,
+column 4) and the texts of STG7. Where the frames have a 0 the map shows through: the sky and the mountains seen
+through the holes in the letters. The name table built this way is byte for byte the one in our emulator at frame
+1000 (tests/test_titulo.py), and the picture pixel for pixel (tools/titulo.py captura). The title is shown with the BIOS palette. At 2:1:
+
+<img src="imagenes/titulo.png" alt="The title" width="512">
 
 ## The maps
 
@@ -27,6 +31,12 @@ tools/coteja_mapas.py checks that what our emulator shows falls on them.
 
 [![Stage 5](imagenes/mapa5_peq.png)](imagenes/mapa5.png)
 
+The stages do not use the BIOS palette: when a stage is set up SF loads the one at 0x6B55 (0x128C), which changes
+colour 7 (the sky, lighter) and colour 11. Measured with tools/coteja_mapas_color.py, which plays each stage in
+our emulator, places 18 screens on the map and compares every map cell pixel by pixel: 61,785 cells, 0 different
+in stages 1 to 4 and 47 in stage 5. Those 47 are all pattern 0xE3, which is animated in stage 5: one of SF's four
+animators (0x25FB, an 8-byte frame copied to the pattern in the three thirds) rewrites it.
+
 Map 6 is the picture of the continue screen, and map 7 the sky of the title, 21 blocks high. MAP9 (the step
 before stage 1) is black: its layout is all zeros and its block 0 is empty.
 
@@ -34,18 +44,57 @@ before stage 1) is black: its layout is all zeros and its block 0 is empty.
 
 ## The enemies and the bosses
 
-Every frame that the scripts of each stage use (tools/figuras.py), built from background patterns or from 16 x
-16 sprites, with the enemy set its script loads.
+tools/registro.py plays each stage in our emulator up to its boss and records, frame by frame, which frame each of
+the 20 objects (0x6544) shows, where it is and which pattern set SF draws it with (measured in VRAM at the moment
+it is drawn). From that, tools/bestiario.py draws from the disk every class of enemy (those born with the same
+frame) with its whole animation, from birth to explosion, at the game's pace. Pattern objects are placed like
+pinta_cuadro (SF 0x5873), and the ones behind the background like pinta_detras_cuadro (0x58E8), which adds one
+more cell and swaps dy and dx; sprite objects like SF 0x410D, with their colours from SPCn and the VDP's CC
+mixing. Each figure sits on the background colour the game draws it with (the sky in stage 1), at 2:1.
 
-[![Stage 1](imagenes/figuras1_peq.png)](imagenes/figuras1.png)
+### The bosses, assembled
 
-[![Stage 2](imagenes/figuras2_peq.png)](imagenes/figuras2.png)
+A boss is one or several objects. Here they go together, each piece in its place, for 20 seconds from the moment its
+music starts, at 2:1. Checked against our emulator's screen (tools/coteja_escena.py, five frames per boss):
+stage 1 99.5 % of the pixels equal, stage 2 98.6 %, stage 3 99.2 % (it is behind the background) and stage 5
+98.6 %. What does not match has not been looked at pixel by pixel.
 
-[![Stage 3](imagenes/figuras3_peq.png)](imagenes/figuras3.png)
+<img src="imagenes/montado_jefe1.gif" alt="Stage 1 boss"> <img src="imagenes/montado_jefe2.gif" alt="Stage 2 boss">
+<img src="imagenes/montado_jefe3.gif" alt="Stage 3 boss"> <img src="imagenes/montado_jefe5.gif" alt="Stage 5 boss">
 
-[![Stage 4](imagenes/figuras4_peq.png)](imagenes/figuras4.png)
+The stage 4 boss is two mirrored sprite objects in front of its map (see The game), and the final boss's tower is
+not an object: none of its cells on screen belongs to MAP5 or to a live object, and where it comes from has not
+been worked out. Both can be seen in the played GIFs of The game.
 
-[![Stage 5](imagenes/figuras5_peq.png)](imagenes/figuras5.png)
+### Stage 1
+
+<img src="imagenes/bestiario1.png" alt="The enemies of stage 1">
+
+<img src="imagenes/bestiario/fase1_7B46.gif" alt="7B46"> <img src="imagenes/bestiario/fase1_7B88.gif" alt="7B88"> <img src="imagenes/bestiario/fase1_76FA.gif" alt="76FA"> <img src="imagenes/bestiario/fase1_7B17.gif" alt="7B17"> <img src="imagenes/bestiario/fase1_7724.gif" alt="7724"> <img src="imagenes/bestiario/fase1_77AC.gif" alt="77AC"> <img src="imagenes/bestiario/fase1_7BEB.gif" alt="7BEB"> <img src="imagenes/bestiario/fase1_7BBE.gif" alt="7BBE"> <img src="imagenes/bestiario/fase1_7B76.gif" alt="7B76"> <img src="imagenes/bestiario/fase1_7B9A.gif" alt="7B9A"> <img src="imagenes/bestiario/fase1_7902.gif" alt="7902"> <img src="imagenes/bestiario/fase1_7BFD.gif" alt="7BFD"> <img src="imagenes/bestiario/fase1_7BF4.gif" alt="7BF4">
+
+### Stage 2
+
+<img src="imagenes/bestiario2.png" alt="The enemies of stage 2">
+
+<img src="imagenes/bestiario/fase2_7933.gif" alt="7933"> <img src="imagenes/bestiario/fase2_799F.gif" alt="799F"> <img src="imagenes/bestiario/fase2_762A.gif" alt="762A"> <img src="imagenes/bestiario/fase2_7921.gif" alt="7921"> <img src="imagenes/bestiario/fase2_7918.gif" alt="7918"> <img src="imagenes/bestiario/fase2_768F.gif" alt="768F"> <img src="imagenes/bestiario/fase2_79A8.gif" alt="79A8"> <img src="imagenes/bestiario/fase2_7649.gif" alt="7649"> <img src="imagenes/bestiario/fase2_797B.gif" alt="797B"> <img src="imagenes/bestiario/fase2_763C.gif" alt="763C"> <img src="imagenes/bestiario/fase2_7671.gif" alt="7671"> <img src="imagenes/bestiario/fase2_79B1.gif" alt="79B1"> <img src="imagenes/bestiario/fase2_79DE.gif" alt="79DE">
+
+### Stage 3
+
+<img src="imagenes/bestiario3.png" alt="The enemies of stage 3">
+
+<img src="imagenes/bestiario/fase3_7A24.gif" alt="7A24"> <img src="imagenes/bestiario/fase3_7C1B.gif" alt="7C1B"> <img src="imagenes/bestiario/fase3_7A0A.gif" alt="7A0A"> <img src="imagenes/bestiario/fase3_7A9B.gif" alt="7A9B"> <img src="imagenes/bestiario/fase3_7C78.gif" alt="7C78"> <img src="imagenes/bestiario/fase3_7A60.gif" alt="7A60"> <img src="imagenes/bestiario/fase3_7C45.gif" alt="7C45"> <img src="imagenes/bestiario/fase3_7C2D.gif" alt="7C2D"> <img src="imagenes/bestiario/fase3_7A4B.gif" alt="7A4B"> <img src="imagenes/bestiario/fase3_7C5D.gif" alt="7C5D"> <img src="imagenes/bestiario/fase3_7A75.gif" alt="7A75"> <img src="imagenes/bestiario/fase3_7A36.gif" alt="7A36"> <img src="imagenes/bestiario/fase3_7C93.gif" alt="7C93">
+
+### Stage 4
+
+<img src="imagenes/bestiario4.png" alt="The enemies of stage 4">
+
+<img src="imagenes/bestiario/fase4_7958.gif" alt="7958"> <img src="imagenes/bestiario/fase4_79BF.gif" alt="79BF"> <img src="imagenes/bestiario/fase4_7BC3.gif" alt="7BC3"> <img src="imagenes/bestiario/fase4_7C14.gif" alt="7C14"> <img src="imagenes/bestiario/fase4_79E8.gif" alt="79E8"> <img src="imagenes/bestiario/fase4_794B.gif" alt="794B"> <img src="imagenes/bestiario/fase4_793E.gif" alt="793E"> <img src="imagenes/bestiario/fase4_7B9F.gif" alt="7B9F"> <img src="imagenes/bestiario/fase4_7BB1.gif" alt="7BB1"> <img src="imagenes/bestiario/fase4_790A.gif" alt="790A"> <img src="imagenes/bestiario/fase4_7928.gif" alt="7928"> <img src="imagenes/bestiario/fase4_791F.gif" alt="791F"> <img src="imagenes/bestiario/fase4_7C0B.gif" alt="7C0B"> <img src="imagenes/bestiario/fase4_7A3D.gif" alt="7A3D"> <img src="imagenes/bestiario/fase4_7A52.gif" alt="7A52">
+
+### Stage 5
+
+<img src="imagenes/bestiario5.png" alt="The enemies of stage 5">
+
+<img src="imagenes/bestiario/fase5_7AAD.gif" alt="7AAD"> <img src="imagenes/bestiario/fase5_78F5.gif" alt="78F5"> <img src="imagenes/bestiario/fase5_790A.gif" alt="790A"> <img src="imagenes/bestiario/fase5_7BB2.gif" alt="7BB2"> <img src="imagenes/bestiario/fase5_794C.gif" alt="794C"> <img src="imagenes/bestiario/fase5_7BCD.gif" alt="7BCD"> <img src="imagenes/bestiario/fase5_7AA4.gif" alt="7AA4"> <img src="imagenes/bestiario/fase5_7AD1.gif" alt="7AD1"> <img src="imagenes/bestiario/fase5_7A9B.gif" alt="7A9B"> <img src="imagenes/bestiario/fase5_78B1.gif" alt="78B1"> <img src="imagenes/bestiario/fase5_7BC4.gif" alt="7BC4"> <img src="imagenes/bestiario/fase5_7B8E.gif" alt="7B8E"> <img src="imagenes/bestiario/fase5_7BBB.gif" alt="7BBB"> <img src="imagenes/bestiario/fase5_7B97.gif" alt="7B97"> <img src="imagenes/bestiario/fase5_7894.gif" alt="7894"> <img src="imagenes/bestiario/fase5_791F.gif" alt="791F"> <img src="imagenes/bestiario/fase5_7877.gif" alt="7877">
 
 ## The sprites
 
