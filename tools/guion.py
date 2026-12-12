@@ -4,6 +4,7 @@ olvidada en el disco (EM.EXT, codigos 0x00-0x58) y el formato de cada orden de s
 
   0x7000  palabra: la cabecera de la fase (la lee SF 0x55FE)
   0x7002  tabla de 16 palabras: guiones fijos, por ix+0Ah (SF 0x496E); detras ya no hay tabla (0x7022: datos)
+  0x7080  tabla de plantillas de objeto por Vct (ver plantillas); el guion de cada una en su +1
 
 ARGS da lo que sigue al codigo de cada orden: 'b' byte, 'w' palabra, 'L' palabra que es direccion del guion
 (GOTO, GOSUB, NEXT, IF...), 'X' palabra que es direccion de codigo maquina (JUMP). Lo que no esta es desconocido.
@@ -56,12 +57,33 @@ TABLA = 16
 TALLA = {"b": 1, "w": 2, "L": 2, "X": 2, "T": 2}
 
 
+VECTORES = 0x7080       # tabla de plantillas de objeto por Vct (SF 0x30D9)
+
+
+def plantillas(datos, org=0x7000):
+    """Las plantillas de objeto (17 bytes que SF 0x3132 copia al objeto: +0 tipo, +1 guion, +7 dibujo) de la tabla
+    de 0x7080 (indice = Vct del nacimiento, $BORN); 0x0028 = vacia. La tabla acaba donde empieza la primera."""
+    w = lambda a: datos[a - org] | datos[a - org + 1] << 8   # noqa: E731
+    if len(datos) < VECTORES - org + 2:
+        return []
+    out, k, fin = [], 0, org + len(datos)
+    while VECTORES + 2 * k < fin:
+        p = w(VECTORES + 2 * k)
+        if org < p < org + len(datos) - 17:
+            out.append(p)
+            fin = min(fin, p)
+        k += 1
+    return out
+
+
 def decodifica(datos, org=0x7000, entradas=None):
     """{direccion: (nombre, [args])} siguiendo el flujo desde la tabla (o desde `entradas`); y los problemas."""
     w = lambda a: datos[a - org] | datos[a - org + 1] << 8   # noqa: E731
     if entradas is not None:
         return _sigue(datos, org, list(entradas), w)
     pendientes = [w(org + 2 + 2 * k) for k in range(TABLA)]   # la tabla de 0x7002: 16 guiones fijos
+    pendientes = [p for p in pendientes if org < p < org + len(datos)]
+    pendientes += [w(p + 1) for p in plantillas(datos, org)]     # el guion de cada plantilla de objeto
     pendientes = [p for p in pendientes if org < p < org + len(datos)]
     return _sigue(datos, org, pendientes, w)
 

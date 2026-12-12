@@ -1,0 +1,37 @@
+"""Los guiones STG: el lenguaje de EM.EXT/EN.MAC decodificado desde la tabla de 16 guiones fijos (0x7002) y las
+plantillas de objeto (0x7080); cada destino cae al principio de una orden."""
+import os
+import sys
+import unittest
+
+sys.path.insert(0, os.path.join(os.path.dirname(os.path.abspath(__file__)), "..", "tools"))
+import disco as D   # noqa: E402
+import guion as G   # noqa: E402
+
+
+class Guiones(unittest.TestCase):
+    def test_fases_sin_problemas(self):
+        fs = D.ficheros()
+        for n, minimo in (("1", 700), ("2", 400), ("3", 450), ("4", 600), ("5", 540)):
+            h, p = G.decodifica(fs["STG%s.COM" % n])
+            self.assertEqual(p, [], "STG" + n)
+            self.assertGreaterEqual(len(h), minimo, "STG" + n)
+
+    def test_nacimiento_es_born(self):
+        """La linea de tiempo de STG1 empieza con $BORN 5,0,14H,-1,0E8H,50H (Map_X, Map_Y, Vct, Buf, App_X, App_Y)."""
+        d = D.ficheros()["STG1.COM"]
+        self.assertEqual(d[0x717E - 0x7000:0x717E - 0x7000 + 8], bytes([0, 0, 5, 0, 0x14, 0xFF, 0x50, 0xE8]))
+
+    def test_plantilla_vct14(self):
+        """Vct 0x14 -> plantilla 0x74F8: tipo 2 (sprite), guion 0x7CDC, dibujo 0x7B46."""
+        d = D.ficheros()["STG1.COM"]
+        o = G.VECTORES + 2 * 0x14 - 0x7000
+        p = d[o] | d[o + 1] << 8
+        self.assertEqual(p, 0x74F8)
+        self.assertIn(p, G.plantillas(d))
+        o = p - 0x7000
+        self.assertEqual((d[o], d[o + 1] | d[o + 2] << 8, d[o + 7] | d[o + 8] << 8), (2, 0x7CDC, 0x7B46))
+
+
+if __name__ == "__main__":
+    unittest.main()
