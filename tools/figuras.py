@@ -349,8 +349,21 @@ def comunes(fs=None):
     return out
 
 
+def hoja_en(letra, fs=None):
+    """Los 256 patrones de EN8<letra>P con sus colores de EN8<letra>C (el final, SF 0x199A), 16 x 16, sin huecos."""
+    from PIL import Image
+    fs = fs or D.ficheros()
+    p, c = fs["EN8%sP.COM" % letra], fs["EN8%sC.COM" % letra]
+    bco = [(p[8 * k:8 * k + 8], c[8 * k:8 * k + 8]) for k in range(256)]
+    return dibuja_patrones(("patrones", 16, 16, 0, 0, list(range(256))), bco, con_cero=True)
+
+
 def main():
     fs = D.ficheros()
+    if len(sys.argv) > 1 and sys.argv[1] == "final":
+        for k in "ABCDE":
+            hoja_en(k, fs).save(os.path.join(AQUI, "..", "work", "en8%s.png" % k.lower()))
+        return
     if len(sys.argv) > 1 and sys.argv[1] == "trozos":
         trozos_sf(fs).save(os.path.join(AQUI, "..", "work", "trozos_sf.png"))
         comunes(fs).save(os.path.join(AQUI, "..", "work", "in_com.png"))
