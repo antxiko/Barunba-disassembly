@@ -747,8 +747,8 @@ C 0x1855 a la VRAM
 C 0x1862 los patrones a la pantalla
 L 0x1866 cache_stg6_vram  De la VRAM a la RAM
 C 0x1866 el STG
-C 0x1874 el MAP
-C 0x1882 el PAT
+C 0x1874 el MAP, a RAM 0x9000
+C 0x1882 el PAT, a RAM 0xA000
 C 0x1890 a la pantalla
 L 0x1895 cache_stg7  STG7 (titulo), igual en 0x8000/0xA000/0xB000
 C 0x1895 128 KB de VRAM
@@ -763,8 +763,8 @@ C 0x18D4 a la VRAM
 C 0x18E1 a la pantalla
 L 0x18E5 cache_stg7_vram
 C 0x18E5 el STG
-C 0x18F3 el MAP
-C 0x1901 el PAT
+C 0x18F3 el MAP, a RAM 0x9000
+C 0x1901 el PAT, a RAM 0xA000
 C 0x190F a la pantalla
 L 0x1914 cache_stg9  STG9, igual en 0xC000/0xE000/0xF000
 C 0x1914 128 KB de VRAM
@@ -779,8 +779,8 @@ C 0x1953 a la VRAM
 C 0x1960 a la pantalla
 L 0x1964 cache_stg9_vram
 C 0x1964 el STG
-C 0x1972 el MAP
-C 0x1980 el PAT
+C 0x1972 el MAP, a RAM 0x9000
+C 0x1980 el PAT, a RAM 0xA000
 C 0x198E a la pantalla
 L 0x1993 graficos_final  El final: STG8 y los ficheros EN8* (nombres 0x204B..) a la VRAM alta (0x10000 + n x 0x800)
 C 0x1993 128 KB (sin efecto: siempre igual)
@@ -843,12 +843,12 @@ C 0x1B88 la tabla
 C 0x1B8C el nombre
 C 0x1B8F en 0x9000
 C 0x1B92 SYS: carga
-L 0x1B96 carga_fase  MAP, PAT y SF de la fase: patrones y colores a la VRAM, la letra, los textos y el juego de enemigos
+L 0x1B96 carga_fase  MAP, PAT e IN de la fase: patrones y colores a la VRAM, la letra, los textos y el juego de enemigos
 C 0x1B96 misma fase: nada
 C 0x1B9C el MAP
 C 0x1BA2 el PAT
 C 0x1BA8 a la pantalla
-C 0x1BAB SPn (0x1EFB)
+C 0x1BAB IN.COM (nombre en 0x1EFB): los patrones comunes 0x00-0x39
 C 0x1BB1 SYS: carga
 C 0x1BB4 los patrones
 C 0x1BBA 0x1D0 bytes
@@ -884,7 +884,6 @@ C 0x1CA8 los patrones
 C 0x1CAB a 0x3800
 L 0x1CB6 colores_sprite  0x6C00 (512 bytes) a 0x1C00
 C 0x1CB6 los colores
-C 0x1CB9 a 0x1C00
 L 0x1CC5 carga_pat  PATn en 0xA000 (nombres 0x1E63)
 C 0x1CC6 x2
 C 0x1CCA la tabla
@@ -945,7 +944,7 @@ C 0x1E50 columna 0
 C 0x1E52 fila 22
 C 0x1E57 el marcador
 C 0x1E5A 64
-B 0x1E63 Tablas de nombres: PAT (0x1E63), MAP (0x1E75), EN (0x1E87, cuatro bytes: P y C), STG (0x1ED3), SPP (0x1EE7), SPC (0x1EF1), SP (0x1EFB) y los nombres de los ficheros
+B 0x1E63 Tablas de nombres: PAT (0x1E63), MAP (0x1E75), EN (0x1E87, cuatro bytes: P y C), STG (0x1ED3), SPP (0x1EE7), SPC (0x1EF1); los nombres de los ficheros, el primero IN (0x1EFB, que carga 0x1BAB)
 L 0x20E3 espera_vdp  Espera a que el VDP acabe una orden (S#2 bit 0)
 L 0x20E4 espera_vdp_bucle
 C 0x20E4 S#2
@@ -987,7 +986,7 @@ C 0x2241 MODE
 C 0x2244 128 KB
 L 0x224C sin_cache
 L 0x224F de_cache  VRAM -> RAM solo si hay 128 KB
-C 0x2250 MODE
+C 0x2250 MODE: hay 128 KB de VRAM?
 L 0x225B sin_cache2
 L 0x225E a_vram  BC bytes de HL a la VRAM DE (A = bit 16 de la direccion)
 C 0x225E la direccion
@@ -3428,7 +3427,6 @@ C 0x58C1 calculada
 L 0x58C3 pinta_patron
 C 0x58C4 el patron
 C 0x58C5 0: transparente
-C 0x58C8 (ld i,a / ld a,i: resto)
 C 0x58CC pintado
 L 0x58CD pinta_siguiente
 C 0x58CD la siguiente
@@ -3806,12 +3804,10 @@ C 0x1869 desde VRAM 0x04000
 C 0x186C 0x2000 bytes
 C 0x186F HL = origen, DE = destino
 C 0x1870 pagina baja de la VRAM
-C 0x1874 a 0x9000
 C 0x1877 desde VRAM 0x06000
 C 0x187A 0x1000 bytes
 C 0x187D HL = origen, DE = destino
 C 0x187E pagina baja de la VRAM
-C 0x1882 a 0xA000
 C 0x1885 desde VRAM 0x07000
 C 0x1888 0x1000 bytes
 C 0x188B HL = origen, DE = destino
@@ -3820,12 +3816,10 @@ C 0x18E8 desde VRAM 0x08000
 C 0x18EB 0x2000 bytes
 C 0x18EE HL = origen, DE = destino
 C 0x18EF pagina baja de la VRAM
-C 0x18F3 a 0x9000
 C 0x18F6 desde VRAM 0x0A000
 C 0x18F9 0x1000 bytes
 C 0x18FC HL = origen, DE = destino
 C 0x18FD pagina baja de la VRAM
-C 0x1901 a 0xA000
 C 0x1904 desde VRAM 0x0B000
 C 0x1907 0x1000 bytes
 C 0x190A HL = origen, DE = destino
@@ -3834,12 +3828,10 @@ C 0x1967 desde VRAM 0x0C000
 C 0x196A 0x2000 bytes
 C 0x196D HL = origen, DE = destino
 C 0x196E pagina baja de la VRAM
-C 0x1972 a 0x9000
 C 0x1975 desde VRAM 0x0E000
 C 0x1978 0x1000 bytes
 C 0x197B HL = origen, DE = destino
 C 0x197C pagina baja de la VRAM
-C 0x1980 a 0xA000
 C 0x1983 desde VRAM 0x0F000
 C 0x1986 0x1000 bytes
 C 0x1989 HL = origen, DE = destino
@@ -3884,7 +3876,6 @@ C 0x1A72 nombre en 0x2051
 C 0x1A78 desde el bufer
 C 0x1A7E 0x800 bytes
 C 0x1A81 VRAM 0x1xxxx
-C 0x1A86 el MAP de la cache
 C 0x1A89 VRAM 0xA000 -> RAM 0x9000
 C 0x1A94 y el PAT
 C 0x1A97 VRAM 0xB000 -> RAM 0xA000
@@ -4007,7 +3998,6 @@ C 0x2213 escribir R1
 C 0x222C sin interrupciones
 C 0x222F puerto del VDP
 C 0x2235 escribir R1
-C 0x2250 hay 128 KB?
 C 0x2255 no: copia sin cache
 C 0x2258 si: de la VRAM
 C 0x226F DE = cuantos
@@ -4027,10 +4017,8 @@ C 0x24D5 la VRAM
 C 0x24DE el bufer
 C 0x24E1 cuantos
 C 0x24EB la VRAM
-C 0x24F7 el bufer
-C 0x24FB cuantos
-C 0x25FE 0xFF = parado
-C 0x2609 x16
+C 0x24F4 el bufer
+C 0x24F7 cuantos
 C 0x2613 el origen
 C 0x2617 el patron
 C 0x261B guardado
@@ -4059,3 +4047,6 @@ C 0x2BED HL = su entrada
 C 0x2BF2 el byte de color
 C 0x2BF4 en HL
 C 0x2BFA la entrada
+L 0x199A final_ficheros  STG8, ocho ficheros EN8B..EN8E (P y C) a VRAM 0x11000-0x14FFF, EN8AP/EN8AC a 0x10000; MAP y PAT, los de la cache del titulo (VRAM 0xA000/0xB000)
+C 0x1A86 el MAP del titulo (cache STG7)
+C 0x1CB9 VRAM 0x1C00, colores de los sprites (el numero coincide con textos_marcador)

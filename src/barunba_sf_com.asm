@@ -2093,13 +2093,13 @@ cache_stg6_vram:		; De la VRAM a la RAM
 	ex de,hl			;186f   ; HL = origen, DE = destino
 	xor a			;1870   ; pagina baja de la VRAM
 	call de_cache		;1871
-	ld hl,09000h		;1874   ; a 0x9000
+	ld hl,09000h		;1874   ; el MAP, a RAM 0x9000
 	ld de,06000h		;1877   ; desde VRAM 0x06000
 	ld bc,01000h		;187a   ; 0x1000 bytes
 	ex de,hl			;187d   ; HL = origen, DE = destino
 	xor a			;187e   ; pagina baja de la VRAM
 	call de_cache		;187f
-	ld hl,0a000h		;1882   ; a 0xA000
+	ld hl,0a000h		;1882   ; el PAT, a RAM 0xA000
 	ld de,07000h		;1885   ; desde VRAM 0x07000
 	ld bc,01000h		;1888   ; 0x1000 bytes
 	ex de,hl			;188b   ; HL = origen, DE = destino
@@ -2158,13 +2158,13 @@ cache_stg7_vram:
 	ex de,hl			;18ee   ; HL = origen, DE = destino
 	xor a			;18ef   ; pagina baja de la VRAM
 	call de_cache		;18f0
-	ld hl,09000h		;18f3   ; a 0x9000
+	ld hl,09000h		;18f3   ; el MAP, a RAM 0x9000
 	ld de,0a000h		;18f6   ; desde VRAM 0x0A000
 	ld bc,01000h		;18f9   ; 0x1000 bytes
 	ex de,hl			;18fc   ; HL = origen, DE = destino
 	xor a			;18fd   ; pagina baja de la VRAM
 	call de_cache		;18fe
-	ld hl,0a000h		;1901   ; a 0xA000
+	ld hl,0a000h		;1901   ; el PAT, a RAM 0xA000
 	ld de,0b000h		;1904   ; desde VRAM 0x0B000
 	ld bc,01000h		;1907   ; 0x1000 bytes
 	ex de,hl			;190a   ; HL = origen, DE = destino
@@ -2223,13 +2223,13 @@ cache_stg9_vram:
 	ex de,hl			;196d   ; HL = origen, DE = destino
 	xor a			;196e   ; pagina baja de la VRAM
 	call de_cache		;196f
-	ld hl,09000h		;1972   ; a 0x9000
+	ld hl,09000h		;1972   ; el MAP, a RAM 0x9000
 	ld de,0e000h		;1975   ; desde VRAM 0x0E000
 	ld bc,01000h		;1978   ; 0x1000 bytes
 	ex de,hl			;197b   ; HL = origen, DE = destino
 	xor a			;197c   ; pagina baja de la VRAM
 	call de_cache		;197d
-	ld hl,0a000h		;1980   ; a 0xA000
+	ld hl,0a000h		;1980   ; el PAT, a RAM 0xA000
 	ld de,0f000h		;1983   ; desde VRAM 0x0F000
 	ld bc,01000h		;1986   ; 0x1000 bytes
 	ex de,hl			;1989   ; HL = origen, DE = destino
@@ -2251,8 +2251,8 @@ DATA_1992:
 graficos_final:		; El final: STG8 y los ficheros EN8* (nombres 0x204B..) a la VRAM alta (0x10000 + n x 0x800)
 	ld a,(0fafch)		;1993   ; 128 KB (sin efecto: siempre igual)
 	and 004h		;1996
-	jr z,L_199A		;1998
-L_199A:
+	jr z,final_ficheros		;1998
+final_ficheros:		; STG8, ocho ficheros EN8B..EN8E (P y C) a VRAM 0x11000-0x14FFF, EN8AP/EN8AC a 0x10000; MAP y PAT, los de la cache del titulo (VRAM 0xA000/0xB000)
 	ld a,(06363h)		;199a   ; el STG
 	call carga_stg		;199d
 	ld hl,0a800h		;19a0   ; un fichero
@@ -2335,7 +2335,7 @@ L_199A:
 	ld bc,00800h		;1a7e   ; 0x800 bytes
 	ld a,001h		;1a81   ; VRAM 0x1xxxx
 	call a_cache		;1a83
-	ld hl,09000h		;1a86   ; el MAP de la cache
+	ld hl,09000h		;1a86   ; el MAP del titulo (cache STG7)
 	ld de,0a000h		;1a89   ; VRAM 0xA000 -> RAM 0x9000
 	ld bc,01000h		;1a8c
 	ex de,hl			;1a8f
@@ -2492,7 +2492,7 @@ carga_map:		; MAPn en 0x9000 (nombres 0x1E75)
 	ld hl,09000h		;1b8f   ; en 0x9000
 	call 0d041h		;1b92   ; SYS: carga
 	ret			;1b95
-carga_fase:		; MAP, PAT y SF de la fase: patrones y colores a la VRAM, la letra, los textos y el juego de enemigos
+carga_fase:		; MAP, PAT e IN de la fase: patrones y colores a la VRAM, la letra, los textos y el juego de enemigos
 	ld a,(01778h)		;1b96   ; misma fase: nada
 	cp 002h		;1b99
 	ret z			;1b9b
@@ -2501,7 +2501,7 @@ carga_fase:		; MAP, PAT y SF de la fase: patrones y colores a la VRAM, la letra,
 	ld a,(06362h)		;1ba2   ; el PAT
 	call carga_pat		;1ba5
 	call pat_a_vram		;1ba8   ; a la pantalla
-	ld hl,0a000h		;1bab   ; SPn (0x1EFB)
+	ld hl,0a000h		;1bab   ; IN.COM (nombre en 0x1EFB): los patrones comunes 0x00-0x39
 	ld de,01efbh		;1bae
 	call 0d041h		;1bb1   ; SYS: carga
 	ld hl,0a000h		;1bb4   ; los patrones
@@ -2644,7 +2644,7 @@ sprites_fase:		; SPPn (patrones de sprite) en 0x3800 y SPCn (colores) en 0x6BC0;
 	ei			;1cb5
 colores_sprite:		; 0x6C00 (512 bytes) a 0x1C00
 	ld hl,06c00h		;1cb6   ; los colores
-	ld de,textos_marcador		;1cb9   ; a 0x1C00
+	ld de,textos_marcador		;1cb9   ; VRAM 0x1C00, colores de los sprites (el numero coincide con textos_marcador)
 	ld bc,00200h		;1cbc
 	xor a			;1cbf
 	call a_vram		;1cc0
@@ -2838,7 +2838,7 @@ pinta_marcador:		; Las 64 letras del marcador (0x1024) en las filas 22 y 23
 ; DATOS sin identificar  0x1e63..0x20e3  (640 bytes)
 
 ; ----------------------------------------------------------------------
-; Tablas de nombres: PAT (0x1E63), MAP (0x1E75), EN (0x1E87, cuatro bytes: P y C), STG (0x1ED3), SPP (0x1EE7), SPC (0x1EF1), SP (0x1EFB) y los nombres de los ficheros
+; Tablas de nombres: PAT (0x1E63), MAP (0x1E75), EN (0x1E87, cuatro bytes: P y C), STG (0x1ED3), SPP (0x1EE7), SPC (0x1EF1); los nombres de los ficheros, el primero IN (0x1EFB, que carga 0x1BAB)
 ; ----------------------------------------------------------------------
 DATA_1E63:
 	defb 0feh,01eh,003h,01fh,008h,01fh,00dh,01fh,012h,01fh,017h,01fh,01ch,01fh,01ch,01fh	; 1e63  ................
@@ -3100,7 +3100,7 @@ sin_cache:
 	ret			;224e
 de_cache:		; VRAM -> RAM solo si hay 128 KB
 	push af			;224f
-	ld a,(0fafch)		;2250   ; hay 128 KB?
+	ld a,(0fafch)		;2250   ; MODE: hay 128 KB de VRAM?
 	and 004h		;2253
 	jr z,sin_cache2		;2255   ; no: copia sin cache
 	pop af			;2257
@@ -3292,9 +3292,9 @@ a_tercio3:		; Solo el tercero
 	ld hl,01000h		;24ef   ; + 0x1000
 	add hl,de			;24f2
 	ex de,hl			;24f3
-	ld hl,(0c069h)		;24f4
-	ld bc,(0c05fh)		;24f7   ; el bufer
-	call a_vram		;24fb   ; cuantos
+	ld hl,(0c069h)		;24f4   ; el bufer
+	ld bc,(0c05fh)		;24f7   ; cuantos
+	call a_vram		;24fb   ; a la VRAM
 	ei			;24fe
 	ret			;24ff
 animador:		; Prepara el animador de patrones (HL): 0..3, cuadros de espera, cuantos cuadros, patron y origen
@@ -3462,14 +3462,14 @@ DATA_25DB:
 
 animadores:		; Gancho: cada animador, al acabar su espera, copia su cuadro (8 bytes) al patron en los tres tercios y pasa al siguiente
 	ld a,(025dbh)		;25fb   ; el 0
-	inc a			;25fe   ; 0xFF = parado
+	inc a			;25fe   ; parado
 	jr z,animador_1		;25ff
 	ld hl,025e2h		;2601   ; la cuenta
 	dec (hl)			;2604
 	jr nz,animador_1		;2605
 	dec a			;2607   ; de nuevo la espera
 	ld (hl),a			;2608
-	ld a,(025e1h)		;2609   ; x16
+	ld a,(025e1h)		;2609   ; el cuadro
 	add a,a			;260c   ; x16
 	add a,a			;260d
 	add a,a			;260e
@@ -10403,7 +10403,7 @@ pinta_patron:
 	ld a,(hl)			;58c4   ; el patron
 	or a			;58c5   ; 0: transparente
 	jr z,pinta_siguiente		;58c6
-	ld i,a		;58c8   ; (ld i,a / ld a,i: resto)
+	ld i,a		;58c8   ; Pasa el patron por el registro I (ld i,a ; ld a,i): el objeto de fondo se pinta solo donde no es 0
 	ld a,i		;58ca
 	ld (de),a			;58cc   ; pintado
 pinta_siguiente:

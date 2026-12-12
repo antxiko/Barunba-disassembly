@@ -52,18 +52,23 @@ def limite_inicial(fase, fs=None):
 
 
 def banco(fase, juego, limite, fs=None):
-    """Los 256 patrones del banco: [(8 bytes de dibujo, 8 de color)] (None si no se sabe)."""
+    """Los 256 patrones del banco: [(8 bytes de dibujo, 8 de color)]: 0..0x39 de IN.COM con los textos de la fase
+    encima (SF 0x1C00: 0x09, 0x1A, 0x24, 0x2A, 0x2E y 0x32), 0x3A..limite del juego EN, el resto de PATn."""
     fs = fs or D.ficheros()
     s, r, w = _sf(fs)
     pat = fs["PAT%d.COM" % fase]
     out = [(pat[n * 8:n * 8 + 8], pat[2048 + n * 8:2048 + n * 8 + 8]) for n in range(256)]
+    comun = fs["IN.COM"]                   # SF 0x1BAB: IN.COM, 0x1D0 de dibujo y 0x1D0 de color a los patrones 0..0x39
     for n in range(PRIMERO_EN):
-        out[n] = None
-    lista = w(0x0FE8 + 2 * (fase - 1))
-    for k in range(8):
-        c = r(lista + k)
-        a = LETRA + 8 * c - 0x100
-        out[0x32 + k] = (s[a:a + 8], s[a + 0x428:a + 0x428 + 8])
+        out[n] = (comun[n * 8:n * 8 + 8], comun[0x1D0 + n * 8:0x1D0 + n * 8 + 8])
+    def letras(lista, primero, n):              # SF 0x0372 letras_x3: n letras de la letra de SF desde el patron
+        for k in range(n):
+            a = LETRA + 8 * r(lista + k) - 0x100
+            out[primero + k] = (s[a:a + 8], s[a + 0x428:a + 0x428 + 8])
+    letras(w(0x0FE8 + 2 * (fase - 1)), 0x32, 8)           # SF 0x1C00: el nombre de la fase en 0x32..0x39
+    cinco = w(0x0FF2 + 2 * (fase - 1))                    # y cinco textos de 4 letras (tabla 0x0FF2)
+    for k, primero in enumerate((0x09, 0x1A, 0x24, 0x2A, 0x2E)):
+        letras(w(cinco + 2 * k), primero, 4)
     fp, fc = tabla_cg(fs)[juego]
     for n in range(PRIMERO_EN, limite or 256):
         out[n] = (fs[fp][n * 8:n * 8 + 8], fs[fc][n * 8:n * 8 + 8])
@@ -186,14 +191,14 @@ def juegos_por_cuadro(stg, fase, fs=None, org=0x7000):
     return out
 
 
-def dibuja_patrones(cuadro, bco):
-    """Imagen RGBA de un cuadro de patrones (0 = transparente)."""
+def dibuja_patrones(cuadro, bco, con_cero=False):
+    """Imagen RGBA de un cuadro de patrones (0 = transparente, salvo con_cero: el fondo y el marcador)."""
     from PIL import Image
     _k, filas, cols, _dy, _dx, nums = cuadro
     im = Image.new("RGBA", (cols * 8, filas * 8), (0, 0, 0, 0))
     px = im.load()
     for i, n in enumerate(nums):
-        if n == 0 or bco[n] is None:
+        if (n == 0 and not con_cero) or bco[n] is None:
             continue
         fy, fx = divmod(i, cols)
         dib, col = bco[n]
@@ -283,8 +288,74 @@ def hoja(fase, fs=None, ancho=512):
     return out
 
 
+def marcador(fase, estado, fs=None):
+    """Las filas 22 y 23 de la pantalla (256 x 16) con el estado de la partida, como las pinta SF:
+    estado = dict(barra=0x6538, energia=0x6989, velocidad=0x64DC, direccion=0x64DA, arma=0x699A).
+      nombres: 64 de 0x1024 (SF 0x1E50); encima la barra (SF 0x05B4: fila 22 y 23, col 3, 5 + 5 de 0x1070 +
+      (6 - barra) x 10), la energia (0x05E9: col 13, 5 de 0x10F7 + energia x 10) y la velocidad (0x0608: col 24,
+      5 de 0x10DE + (velocidad - 1) x 5).
+      patrones del tercio 3: la direccion (0x0358: 4 trozos, tabla 0x0FE0, desde el 1), el arma (0x033E: 4 trozos,
+      tabla 0x101A por fase, desde el 5) y su numero (0x0627: 2 trozos de 0x1064, en 0x11 y 0x12)."""
+    fs = fs or D.ficheros()
+    s, r, w = _sf(fs)
+    nombres = [r(0x1024 + k) for k in range(64)]
+
+    def pon(fila, col, desde, n):
+        for k in range(n):
+            nombres[fila * 32 + col + k] = r(desde + k)
+    pon(0, 3, 0x1070 + (6 - estado["barra"]) * 10, 5)
+    pon(1, 3, 0x1070 + (6 - estado["barra"]) * 10 + 5, 5)
+    pon(0, 13, 0x10F7 + estado["energia"] * 10, 5)
+    pon(0, 24, 0x10DE + (estado["velocidad"] - 1) * 5, 5)
+    bco = banco(fase, fase - 1, limite_inicial(fase, fs), fs)
+
+    def trozos(lista, primero, n):
+        for k in range(n):
+            a = LETRA + 8 * r(lista + k) - 0x100
+            bco[primero + k] = (s[a:a + 8], s[a + 0x428:a + 0x428 + 8])
+    trozos(w(0x0FE0 + 2 * estado["direccion"]), 1, 4)
+    trozos(w(w(0x101A + 2 * (fase - 1)) + 2 * estado["arma"]), 5, 4)
+    trozos(0x1064 + 2 * estado["arma"], 0x11, 2)
+    return dibuja_patrones(("patrones", 2, 32, 0, 0, nombres), bco, con_cero=True)
+
+
+def letra_sf(fs=None, por_fila=16):
+    """La letra de SF (0x078B, 133 letras de 8 x 8; colores 0x428 mas alla), sobre gris."""
+    from PIL import Image
+    fs = fs or D.ficheros()
+    s, _r, _w = _sf(fs)
+    n = 0x428 // 8
+    bco = [(s[LETRA - 0x100 + 8 * k:LETRA - 0x100 + 8 * k + 8],
+            s[LETRA - 0x100 + 0x428 + 8 * k:LETRA - 0x100 + 0x428 + 8 * k + 8]) for k in range(n)]
+    out = Image.new("RGB", (por_fila * 10, (n + por_fila - 1) // por_fila * 10), (96, 96, 96))
+    for k in range(n):
+        im = dibuja_patrones(("patrones", 1, 1, 0, 0, [k]), bco, con_cero=True)
+        out.paste(im, (k % por_fila * 10 + 1, k // por_fila * 10 + 1), im)
+    return out
+
+
+def comunes(fs=None):
+    """Los 58 patrones de IN.COM (0x1D0 de dibujo y 0x1D0 de color), tal cual, sobre gris."""
+    from PIL import Image
+    fs = fs or D.ficheros()
+    x = fs["IN.COM"]
+    bco = [(x[8 * k:8 * k + 8], x[0x1D0 + 8 * k:0x1D0 + 8 * k + 8]) for k in range(PRIMERO_EN)]
+    out = Image.new("RGB", (16 * 10, 4 * 10), (96, 96, 96))
+    for k in range(PRIMERO_EN):
+        im = dibuja_patrones(("patrones", 1, 1, 0, 0, [k]), bco, con_cero=True)
+        out.paste(im, (k % 16 * 10 + 1, k // 16 * 10 + 1), im)
+    return out
+
+
 def main():
     fs = D.ficheros()
+    if len(sys.argv) > 1 and sys.argv[1] == "letra":
+        letra_sf(fs).save(os.path.join(AQUI, "..", "work", "letra_sf.png"))
+        comunes(fs).save(os.path.join(AQUI, "..", "work", "in_com.png"))
+        for f in range(1, 6):
+            marcador(f, dict(barra=0, energia=5, velocidad=5, direccion=0, arma=0), fs).save(
+                os.path.join(AQUI, "..", "work", "marcador_%d.png" % f))
+        return
     if len(sys.argv) > 1 and sys.argv[1] == "hojas":
         for f in range(1, 6):
             ruta = os.path.join(AQUI, "..", "work", "figuras_%d.png" % f)
