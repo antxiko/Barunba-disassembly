@@ -55,9 +55,11 @@ FIN = {"GOTO", "RETURN", "CLR", "FETCH", "IFCI", "IFCW", "IFWW", "IFCC", "ON_JMP
 TALLA = {"b": 1, "w": 2, "L": 2, "X": 2, "T": 2}
 
 
-def decodifica(datos, org=0x7000):
-    """{direccion: (nombre, [args])} siguiendo el flujo desde la tabla; y los problemas encontrados."""
+def decodifica(datos, org=0x7000, entradas=None):
+    """{direccion: (nombre, [args])} siguiendo el flujo desde la tabla (o desde `entradas`); y los problemas."""
     w = lambda a: datos[a - org] | datos[a - org + 1] << 8   # noqa: E731
+    if entradas is not None:
+        return _sigue(datos, org, list(entradas), w)
     pendientes = []
     a = org + 2
     dentro_f = [w(org + 2 * k) for k in range(1, 40) if org < w(org + 2 * k) < org + len(datos)]
@@ -67,6 +69,10 @@ def decodifica(datos, org=0x7000):
         if org < p < org + len(datos):
             pendientes.append(p)
         a += 2
+    return _sigue(datos, org, pendientes, w)
+
+
+def _sigue(datos, org, pendientes, w):
     hechas, problemas = {}, []
     dentro = set()
     while pendientes:
