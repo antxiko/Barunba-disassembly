@@ -3,7 +3,7 @@
 olvidada en el disco (EM.EXT, codigos 0x00-0x58) y el formato de cada orden de sus macros (EN.MAC).
 
   0x7000  palabra: la cabecera de la fase (la lee SF 0x55FE)
-  0x7002  tabla de palabras: el guion de cada objeto, por su ix+0Ah (SF 0x496E)
+  0x7002  tabla de 16 palabras: guiones fijos, por ix+0Ah (SF 0x496E); detras ya no hay tabla (0x7022: datos)
 
 ARGS da lo que sigue al codigo de cada orden: 'b' byte, 'w' palabra, 'L' palabra que es direccion del guion
 (GOTO, GOSUB, NEXT, IF...), 'X' palabra que es direccion de codigo maquina (JUMP). Lo que no esta es desconocido.
@@ -52,6 +52,7 @@ ARGS.update({
     "ON_CALC": "XT",      # 0x3A -> 0x3C55: llama a la rutina X y luego a T[A]
 })
 FIN = {"GOTO", "RETURN", "CLR", "FETCH", "IFCI", "IFCW", "IFWW", "IFCC", "ON_JMPW", "ON_JMPC"}
+TABLA = 16
 TALLA = {"b": 1, "w": 2, "L": 2, "X": 2, "T": 2}
 
 
@@ -60,15 +61,8 @@ def decodifica(datos, org=0x7000, entradas=None):
     w = lambda a: datos[a - org] | datos[a - org + 1] << 8   # noqa: E731
     if entradas is not None:
         return _sigue(datos, org, list(entradas), w)
-    pendientes = []
-    a = org + 2
-    dentro_f = [w(org + 2 * k) for k in range(1, 40) if org < w(org + 2 * k) < org + len(datos)]
-    fin_tabla = min(dentro_f) if dentro_f else org + 2
-    while a < fin_tabla:
-        p = w(a)
-        if org < p < org + len(datos):
-            pendientes.append(p)
-        a += 2
+    pendientes = [w(org + 2 + 2 * k) for k in range(TABLA)]   # la tabla de 0x7002: 16 guiones fijos
+    pendientes = [p for p in pendientes if org < p < org + len(datos)]
     return _sigue(datos, org, pendientes, w)
 
 

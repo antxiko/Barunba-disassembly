@@ -65,3 +65,9 @@ L 0x4350 orden_dspstp    Orden del guion: DSPSTP (codigo 0x4D; nombres de EM.EXT
 L 0x435E orden_allcrash    Orden del guion: ALLCRASH (codigo 0x51; nombres de EM.EXT)
 D 0x3884 0x3936 tabla_ordenes  Las 89 rutinas del lenguaje de guiones, por codigo (0x00 CC ... 0x58 CNG_CHR2)
 F 0x3884 w8
+L 0x6362 fase    La fase (1-5): elige MAP, PAT, EN y SP (SF 0x1B96, 0x1C86); al acabar la 5 vuelve a 1 y pasa al final (0x3FEF)
+L 0x6363 guion    El guion STG que se carga en 0x7000 (SF 0x1803): 1-5 fases, 6 continuar, 7 titulo, 8 final, 9 demo/partida
+L 0x64DC corazones    Los corazones del marcador: 5 al empezar (SF 0x304A, 0x483C)
+L 0x6541 muriendo    Distinto de 0: la nave ha caido; cada 60 cuadros baja 0x64D3 y a 0 se pasa a continuar (SF 0x04B6)
+L 0x6544 enemy_work    ENEMY_WORK de la fuente (extern EMMAX,EMLEN,ENEMY_WORK en lo libre del disco): 32 objetos de 0x28 bytes
+C 0x58C8 Pasa el patron por el registro I (ld i,a ; ld a,i): el objeto de fondo se pinta solo donde no es 0
