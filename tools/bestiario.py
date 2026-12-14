@@ -11,8 +11,8 @@ que mas cuadros distintos ensena y se dibuja entera, de nacer a desaparecer (con
 sitio: cada cuadro se coloca con su dy/dx respecto al objeto, como lo hacen SF 0x5873 (patrones: casillas de 8
 puntos) y 0x410D (sprites: puntos). Los de patrones con el banco que midio el registro en la VRAM al pintarlos
 (el que mas veces; si no se midio, el de tools/figuras.py); los de sprites con SPPn/SPCn (dibuja_sprites). El 0
-de los patrones es transparente: aqui, el color que mas sale en el mapa de la fase (tools/mapas.py: el cielo
-de la 1, el negro de la 4...), que es lo que se ve detras en la partida. Las vidas de antes de cargar la fase
+de los patrones es transparente: aqui, lo que se ve detras en la partida, el cielo en la fase 1 y negro en las
+demas. Las vidas de antes de cargar la fase
 (el titulo) no cuentan.
 """
 import json
@@ -41,8 +41,7 @@ class Dibujo:
         self.jpc = F.juegos_por_cuadro(self.stg, fase, self.fs)
         self.spp, self.spc = self.fs["SPP%d.COM" % fase], self.fs["SPC%d.COM" % fase]
         self.cache = {}
-        import mapas as MP
-        self.fondo = max(MP.imagen(fase, self.fs).getcolors(1 << 16))[1]
+        self.fondo = F.PALETA[7] if fase == 1 else F.PALETA[0]      # el cielo en la 1, negro en las demas
 
     def banco_de(self, a):
         medido = self.R["pintado"].get("%04X" % a, {})
@@ -87,29 +86,13 @@ class Dibujo:
         out = []
         for k, c in enumerate(cambios):
             fin = cambios[k + 1][0] if k + 1 < len(cambios) else vida["muere"] + 1
+            if c[4] & 4 and k + 1 == len(cambios):
+                fin = min(fin, c[0] + 30)         # explosion acabada que se queda en la tabla sin verse
             if out and out[-1][0] == c[1]:
                 out[-1][1] += fin - c[0]
             else:
                 out.append([c[1], max(1, fin - c[0])])
         return out
-
-    def borde(self, cuadros):
-        """El color detras de unos cuadros: el que mas sale en el borde de los de patrones (los puntos pintados
-        junto a una casilla 0 o al filo), que es el del fondo sobre el que el juego los ensena (el cielo del
-        dragon de la fase 1, el negro del cangrejo de la 2); sin cuadros de patrones, el de la fase."""
-        from collections import Counter
-        votos = Counter()
-        for a in set(cuadros):
-            if not self.es_de_la_fase(a) or F.lee(self.stg, a)[0] != "patrones":
-                continue
-            im = self.cuadro(a)[0]
-            px, w, h = im.load(), im.width, im.height
-            for y in range(h):
-                for x in range(w):
-                    if px[x, y][3] and any(not (0 <= x + i < w and 0 <= y + j < h) or not px[x + i, y + j][3]
-                                           for i, j in ((1, 0), (-1, 0), (0, 1), (0, -1))):
-                        votos[px[x, y][:3]] += 1
-        return votos.most_common(1)[0][0] if votos else self.fondo
 
     def pon(self, lienzo, cu, y, x, r23=0, e=0):
         """Pinta en lienzo (RGBA, 256 x 192) el cuadro cu de un objeto en +3 = y, +4 = x, +0 = e: los de patrones
@@ -135,7 +118,7 @@ class Dibujo:
         (transparente donde no hay objeto)."""
         from PIL import Image
         _c, r23, objs = esc
-        fondo = fondo or self.borde([o[2] for o in objs if huecos is None or o[0] in huecos])
+        fondo = fondo or self.fondo
         lienzo = Image.new("RGBA", (256, 192), fondo + (0 if rgba else 255,))
         for sprites in (False, True):
             for k, _t, cu, y, x, e in objs:
@@ -146,9 +129,9 @@ class Dibujo:
         return lienzo if rgba else lienzo.convert("RGB")
 
     def imagenes(self, anim, escala=2):
-        """Las imagenes de una animacion [(cuadro, veces)], sobre el color de borde() y su color."""
+        """Las imagenes de una animacion [(cuadro, veces)], sobre el fondo de la fase, y ese color."""
         from PIL import Image
-        fondo = self.borde([a for a, _n in anim])
+        fondo = self.fondo
         cajas = [self.cuadro(a) for a, _n in anim]
         x0 = min(x for _im, x, _y in cajas)
         y0 = min(y for _im, _x, y in cajas)
@@ -172,8 +155,7 @@ def jefe(d, sal, desde=None, nombre=None):
     """El jefe de la fase montado con sus piezas: los objetos que viven 300 cuadros o mas de las escenas
     grabadas desde su musica (lo que vive poco son disparos y enemigos que pasan; lo que solo esta muriendo,
     +0 bit 2, son explosiones que se quedan en la tabla). El jefe de la fase 4 son dos objetos de sprites en espejo
-    delante de su mapa, y la torre del jefe final no es ningun objeto vivo ni ninguna casilla de MAP5: esos dos
-    no se montan aqui (se ven en los GIF jugados de tools/graba_gif.py). jefe<N>.gif (todas las
+    delante de su mapa: no se monta (se ve en el GIF jugado de tools/graba_gif.py). El final, en jefe_final(). jefe<N>.gif (todas las
     escenas, recortadas a lo que ocupa el jefe, a 2:1) y jefe<N>.png (la escena en que mas se ve)."""
     from collections import Counter
     from PIL import Image
@@ -187,9 +169,12 @@ def jefe(d, sal, desde=None, nombre=None):
     piezas = sorted({v["hueco"] for v in vidas})
 
     def de_pieza(c):
-        return [o[0] for o in E[c][2] if any(v["hueco"] == o[0] and v["nace"] <= E[c][0] <= v["muere"] for v in vidas)]
-    fondo = d.borde([o[2] for c, e in enumerate(E) for o in e[2] if o[0] in de_pieza(c)])
+        return [o[0] for o in E[c][2] if any(v["hueco"] == o[0] and v["nace"] <= E[c][0] <= v["muere"] for v in vidas)
+                and not (o[5] & 4 and c >= 30 and any(p[0] == o[0] and p[2] == o[2] and p[5] & 4 for p in E[c - 30][2]))]
+    fondo = d.fondo
     ims = [d.escena(e, huecos=de_pieza(c), fondo=fondo) for c, e in enumerate(E)]
+    while len(ims) > 60 and ims[-1].tobytes() == ims[-60].tobytes() and not pintados(ims[-1], fondo):
+        ims.pop()                                 # ya no queda nada del jefe
     from PIL import ImageChops
     caja = None
     for im in ims[::10]:
@@ -200,10 +185,36 @@ def jefe(d, sal, desde=None, nombre=None):
     caja = (max(0, x0 - 4), max(0, y0 - 4), min(256, x1 + 4), min(192, y1 + 4))
     ims = [im.crop(caja).resize(((caja[2] - caja[0]) * 2, (caja[3] - caja[1]) * 2), Image.NEAREST) for im in ims]
     gif.guarda(ims, os.path.join(sal, nombre + ".gif"))
-    mejor = max(range(len(E)), key=lambda i: pintados(ims[i], fondo))
+    mejor = max(range(len(ims)), key=lambda i: pintados(ims[i], fondo))
     recorta(ims[mejor], fondo, 8).save(os.path.join(sal, nombre + ".png"))
     print("%s (fase %d): huecos %s, cuadros %s, %d imagenes, la fija la %d" % (
         nombre, d.fase, piezas, sorted({"%04X" % o[2] for c, e in enumerate(E) for o in e[2] if o[0] in de_pieza(c)}), len(ims), mejor))
+
+
+TORRE = (4261, 72, 408)        # desde este cuadro el scroll esta parado: la pantalla es el mapa 5 desde (fila, columna)
+
+
+def jefe_final(d, sal):
+    """El jefe final (fase 5, pieza 9): la torre es del mapa 5 (pintada con el juego de patrones del jefe,
+    tools/mapas.py ZONA_JEFE) y encima van sus objetos (el brazo 7A37 y la bola 7A69). Solo con el scroll ya parado.
+    En esos 600 cuadros no se mueve: solo jefe_final.png, a 2:1."""
+    from PIL import Image
+    import mapas as MP
+    desde, f, c = TORRE
+    vidas = [v for v in d.R["vidas"] if v["nace"] < desde and v["muere"] - desde >= 300]
+    mapa = MP.imagen(5, d.fs).crop((c * 8, f * 8, c * 8 + 256, f * 8 + 176)).convert("RGBA")
+    ims = []
+    for e in d.R["escenas"]:
+        if e[0] < desde:
+            continue
+        huecos = [o[0] for o in e[2] if not o[5] & 0x10
+                  and any(v["hueco"] == o[0] and v["nace"] <= e[0] <= v["muere"] for v in vidas)]
+        im = mapa.copy()
+        im.alpha_composite(d.escena(e, huecos=huecos, rgba=True).crop((0, 0, 256, 176)))
+        ims.append(im.convert("RGB"))
+    ims = [im.crop((104, 0, 256, 176)).resize((304, 352), Image.NEAREST) for im in ims]
+    ims[-1].save(os.path.join(sal, "jefe_final.png"))
+    print("jefe_final: %d cuadros, %d distintos" % (len(ims), len({im.tobytes() for im in ims})))
 
 
 def pintados(im, fondo):
@@ -227,8 +238,10 @@ def main():
     d = Dibujo(fase)
     sal = os.path.join(AQUI, "..", "work", "bestiario")
     os.makedirs(sal, exist_ok=True)
-    if fase in (1, 2, 3, 5):          # el de la 4 y el final no son objetos que se puedan montar (ver jefe())
+    if fase in (1, 2, 3, 5):          # el de la 4 son dos sprites; el final, jefe_final()
         jefe(d, sal, (d.R.get("jefes") or [None])[0])
+    if fase == 5:
+        jefe_final(d, sal)
     primeras = []
     for c0, vidas in sorted(d.clases().items(), key=lambda kv: (kv[1][0]["nace"])):
         mejor = max(vidas, key=lambda v: (len({c[1] for c in v["cambios"]}), v["muere"] - v["nace"]))

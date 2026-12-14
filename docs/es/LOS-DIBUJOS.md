@@ -32,10 +32,13 @@ enteros; tools/coteja_mapas.py comprueba que lo que enseña nuestro emulador cae
 [![Fase 5](../imagenes/mapa5_peq.png)](../imagenes/mapa5.png)
 
 Las fases no usan la paleta de la BIOS: al preparar cada fase SF pone la de 0x6B55 (0x128C), que cambia el
-color 7 (el cielo, más claro) y el 11. Medido con tools/coteja_mapas_color.py, que juega cada fase en nuestro
-emulador, sitúa 18 pantallas en el mapa y compara punto a punto cada casilla de mapa: 61.785 casillas, 0
-distintas en las fases 1 a 4 y 47 en la 5. Esas 47 son todas el patrón 0xE3, que en la fase 5 está animado: lo
-reescribe uno de los cuatro animadores de SF (0x25FB, un cuadro de 8 bytes al patrón en los tres tercios).
+color 7 (el cielo, más claro) y el 11. Y al llegar al último jefe el juego carga otro juego de patrones: el final
+de los mapas 1, 3 y 5 va pintado aquí con ese (el cielo del dragón, el suelo de la criatura y la torre del jefe
+final). Medido con tools/coteja_mapas_jefe.py, que recorre cada fase en nuestro emulador hasta después de su jefe y
+compara punto a punto cada casilla de mapa que se ve: 390 pantallas y 259.201 casillas, 0 distintas en las fases 1,
+3 y 4, una en la 2 y 87 en la 5. Esas 87 son todas el patrón 0xE3, que en la fase 5 está animado: lo reescribe un
+animador de SF (0x25FB, un cuadro de 8 bytes al patrón en los tres tercios). Las zonas del mapa por las que la
+partida no pasa no se han podido comparar.
 
 El mapa 6 es el dibujo de la pantalla de continuar, y el 7 el cielo del título, de 21 bloques de alto. MAP9 (el paso
 antes de la fase 1) es negro: su disposición está toda a cero y su bloque 0 está vacío.
@@ -50,21 +53,22 @@ momento de pintarlo). Con eso tools/bestiario.py dibuja desde el disco cada clas
 mismo cuadro) con su animación entera, de nacer a explotar, al ritmo del juego. Los de patrones se colocan como
 pinta_cuadro (SF 0x5873) y los que van por detrás del fondo como pinta_detras_cuadro (0x58E8), que suma una
 casilla más y cruza dy y dx; los de sprites como SF 0x410D, con sus colores de SPCn y la mezcla CC del VDP. Cada
-figura va sobre el color del fondo con que la pinta el juego (el cielo en la fase 1), a 2:1.
+figura va sobre el cielo en la fase 1 y sobre negro en las demás, a 2:1.
 
 ### Los jefes, montados
 
-Un jefe es uno o varios objetos. Aquí van juntos, cada pieza en su sitio, durante 20 segundos desde que suena su
-música, a 2:1. Cotejado con la pantalla de nuestro emulador (tools/coteja_escena.py, cinco cuadros por jefe), puntos iguales:
-fase 1 el 99,5 % de los puntos iguales, fase 2 el 98,6 %, fase 3 el 99,2 % (va por detrás del fondo) y fase 5
-el 98,6 %. Lo que no casa no se ha mirado punto a punto.
+Un jefe es uno o varios objetos. Aquí van juntos, cada pieza en su sitio, desde que suena su música (hasta 20
+segundos), a 2:1. La torre del jefe final es parte del mapa 5, y encima van sus objetos; va
+en una imagen fija porque, con el scroll ya parado, no se mueve. Cotejado con la pantalla de nuestro emulador (tools/coteja_escena.py, cinco cuadros por jefe),
+los puntos de los objetos iguales son el 99,5 % en la fase 1, el 98,6 % en la 2, el 99,2 % en la 3 (va por detrás
+del fondo) y el 98,6 % en la 5, con sus dos jefes. Lo que no casa no se ha mirado punto a punto.
 
 <img src="../imagenes/montado_jefe1.gif" alt="Jefe de la fase 1"> <img src="../imagenes/montado_jefe2.gif" alt="Jefe de la fase 2">
 <img src="../imagenes/montado_jefe3.gif" alt="Jefe de la fase 3"> <img src="../imagenes/montado_jefe5.gif" alt="Jefe de la fase 5">
+<img src="../imagenes/montado_jefe_final.png" alt="Jefe final">
 
-El jefe de la fase 4 son dos objetos de sprites en espejo delante de su mapa (ver El juego), y la torre del jefe
-final no es ningún objeto: ninguna casilla suya en pantalla es de MAP5 ni de los objetos vivos, y no se ha
-averiguado de dónde sale. Los dos se ven en los GIF jugados de El juego.
+El jefe de la fase 4 son dos figuras rojas iguales en espejo, que están en la hoja de la fase 4; se ve en marcha en
+El juego.
 
 ### Fase 1
 

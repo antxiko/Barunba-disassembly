@@ -46,10 +46,30 @@ def patrones(fase, fs=None):
     return filas
 
 
+# Donde espera el ultimo jefe el juego ya ha cambiado de juego de patrones (CGTRSF con limite 0: del 0x3A al 0xFF
+# son los del EN del jefe): {fase: (juego, (fila, fila fin, columna, columna fin))}. La zona, medida con
+# tools/coteja_mapas_jefe.py: lo que se ve del mapa desde ese cambio. En la 2 y la 4 el mapa no lo nota;
+# en la 1 solo cambia el patron 0 (negro en el camino, cielo con el dragon): su muro no se ve con el juego del jefe.
+ZONA_JEFE = {1: (6, (0, 22, 96, 208)), 3: (10, (144, 166, 264, 296)), 5: (14, (72, 94, 408, 440))}
+
+
+def dibujos(fase, fs=None):
+    """f(fila, columna, n) -> (8 bytes de dibujo, 8 de color) del patron n en esa casilla del mapa."""
+    fs = fs or D.ficheros()
+    pat = fs["PAT%d.COM" % fase]
+    propio = [(pat[n * 8:n * 8 + 8], pat[2048 + n * 8:2048 + n * 8 + 8]) for n in range(256)]
+    juego, (f0, f1, c0, c1) = ZONA_JEFE.get(fase, (0, (0, 0, 0, 0)))
+    bj = F.banco(fase, juego, 0, fs) if f1 else None
+
+    def de(fy, fx, n):
+        return (bj if f0 <= fy < f1 and c0 <= fx < c1 and (fase != 1 or n == 0) else propio)[n]
+    return de
+
+
 def imagen(fase, fs=None):
     from PIL import Image
     fs = fs or D.ficheros()
-    pat = fs["PAT%d.COM" % fase]
+    de = dibujos(fase, fs)
     nums = patrones(fase, fs)
     alto, ancho = len(nums) * 8, len(nums[0]) * 8
     im = Image.new("RGB", (ancho, alto))
@@ -57,8 +77,9 @@ def imagen(fase, fs=None):
     PALETA = F.PALETA_BIOS if fase == 7 else F.PALETA
     for fy, fila in enumerate(nums):
         for fx, n in enumerate(fila):
+            dib, cols = de(fy, fx, n)
             for ly in range(8):
-                b, col = pat[n * 8 + ly], pat[2048 + n * 8 + ly]
+                b, col = dib[ly], cols[ly]
                 t, f = PALETA[col >> 4], PALETA[col & 15]
                 for k in range(8):
                     px[fx * 8 + k, fy * 8 + ly] = t if b & (0x80 >> k) else f

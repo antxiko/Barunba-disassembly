@@ -146,8 +146,7 @@ def main():
                 ult = viva[k]["cambios"][-1]
                 if ult[1] != cu or ult[4] != e or (m.cuadros - ult[0]) >= 4 and (ult[2], ult[3]) != (fila[2], fila[3]):
                     viva[k]["cambios"].append(fila)
-    for v in vidas:
-        v["muere"] = v["cambios"][-1][0]
+            viva[k]["muere"] = m.cuadros          # el ultimo cuadro en que sigue vivo, aunque no cambie
     out = os.path.join(AQUI, "..", "work", "registro_%d.json" % fase)
     json.dump({"fase": fase, "jefe": estado["jefe"], "jefes": estado["jefes"], "piezas": estado["piezas"], "fin": m.cuadros,
                "pintado": pintado, "vidas": vidas, "escenas": escenas}, open(out, "w", encoding="utf-8"))

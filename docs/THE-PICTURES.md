@@ -32,10 +32,13 @@ tools/coteja_mapas.py checks that what our emulator shows falls on them.
 [![Stage 5](imagenes/mapa5_peq.png)](imagenes/mapa5.png)
 
 The stages do not use the BIOS palette: when a stage is set up SF loads the one at 0x6B55 (0x128C), which changes
-colour 7 (the sky, lighter) and colour 11. Measured with tools/coteja_mapas_color.py, which plays each stage in
-our emulator, places 18 screens on the map and compares every map cell pixel by pixel: 61,785 cells, 0 different
-in stages 1 to 4 and 47 in stage 5. Those 47 are all pattern 0xE3, which is animated in stage 5: one of SF's four
-animators (0x25FB, an 8-byte frame copied to the pattern in the three thirds) rewrites it.
+colour 7 (the sky, lighter) and colour 11. And on reaching the last boss the game loads another pattern set: the
+end of maps 1, 3 and 5 is drawn here with it (the dragon's sky, the creature's ground and the final boss's tower).
+Measured with tools/coteja_mapas_jefe.py, which goes through each stage in our emulator until after its boss and
+compares every visible map cell pixel by pixel: 390 screens and 259,201 cells, 0 different in stages 1, 3 and 4,
+one in stage 2 and 87 in stage 5. Those 87 are all pattern 0xE3, which is animated in stage 5: one of SF's
+animators (0x25FB, an 8-byte frame copied to the pattern in the three thirds) rewrites it. The areas of the maps
+that the game does not go through could not be compared.
 
 Map 6 is the picture of the continue screen, and map 7 the sky of the title, 21 blocks high. MAP9 (the step
 before stage 1) is black: its layout is all zeros and its block 0 is empty.
@@ -50,21 +53,22 @@ it is drawn). From that, tools/bestiario.py draws from the disk every class of e
 frame) with its whole animation, from birth to explosion, at the game's pace. Pattern objects are placed like
 pinta_cuadro (SF 0x5873), and the ones behind the background like pinta_detras_cuadro (0x58E8), which adds one
 more cell and swaps dy and dx; sprite objects like SF 0x410D, with their colours from SPCn and the VDP's CC
-mixing. Each figure sits on the background colour the game draws it with (the sky in stage 1), at 2:1.
+mixing. Each figure sits on the sky in stage 1 and on black in the others, at 2:1.
 
 ### The bosses, assembled
 
-A boss is one or several objects. Here they go together, each piece in its place, for 20 seconds from the moment its
-music starts, at 2:1. Checked against our emulator's screen (tools/coteja_escena.py, five frames per boss):
-stage 1 99.5 % of the pixels equal, stage 2 98.6 %, stage 3 99.2 % (it is behind the background) and stage 5
-98.6 %. What does not match has not been looked at pixel by pixel.
+A boss is one or several objects. Here they go together, each piece in its place, from the moment its music starts
+(up to 20 seconds), at 2:1. The final boss's tower is part of map 5, with its objects on top; it is
+a still picture because, once the scroll has stopped, it does not move. Checked against our emulator's screen (tools/coteja_escena.py, five frames per boss), the
+pixels of the objects that are equal are 99.5 % in stage 1, 98.6 % in stage 2, 99.2 % in stage 3 (it is behind the
+background) and 98.6 % in stage 5, with its two bosses. What does not match has not been looked at pixel by pixel.
 
 <img src="imagenes/montado_jefe1.gif" alt="Stage 1 boss"> <img src="imagenes/montado_jefe2.gif" alt="Stage 2 boss">
 <img src="imagenes/montado_jefe3.gif" alt="Stage 3 boss"> <img src="imagenes/montado_jefe5.gif" alt="Stage 5 boss">
+<img src="imagenes/montado_jefe_final.png" alt="Final boss">
 
-The stage 4 boss is two mirrored sprite objects in front of its map (see The game), and the final boss's tower is
-not an object: none of its cells on screen belongs to MAP5 or to a live object, and where it comes from has not
-been worked out. Both can be seen in the played GIFs of The game.
+The stage 4 boss is two identical red figures, mirrored, which are in the stage 4 sheet; it can be seen in action in
+The game.
 
 ### Stage 1
 
